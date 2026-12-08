@@ -114,7 +114,7 @@ struct ConnectView: View {
                                 .scaledFont(20, weight: .bold)
                                 .foregroundStyle(Theme.ink)
                                 .frame(width: 48, height: 48)
-                                .background(Circle().fill(Theme.pink))
+                                .background(Circle().fill(Theme.surface))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(child.name)
                                     .scaledFont(17, weight: .semibold, maxScale: 1.25)
@@ -142,7 +142,7 @@ struct ConnectView: View {
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.pinkLight, in: .rect(cornerRadius: 18))
+                    .background(Theme.pink, in: .rect(cornerRadius: 18))
                     .accessibilityElement(children: .combine)
                 }
 

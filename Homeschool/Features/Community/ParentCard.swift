@@ -157,7 +157,7 @@ struct ParentCard: View {
 
     private var identityHeader: some View {
         HStack(alignment: .center, spacing: 14) {
-            ParentAvatar(parent: parent, size: 72)
+            ParentAvatar(parent: parent, size: 72, onTint: true)
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(parent.name)
@@ -181,7 +181,7 @@ struct ParentCard: View {
                         systemImage: "mappin.and.ellipse"
                     )
                     .scaledFont(13, maxScale: 1.3)
-                    .foregroundStyle(Theme.secondary)
+                    .foregroundStyle(Theme.ink)
                     .fixedSize(
                         horizontal: false,
                         vertical: true
@@ -197,7 +197,7 @@ struct ParentCard: View {
             alignment: .leading
         )
         .background(
-            Theme.pinkLight,
+            Theme.pink,
             in: .rect(cornerRadius: 24)
         )
     }
@@ -273,11 +273,13 @@ struct ParentCard: View {
 struct ParentAvatar: View {
     let parent: Parent
     var size: CGFloat = 88
+    /// True when the avatar sits on the pink header of a card, so the circle is white to stand out.
+    var onTint = false
 
     var body: some View {
         ZStack {
             Circle()
-                .fill(Theme.pink)
+                .fill(onTint ? Theme.surface : Theme.pink)
 
             Text(String(parent.name.prefix(1)))
                 .font(
