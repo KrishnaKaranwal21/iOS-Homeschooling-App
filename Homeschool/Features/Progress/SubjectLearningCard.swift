@@ -14,6 +14,8 @@ struct SubjectLearningCard: View {
 
     let onToggleActivity: (WeekActivity) -> Void
     let onPlan: () -> Void
+    /// Feedback on a completed activity from its task page ("How did it go?").
+    let onFeedback: ((WeekActivity, TimeTaken?, TaskDifficulty?) -> Void)?
 
     @State var showWholeWeek: Bool
     @State var expandedActivityID: WeekActivity.ID?
@@ -28,7 +30,8 @@ struct SubjectLearningCard: View {
         allowsPlanning: Bool = true,
         isExpanded: Binding<Bool>,
         onToggleActivity: @escaping (WeekActivity) -> Void,
-        onPlan: @escaping () -> Void
+        onPlan: @escaping () -> Void,
+        onFeedback: ((WeekActivity, TimeTaken?, TaskDifficulty?) -> Void)? = nil
     ) {
         self.subject = subject
         self.index = index
@@ -38,6 +41,7 @@ struct SubjectLearningCard: View {
         _isExpanded = isExpanded
         self.onToggleActivity = onToggleActivity
         self.onPlan = onPlan
+        self.onFeedback = onFeedback
 
         _showWholeWeek = State(
             initialValue: !subject.activities.contains {
@@ -156,7 +160,8 @@ struct SubjectLearningCard: View {
         .sensoryFeedback(.selection, trigger: isExpanded)
         .sheet(item: $detailActivity) { activity in
             TaskDetailSheet(content: TaskDetailContent(activity: activity, paletteIndex: index),
-                            onToggle: { onToggleActivity(activity) })
+                            onToggle: { onToggleActivity(activity) },
+                            onFeedback: onFeedback.map { report in { report(activity, $0, $1) } })
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)

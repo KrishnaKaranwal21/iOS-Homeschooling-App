@@ -411,7 +411,10 @@ private struct ProgressLearningPage: View {
                     isExpanded: Binding(
                         get: { expandedSubjectID == subject.id },
                         set: { expandedSubjectID = $0 ? subject.id : nil }),
-                    onToggleActivity: toggleActivity, onPlan: { showPlanner = true })
+                    onToggleActivity: toggleActivity, onPlan: { showPlanner = true },
+                    onFeedback: { activity, timeTaken, difficulty in
+                        state.setFeedback(timeTaken: timeTaken, difficulty: difficulty, for: activity.id, childID: child.id)
+                    })
                     .id(subject.id)
             }
             if progress.subjects.isEmpty {

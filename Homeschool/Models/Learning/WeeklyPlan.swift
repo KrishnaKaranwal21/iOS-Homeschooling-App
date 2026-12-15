@@ -21,6 +21,10 @@ struct WeekActivity: Identifiable, Codable, Equatable {
     var isSyllabusGenerated: Bool? = nil
     /// Made by ticking a topic's circle on the syllabus page, so un-ticking it removes it again.
     var isQuickCompletion: Bool? = nil
+    /// The family's answer to "how long did it take?" once the task is done. Cleared if it is undone.
+    var timeTaken: TimeTaken? = nil
+    /// How hard the task felt, once it is done. Cleared if it is undone.
+    var difficulty: TaskDifficulty? = nil
 
     /// Older saves have no completion timestamp; retain their original scheduled-day credit.
     var creditDate: Date? { isDone ? (completedAt ?? date) : nil }
@@ -34,7 +38,11 @@ struct WeekActivity: Identifiable, Codable, Equatable {
 
     mutating func setCompleted(_ completed: Bool, at date: Date = .now) {
         if completed && !isDone { completedAt = date }
-        if !completed { completedAt = nil }
+        if !completed {
+            completedAt = nil
+            timeTaken = nil
+            difficulty = nil
+        }
         isDone = completed
     }
 }

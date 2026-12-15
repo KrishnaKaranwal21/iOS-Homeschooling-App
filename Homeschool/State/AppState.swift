@@ -34,6 +34,9 @@ final class AppState {
 
     let gatheringReminders = GatheringReminders()
 
+    /// On-device learning events per child, recorded whenever a week is saved (see `saveWeek`).
+    let learningEvents = LearningEventLog()
+
     /// True while saved events load, so `events.didSet` does not write them straight back.
     @ObservationIgnored var restoringEvents = true
 

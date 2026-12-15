@@ -14,8 +14,12 @@ extension AppState {
     }
 
     /// Saves shared planner edits and asynchronously resynchronises that child's learning reminders.
-    func saveWeek(_ plan: WeeklyPlan, for childID: Child.ID) {
-        weeklyPlans[childID.uuidString] = plan
+    /// What changed is logged as learning events; `cause` says whether the family or the planner changed it.
+    func saveWeek(_ plan: WeeklyPlan, for childID: Child.ID, cause: PlanChangeCause = .family) {
+        let key = childID.uuidString
+        learningEvents.record(LearningEvent.changes(from: weeklyPlans[key], to: plan, childID: childID, cause: cause),
+                              for: childID)
+        weeklyPlans[key] = plan
         if let child = children.first(where: { $0.id == childID }) {
             Task { await WeekReminders.sync(plan: plan, child: child) }
         }
@@ -36,7 +40,14 @@ extension AppState {
             let archiveKey = "history|\(key)|\(Int(previous.weekStart.timeIntervalSince1970))"
             weeklyPlans[archiveKey] = previous
         }
-        saveWeek(current, for: childID)
+        saveWeek(current, for: childID, cause: .planner)
+    }
+
+    /// Saves a change to an archived week (completing an older task from Progress or the syllabus) and logs it.
+    func saveArchivedWeek(_ plan: WeeklyPlan, key: String, for childID: Child.ID) {
+        learningEvents.record(LearningEvent.changes(from: weeklyPlans[key], to: plan, childID: childID, cause: .family),
+                              for: childID)
+        weeklyPlans[key] = plan
     }
 
     /// Current occurrences take precedence over any older archived copies.
@@ -77,7 +88,7 @@ extension AppState {
                     changed = true
                 }
             }
-            if changed { if key == childKey { saveWeek(plan, for: childID) } else { weeklyPlans[key] = plan } }
+            if changed { if key == childKey { saveWeek(plan, for: childID) } else { saveArchivedWeek(plan, key: key, for: childID) } }
         }
         guard completed, !foundLinked else { return true }
         prepareHomeWeek(for: childID)
@@ -99,13 +110,30 @@ extension AppState {
     /// Completion from a historical chart updates that saved week without replacing the current plan.
     @discardableResult
     func toggleLearningActivity(_ id: WeekActivity.ID, for childID: Child.ID) -> WeeklyPlan? {
+        updateLearningActivity(id, for: childID) { $0.setCompleted(!$0.isDone) }
+    }
+
+    /// Stores how long a completed task took and how hard it felt, in whichever week holds it.
+    @discardableResult
+    func setFeedback(timeTaken: TimeTaken?, difficulty: TaskDifficulty?,
+                     for id: WeekActivity.ID, childID: Child.ID) -> WeeklyPlan? {
+        updateLearningActivity(id, for: childID) { activity in
+            guard activity.isDone else { return }
+            activity.timeTaken = timeTaken
+            activity.difficulty = difficulty
+        }
+    }
+
+    /// Changes one activity in the current week or an archived one, saving and logging the change.
+    private func updateLearningActivity(_ id: WeekActivity.ID, for childID: Child.ID,
+                                        _ change: (inout WeekActivity) -> Void) -> WeeklyPlan? {
         let childKey = childID.uuidString
         let keys = [childKey] + weeklyPlans.keys.filter { $0.hasPrefix("history|\(childKey)|") }.sorted()
         for key in keys {
             guard var plan = weeklyPlans[key], let index = plan.activities.firstIndex(where: { $0.id == id }) else { continue }
-            plan.activities[index].setCompleted(!plan.activities[index].isDone)
+            change(&plan.activities[index])
             if key == childKey { saveWeek(plan, for: childID) }
-            else { weeklyPlans[key] = plan }
+            else { saveArchivedWeek(plan, key: key, for: childID) }
             return plan
         }
         return nil

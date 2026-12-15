@@ -21,6 +21,8 @@ struct Child: Equatable, Identifiable, Codable {
     /// The id of the exam window the family registered for (see `ExamCalendar`).
     var examRegisteredSession: String? = nil
     var examRemindersSaved: Bool? = nil
+    /// First day of the child's exams, entered by the family. Drives the switch from new learning to revision.
+    var examDate: Date? = nil
 
     static let weekdays = ["M", "T", "W", "T", "F", "S", "S"]
 
@@ -75,6 +77,14 @@ extension Child {
         let calendar = Calendar.current
         return calendar.dateComponents([.day], from: calendar.startOfDay(for: .now),
                                        to: calendar.startOfDay(for: window.lastDate)).day
+    }
+
+    /// Whole days from today to the first exam day. Negative once it has passed; nil without an exam date.
+    var daysUntilExam: Int? {
+        guard let examDate else { return nil }
+        let calendar = Calendar.current
+        return calendar.dateComponents([.day], from: calendar.startOfDay(for: .now),
+                                       to: calendar.startOfDay(for: examDate)).day
     }
 
     /// True when the child isn't registered and the last date is within a month.

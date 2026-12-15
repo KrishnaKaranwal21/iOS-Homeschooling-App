@@ -26,6 +26,9 @@ struct TaskDetailContent {
     var paletteIndex = 0
     var link: URL? = nil
     var linkTitle = "Read more"
+    /// The family's feedback on a completed task, shown in "How did it go?".
+    var timeTaken: TimeTaken? = nil
+    var difficulty: TaskDifficulty? = nil
 }
 
 extension TaskDetailContent {
@@ -54,7 +57,8 @@ extension TaskDetailContent {
                   materialsTitle: hasNotes ? "Your notes" : "What you’ll need",
                   materials: hasNotes ? activity.notes : guide.materials,
                   materialsSymbol: hasNotes ? "note.text" : "backpack",
-                  paletteIndex: paletteIndex)
+                  paletteIndex: paletteIndex,
+                  timeTaken: activity.timeTaken, difficulty: activity.difficulty)
     }
 
     /// Saved steps are entered one per line, so each line becomes its own step.
@@ -82,6 +86,7 @@ struct TaskDetailAction {
 ///
 /// - `onToggle` runs for the main button (complete or undo).
 /// - `onDelete` is optional; when it is nil the “more” menu is hidden.
+/// - `onFeedback` is optional; when set, a completed task shows "How did it go?" and every change is reported.
 struct TaskDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -89,9 +94,12 @@ struct TaskDetailSheet: View {
     var secondary: TaskDetailAction? = nil
     let onToggle: () -> Void
     var onDelete: (() -> Void)? = nil
+    var onFeedback: ((TimeTaken?, TaskDifficulty?) -> Void)? = nil
 
     @State private var confirmDelete = false
     @State private var appeared = false
+    @State private var timeTaken: TimeTaken?
+    @State private var difficulty: TaskDifficulty?
 
     private var palette: SubjectCardPalette { SubjectCardPalette.all[content.paletteIndex % SubjectCardPalette.all.count] }
     private var symbol: String { SubjectCardPalette.symbol(for: content.subject) }
@@ -105,6 +113,9 @@ struct TaskDetailSheet: View {
                     hero.reveal(appeared, order: 0, reduceMotion: reduceMotion)
                     if content.minutes != nil {
                         timeTiles.reveal(appeared, order: 1, reduceMotion: reduceMotion)
+                    }
+                    if content.isDone, onFeedback != nil {
+                        feedbackSection.reveal(appeared, order: 1, reduceMotion: reduceMotion)
                     }
                     aboutSection.reveal(appeared, order: 2, reduceMotion: reduceMotion)
                     stepsSection.reveal(appeared, order: 3, reduceMotion: reduceMotion)
@@ -126,7 +137,11 @@ struct TaskDetailSheet: View {
         } message: {
             Text("“\(content.title)” will be removed from this day. Repeats on other days stay. You can undo this removal on Home.")
         }
-        .onAppear { appeared = true }
+        .onAppear {
+            timeTaken = content.timeTaken
+            difficulty = content.difficulty
+            appeared = true
+        }
         .foregroundStyle(Theme.ink).background(Theme.background).buttonStyle(.plain)
     }
 
@@ -229,6 +244,64 @@ struct TaskDetailSheet: View {
         .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(Theme.surface, lineWidth: 1))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title), \(minutes) minutes. \(detail)")
+    }
+
+    // MARK: - How did it go?
+
+    private var feedbackSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("How did it go?").sectionTitle()
+            feedbackRow("Time it took", options: TimeTaken.allCases, selected: timeTaken) { choice in
+                timeTaken = choice
+                onFeedback?(timeTaken, difficulty)
+            }
+            feedbackRow("How hard was it?", options: TaskDifficulty.allCases, selected: difficulty) { choice in
+                difficulty = choice
+                onFeedback?(timeTaken, difficulty)
+            }
+            Text("Optional. It helps plan the coming days.")
+                .scaledFont(12, maxScale: 1.25)
+                .foregroundStyle(WeekStyle.secondary)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.surface, in: .rect(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.cardBorder, lineWidth: 1))
+    }
+
+    /// Three choices in a row; tapping the selected one clears it.
+    private func feedbackRow<Option: FeedbackChoice>(_ title: String, options: [Option], selected: Option?,
+                                                     choose: @escaping (Option?) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).scaledFont(13, weight: .medium, maxScale: 1.25).foregroundStyle(WeekStyle.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { feedbackChips(options, selected: selected, choose: choose) }
+                VStack(spacing: 8) { feedbackChips(options, selected: selected, choose: choose) }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
+    }
+
+    private func feedbackChips<Option: FeedbackChoice>(_ options: [Option], selected: Option?,
+                                                       choose: @escaping (Option?) -> Void) -> some View {
+        ForEach(options) { option in
+            let isSelected = option == selected
+            Button {
+                choose(isSelected ? nil : option)
+            } label: {
+                Text(option.title)
+                    .scaledFont(14, weight: .semibold, maxScale: 1.25)
+                    .lineLimit(1)
+                    .foregroundStyle(isSelected ? Theme.buttonText : Theme.ink)
+                    .padding(.horizontal, 12)
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .background(isSelected ? Theme.ink : WeekStyle.field, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .sensoryFeedback(.selection, trigger: isSelected)
+        }
     }
 
     // MARK: - About
@@ -372,3 +445,13 @@ private extension View {
             .animation(reduceMotion ? nil : .easeOut(duration: 0.4).delay(0.06 * Double(order)), value: appeared)
     }
 }
+
+// MARK: - FeedbackChoice
+
+/// A choice shown as a chip in "How did it go?".
+protocol FeedbackChoice: Identifiable, Equatable {
+    var title: String { get }
+}
+
+extension TimeTaken: FeedbackChoice {}
+extension TaskDifficulty: FeedbackChoice {}

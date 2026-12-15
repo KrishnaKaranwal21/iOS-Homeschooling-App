@@ -10,17 +10,19 @@ enum LocalArchive {
         return directory.appendingPathComponent("\(category)-\(key).json")
     }
 
-    static func load<T: Decodable>(_ type: T.Type, category: String, account: String) -> T? {
+    static func load<T: Decodable>(_ type: T.Type, category: String, account: String,
+                                   decoder: JSONDecoder = JSONDecoder()) -> T? {
         guard let data = try? Data(contentsOf: url(category, account: account)) else { return nil }
-        return try? JSONDecoder().decode(type, from: data)
+        return try? decoder.decode(type, from: data)
     }
 
     @discardableResult
-    static func save<T: Encodable>(_ value: T, category: String, account: String) -> Bool {
+    static func save<T: Encodable>(_ value: T, category: String, account: String,
+                                   encoder: JSONEncoder = JSONEncoder()) -> Bool {
         do {
             let destination = url(category, account: account)
             try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try JSONEncoder().encode(value).write(to: destination, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            try encoder.encode(value).write(to: destination, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             return true
         } catch { return false }
     }

@@ -19,6 +19,7 @@ extension AppState {
         guard children.count > 1, children.contains(where: { $0.id == id }) else { return }
         let key = id.uuidString
         weeklyPlans = weeklyPlans.filter { k, _ in k != key && !k.hasPrefix("history|\(key)|") }
+        learningEvents.removeAll(for: id)
         children.removeAll { $0.id == id }
         if selectedChildID == id, let first = children.first { selectedChildID = first.id }
     }
@@ -59,7 +60,7 @@ extension AppState {
         let completedTopics = Set(learningPlans(for: child.id).flatMap(\.activities)
             .filter(\.isDone).compactMap(\.syllabusTopicID))
         let updated = saved.reconciled(with: child, completedTopicIDs: completedTopics)
-        if updated != saved { saveWeek(updated, for: child.id) }
+        if updated != saved { saveWeek(updated, for: child.id, cause: .planner) }
     }
 
     /// Encodes all child profiles locally and refreshes their exam-deadline notification schedule.

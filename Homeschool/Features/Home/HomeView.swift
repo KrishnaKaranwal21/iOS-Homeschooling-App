@@ -117,7 +117,11 @@ struct HomeView: View {
             TaskDetailSheet(content: TaskDetailContent(activity: selection.activity,
                                                        paletteIndex: homeTasks.first(where: { $0.id == selection.activity.id })?.subjectIndex ?? 0),
                             onToggle: { pendingCompletion = selection.activity },
-                            onDelete: { pendingDeletion = selection.activity })
+                            onDelete: { pendingDeletion = selection.activity },
+                            onFeedback: { timeTaken, difficulty in
+                                state.setFeedback(timeTaken: timeTaken, difficulty: difficulty,
+                                                  for: selection.activity.id, childID: child.id)
+                            })
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)

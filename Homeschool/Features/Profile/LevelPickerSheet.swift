@@ -122,9 +122,51 @@ struct ExamRows: View {
                     Image(systemName: "info.circle")
                 }
             }
+
+            examDateRow
         }
         .tint(Theme.tabSelected)
         .task { notificationStatus = await ExamReminders.authorizationStatus() }
+    }
+
+    // MARK: Exam date
+
+    /// The first exam day, entered by the family for every level. The planner uses it to shift towards revision.
+    @ViewBuilder
+    private var examDateRow: some View {
+        if let examDate = child.examDate {
+            DatePicker(selection: Binding(get: { examDate }, set: { date in update { $0.examDate = date } }),
+                       in: Calendar.current.startOfDay(for: .now)..., displayedComponents: .date) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Exams start")
+                    Text(examCountdownText)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Button("Remove exam date", role: .destructive) { update { $0.examDate = nil } }
+                .font(.footnote)
+        } else {
+            Button {
+                let start = Calendar.current.startOfDay(for: .now)
+                update { $0.examDate = Calendar.current.date(byAdding: .day, value: 90, to: start) }
+            } label: {
+                Label("Add exam start date", systemImage: "calendar.badge.plus")
+            }
+            Text("Check your NIOS date sheet or agency. The plan uses it to add revision as exams get closer.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var examCountdownText: String {
+        guard let days = child.daysUntilExam else { return "" }
+        switch days {
+        case ..<0: return "Started \(-days) \(-days == 1 ? "day" : "days") ago"
+        case 0: return "Today"
+        case 1: return "Tomorrow"
+        default: return "\(days) days away"
+        }
     }
 
     // MARK: Helpers

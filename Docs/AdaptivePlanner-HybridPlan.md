@@ -195,6 +195,21 @@ New UI (small, optional, never blocking):
   row on the week page.
 - Privacy: everything stays on the device; `PrivacyInfo.xcprivacy` needs no change while nothing leaves the phone.
 
+**As built (Phase 1, 15 Dec 2026):**
+
+- Events are recorded in one place, `AppState.saveWeek`, by comparing the old and new week, so every screen is
+  covered. Changes the planner makes (new week, profile edit) are tagged `cause: .planner`: dropped tasks are logged
+  as `withdrawn`, not `removed`, and re-planned tasks as `planned` again. Undoing a removal is logged as `restored`.
+- The log lives in `Application Support/Homeschool/LocalData/learningEvents-<child>.json`, with times in RFC 3339 and the
+  device's own offset. Removing a child deletes their log.
+- Time and difficulty are asked on the shared task page of a completed task ("How did it go?"), on Home and Progress,
+  rather than on the daily wrap-up card. Answers are stored on the task too and are cleared if it is marked
+  incomplete.
+- "Exams start" is an optional date on the child's profile for every level. It is not pre-filled for Grade 10/12,
+  because NIOS has not published exam dates in the app's calendar data.
+- Not done yet: a timer for exact minutes, a `ratedBy` value (the app has no child mode), and Progress still credits
+  planned minutes.
+
 ## 7. Code structure
 
 ```
@@ -223,7 +238,7 @@ MLBackend/                            (repo root, Python, not in the app target;
 | Phase | Work | Done when |
 |---|---|---|
 | **0. Refactor** ✅ | Move the current planner behind `PlanEngine`; add `PlanValidator`; unit tests that lock today's behaviour; `MLBackend/` scaffold. | Done 15 Dec 2026: same plans as before (golden tests in `HomeschoolTests/`), 15 tests green. |
-| **1. Instrument** | Event log, actual-time chips, difficulty rating, exam date, removal / move / edit logging. | Two weeks of real use produce a clean event log. |
+| **1. Instrument** 🟡 | Event log, actual-time chips, difficulty rating, exam date, removal / move / edit logging. | Built 15 Dec 2026 (see section 6 notes); waiting on two weeks of real use for a clean event log. |
 | **2. Learner model A** | `LearnerProfile` + `AdaptivePlanEngine` with rules from section 4, behind the settings switch; cold start uses the rule planner for the first 2–3 weeks. | Simulator shows plans adapt to slow / fast / weekend-skipping children; validator never fails in 1,000 simulated weeks. |
 | **3. Foundation Model text** | `TopicGuide` generation + cache + fallback in `TaskDetailSheet`; parent "why this plan" note. Can run in parallel with phase 2. | Descriptions for all topics of one level reviewed by a teacher; no invented chapters; fallback works on an iOS 18 device. |
 | **4. Synthetic data + Core ML** | `ml/simulate.py` child archetypes (pace, weekday habits, time of day, drop-off); train GBDT; ship as `.mlmodel`; blend with stage A. | AUC and duration MAE beat stage A on held-out simulated and pilot data. |
