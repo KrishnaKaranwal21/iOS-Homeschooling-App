@@ -188,6 +188,23 @@ A `@Generable` struct with the same shape as `ActivityGuide`, so `TaskDetailShee
 - Re-check Apple's current documentation for limits and device requirements before building; they may have changed
   since iOS 26.
 
+**As built (Phase 3, 15 Dec 2026):**
+
+- `Services/Language/`: `TopicGuideGenerator` (on-device `SystemLanguageModel`, guided generation into
+  `GeneratedTopicGuide`, greedy sampling), `TopicGuide` checks, `GeneratedTextStore` (cache on the device,
+  written once per topic + level + interests), `PlanNote` (facts in code, plain text always available).
+- Guides only for tasks with a verified topic and no family-written steps. A guide is dropped (built-in text shown)
+  unless it has exactly three steps, sensible lengths, no links, names its own topic in the overview and names
+  no other topic of the subject. The child's name is never sent. Private Cloud Compute is not used.
+- Home writes guides ahead for the next pending tasks; a task page shows "Written on this iPhone for this topic",
+  or "Writing a description…" while it is being written.
+- "Why this plan" appears on Home's week card once Smart planning has enough history. The model may only reword
+  the code's facts; any number not in the facts rejects its wording.
+- Checked: on this Mac's on-device model, guides follow the rules and stay on topic after the instructions were
+  tightened. Example for Level C "Factors and multiples": title "Factors and Multiples Fun", steps about sharing
+  toys or buttons into groups and drawing dot patterns. In the iOS simulator the model reports available but fails
+  (a safety component is missing there), and the app correctly keeps the built-in text.
+
 ## 6. Data to add (phase 1)
 
 A local, append-only **learning event log** per child (in `LocalArchive`, not `UserDefaults`, so it can grow):
@@ -258,7 +275,8 @@ MLBackend/                            (repo root, Python, not in the app target;
 | **0. Refactor** ✅ | Move the current planner behind `PlanEngine`; add `PlanValidator`; unit tests that lock today's behaviour; `MLBackend/` scaffold. | Done 15 Dec 2026: same plans as before (golden tests in `HomeschoolTests/`), 15 tests green. |
 | **1. Instrument** 🟡 | Event log, actual-time chips, difficulty rating, exam date, removal / move / edit logging. | Built 15 Dec 2026 (see section 6 notes); waiting on two weeks of real use for a clean event log. |
 | **2. Learner model A** ✅ | `LearnerProfile` + `AdaptivePlanEngine` with rules from section 4, behind the settings switch; cold start uses the rule planner for the first 2–3 weeks. | Done 15 Dec 2026: 1,000 simulated weeks, no rule broken, re-planning is stable; see section 4 notes. |
-| **3. Foundation Model text** | `TopicGuide` generation + cache + fallback in `TaskDetailSheet`; parent "why this plan" note. Can run in parallel with phase 2. | Descriptions for all topics of one level reviewed by a teacher; no invented chapters; fallback works on an iOS 18 device. |
+| **3. Foundation Model text** 🟡 | `TopicGuide` generation + cache + fallback in `TaskDetailSheet`; parent "why this plan" note. Can run in parallel with phase 2. | Descriptions for all topics of one level reviewed by a teacher; no invented chapters; fallback works on an iOS 18 device. Built 15 Dec 2026; teacher review on a real Apple Intelligence iPhone still to do. |
+| **3b. Storage choice** (requested 15 Dec 2026) | A setting: keep learning data on *this iPhone only* or in *iCloud* (CloudKit private database in the parent's own Apple account, no server of ours). Covers weekly plans, the learning log, feedback and written guides, so a new phone keeps the child's history. Needs the iCloud capability on the Apple developer team. | A child's history appears on a second device signed in to the same Apple account; turning iCloud off keeps a local copy. |
 | **4. Synthetic data + Core ML** | `ml/simulate.py` child archetypes (pace, weekday habits, time of day, drop-off); train GBDT; ship as `.mlmodel`; blend with stage A. | AUC and duration MAE beat stage A on held-out simulated and pilot data. |
 | **5. Revision + bandit** | Exam-driven `w_revision`, spaced revision, bandit over task types and lengths. PYQ once a verified bank exists. | Revision share rises smoothly toward the exam and stays capped. |
 | **6. Pilot** | Small group of families, adaptive vs rule-based (A/B by child), retrain. | Decision to adopt based on section 9 metrics. |

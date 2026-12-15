@@ -127,7 +127,7 @@ enum Simulation {
     }
 
     /// Monday 4 January 2027.
-    static let start = PlanFixtures.date(2027, 1, 4)
+    nonisolated static let start = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4))!
 
     /// Children with different levels, subjects, hours, help and learning days.
     static func child(variant: Int) -> Child {

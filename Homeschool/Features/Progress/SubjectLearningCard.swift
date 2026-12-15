@@ -16,6 +16,8 @@ struct SubjectLearningCard: View {
     let onPlan: () -> Void
     /// Feedback on a completed activity from its task page ("How did it go?").
     let onFeedback: ((WeekActivity, TimeTaken?, TaskDifficulty?) -> Void)?
+    /// The on-device written guide for an activity, if any.
+    let writtenGuide: (WeekActivity) -> TopicGuide?
 
     @State var showWholeWeek: Bool
     @State var expandedActivityID: WeekActivity.ID?
@@ -31,7 +33,8 @@ struct SubjectLearningCard: View {
         isExpanded: Binding<Bool>,
         onToggleActivity: @escaping (WeekActivity) -> Void,
         onPlan: @escaping () -> Void,
-        onFeedback: ((WeekActivity, TimeTaken?, TaskDifficulty?) -> Void)? = nil
+        onFeedback: ((WeekActivity, TimeTaken?, TaskDifficulty?) -> Void)? = nil,
+        writtenGuide: @escaping (WeekActivity) -> TopicGuide? = { _ in nil }
     ) {
         self.subject = subject
         self.index = index
@@ -42,6 +45,7 @@ struct SubjectLearningCard: View {
         self.onToggleActivity = onToggleActivity
         self.onPlan = onPlan
         self.onFeedback = onFeedback
+        self.writtenGuide = writtenGuide
 
         _showWholeWeek = State(
             initialValue: !subject.activities.contains {
@@ -159,7 +163,8 @@ struct SubjectLearningCard: View {
         .padding(.vertical, 3)
         .sensoryFeedback(.selection, trigger: isExpanded)
         .sheet(item: $detailActivity) { activity in
-            TaskDetailSheet(content: TaskDetailContent(activity: activity, paletteIndex: index),
+            TaskDetailSheet(content: TaskDetailContent(activity: activity, paletteIndex: index,
+                                                       written: writtenGuide(activity)),
                             onToggle: { onToggleActivity(activity) },
                             onFeedback: onFeedback.map { report in { report(activity, $0, $1) } })
                 .presentationDetents([.large])

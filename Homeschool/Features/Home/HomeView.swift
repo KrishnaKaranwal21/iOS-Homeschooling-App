@@ -115,7 +115,9 @@ struct HomeView: View {
             toggle(activity)
         }) { selection in
             TaskDetailSheet(content: TaskDetailContent(activity: selection.activity,
-                                                       paletteIndex: homeTasks.first(where: { $0.id == selection.activity.id })?.subjectIndex ?? 0),
+                                                       paletteIndex: homeTasks.first(where: { $0.id == selection.activity.id })?.subjectIndex ?? 0,
+                                                       written: state.topicGuide(for: selection.activity, child: child),
+                                                       isWriting: state.isWritingGuide(for: selection.activity, child: child)),
                             onToggle: { pendingCompletion = selection.activity },
                             onDelete: { pendingDeletion = selection.activity },
                             onFeedback: { timeTaken, difficulty in
@@ -125,6 +127,7 @@ struct HomeView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)
+                .task(id: selection.activity.id) { await state.prepareTopicGuide(for: selection.activity, child: child) }
         }
         .onAppear(perform: refreshDay)
         .onChange(of: scenePhase) { _, phase in
@@ -171,6 +174,17 @@ struct HomeView: View {
                 .scaledFont(11, maxScale: 1.25)
                 .foregroundStyle(Theme.warmText)
                 .frame(maxWidth: .infinity, alignment: .leading).frame(minHeight: 32)
+            if let facts = planNoteFacts {
+                Label(state.generatedText.note(for: facts), systemImage: "sparkles")
+                    .scaledFont(13, maxScale: 1.25)
+                    .foregroundStyle(Theme.ink.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.surface.opacity(0.7), in: .rect(cornerRadius: 16))
+                    .accessibilityLabel("Why this plan: \(state.generatedText.note(for: facts))")
+                    .task(id: facts.cacheKey) { await state.generatedText.prepareNote(facts) }
+            }
             if !isToday {
                 Button("Back to today") { withAnimation(motion) { selectedDate = today } }
                     .scaledFont(12, weight: .medium, maxScale: 1.2)
@@ -491,7 +505,11 @@ struct HomeView: View {
         let newToday = Calendar.current.startOfDay(for: .now)
         if today != newToday { today = newToday; selectedDate = newToday }
         state.prepareHomeWeek(for: child.id, today: newToday)
+        state.prepareTopicGuides(for: child.id, today: newToday)
     }
+
+    /// "Why this plan", shown once Smart planning has learned enough about the child.
+    private var planNoteFacts: PlanNoteFacts? { state.planNoteFacts(for: child.id, today: today) }
 }
 
 #Preview("Home") {

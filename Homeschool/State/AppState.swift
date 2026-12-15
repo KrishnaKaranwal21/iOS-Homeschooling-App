@@ -37,6 +37,9 @@ final class AppState {
     /// On-device learning events per child, recorded whenever a week is saved (see `saveWeek`).
     let learningEvents = LearningEventLog()
 
+    /// Task guides and plan notes written by the on-device model (see `AppState+Language`).
+    let generatedText = GeneratedTextStore()
+
     /// True while saved events load, so `events.didSet` does not write them straight back.
     @ObservationIgnored var restoringEvents = true
 

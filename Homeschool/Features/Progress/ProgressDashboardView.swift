@@ -414,7 +414,8 @@ private struct ProgressLearningPage: View {
                     onToggleActivity: toggleActivity, onPlan: { showPlanner = true },
                     onFeedback: { activity, timeTaken, difficulty in
                         state.setFeedback(timeTaken: timeTaken, difficulty: difficulty, for: activity.id, childID: child.id)
-                    })
+                    },
+                    writtenGuide: { state.topicGuide(for: $0, child: child) })
                     .id(subject.id)
             }
             if progress.subjects.isEmpty {

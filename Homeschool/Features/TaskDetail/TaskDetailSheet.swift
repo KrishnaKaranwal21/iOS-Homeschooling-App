@@ -26,6 +26,10 @@ struct TaskDetailContent {
     var paletteIndex = 0
     var link: URL? = nil
     var linkTitle = "Read more"
+    /// Icon for `detail`: a book for a chapter, sparkles for a name written on this device.
+    var detailSymbol = "book.closed"
+    /// Where the description came from, shown under it ("Written on this iPhone"), or nil for built-in text.
+    var guideSource: String? = nil
     /// The family's feedback on a completed task, shown in "How did it go?".
     var timeTaken: TimeTaken? = nil
     var difficulty: TaskDifficulty? = nil
@@ -33,8 +37,11 @@ struct TaskDetailContent {
 
 extension TaskDetailContent {
     /// Descriptions are suggested locally; saved steps and notes stay the source of truth for a family's own task.
-    init(activity: WeekActivity, paletteIndex: Int) {
-        let guide = ActivityGuide.suggested(for: activity)
+    /// `written` is the on-device model's guide for the topic, used in place of the built-in one when present.
+    init(activity: WeekActivity, paletteIndex: Int, written: TopicGuide? = nil, isWriting: Bool = false) {
+        let builtIn = ActivityGuide.suggested(for: activity)
+        let guide = written.map { ActivityGuide($0.overview, $0.steps[0], $0.steps[1], $0.steps[2], materials: $0.materials) }
+            ?? builtIn
         let savedSteps = Self.lines(of: activity.smallSteps)
         let hasNotes = !activity.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let timeText = activity.time?.formatted(date: .omitted, time: .shortened)
@@ -58,7 +65,11 @@ extension TaskDetailContent {
                   materials: hasNotes ? activity.notes : guide.materials,
                   materialsSymbol: hasNotes ? "note.text" : "backpack",
                   paletteIndex: paletteIndex,
+                  detailSymbol: "sparkles",
+                  guideSource: written != nil ? "Written on this iPhone for this topic"
+                      : isWriting ? "Writing a description on this iPhone…" : nil,
                   timeTaken: activity.timeTaken, difficulty: activity.difficulty)
+        if let written, savedSteps.isEmpty { detail = written.childTitle }
     }
 
     /// Saved steps are entered one per line, so each line becomes its own step.
@@ -188,7 +199,7 @@ struct TaskDetailSheet: View {
                 Text(content.title).detailTitle()
                     .fixedSize(horizontal: false, vertical: true)
                 if let detail = content.detail {
-                    Label(detail, systemImage: "book.closed")
+                    Label(detail, systemImage: content.detailSymbol)
                         .scaledFont(14, maxScale: 1.25)
                         .foregroundStyle(palette.ink.opacity(0.8))
                 }
@@ -314,6 +325,11 @@ struct TaskDetailSheet: View {
                 .foregroundStyle(Theme.ink.opacity(0.85))
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
+            if let source = content.guideSource {
+                Label(source, systemImage: "sparkles")
+                    .scaledFont(12, maxScale: 1.25)
+                    .foregroundStyle(WeekStyle.secondary)
+            }
         }
     }
 
