@@ -142,7 +142,7 @@ extension AppState {
         chats.deleteSavedChats()
         LocalArchive.remove("events", account: eventArchiveAccount)
         restoringEvents = true
-        events = MockData.events.sorted { $0.start < $1.start }
+        events = []
         restoringEvents = false
         if let email = account?.email {
             snapshots.removeValue(forKey: AccountStore.normalized(email))
@@ -156,7 +156,7 @@ extension AppState {
         savedRegistrant = nil
         bookmarkedKeys = []
         registrations = [:]
-        chats.reload(withSamples: false)
+        chats.reload()
         resetOnboarding()
     }
 }

@@ -7,7 +7,7 @@ struct LocationPickerSheet: View {
     var allowsWorld = true
     let selection: Place?
     /// The family's home area, shown under "Near you".
-    var home: Place = .potheri
+    var home: Place = .world
     let onSelect: (Place) -> Void
 
     @Environment(\.dismiss) private var dismiss

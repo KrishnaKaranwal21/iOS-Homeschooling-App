@@ -46,7 +46,7 @@ extension AppState {
     /// Accepts a connection request. Returns the chat to open.
     @discardableResult
     func acceptRequest(from parentID: Parent.ID) -> ChatThread.ID? {
-        guard let parent = MockData.parents.first(where: { $0.id == parentID }) else { return nil }
+        guard let parent = FamilyDirectory.parents.first(where: { $0.id == parentID }) else { return nil }
         connectedParents.insert(parentID)
         notifications.removeAll { $0.action == .connectionRequest(parentID) }
         addNotification(AppNotification(symbol: "bubble.left", title: "You and \(parent.firstName) are connected",
@@ -70,7 +70,7 @@ extension AppState {
         case .openEventQuestions(let id):
             showEvent(id, questions: true, openTab: openTab)
         case .openChat(let parentID):
-            guard let parent = MockData.parents.first(where: { $0.id == parentID }) else { return }
+            guard let parent = FamilyDirectory.parents.first(where: { $0.id == parentID }) else { return }
             chats.pendingOpenID = chats.startChat(with: parent)
             openTab(.chats)
         }

@@ -6,7 +6,7 @@ struct NotificationsView: View {
     @Environment(\.openTab) private var openTab
 
     private var sentRequests: [Parent] {
-        MockData.parents.filter {
+        FamilyDirectory.parents.filter {
             state.requestedParents.contains($0.id)
             && !state.connectedParents.contains($0.id)
         }
@@ -68,7 +68,7 @@ struct NotificationsView: View {
     @ViewBuilder
     private func row(_ item: AppNotification) -> some View {
         if case .connectionRequest(let parentID) = item.action,
-           let parent = MockData.parents.first(
+           let parent = FamilyDirectory.parents.first(
                where: { $0.id == parentID }
            ) {
 

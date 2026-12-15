@@ -53,7 +53,7 @@ extension AppState {
     func setSyllabusTopicCompleted(_ topic: SyllabusTopic, subject: SyllabusSubject,
                                    completed: Bool, for childID: Child.ID) -> Bool {
         guard let child = children.first(where: { $0.id == childID }),
-              MockData.syllabus(for: child).contains(where: { $0.id == subject.id && $0.topics.contains(topic) }) else { return false }
+              NIOSSyllabus.selectedSubjects(for: child).contains(where: { $0.id == subject.id && $0.topics.contains(topic) }) else { return false }
         let childKey = childID.uuidString
         let subjectKey = NIOSSyllabus.subjectKey(subject.name)
         func isLinked(_ activity: WeekActivity) -> Bool {

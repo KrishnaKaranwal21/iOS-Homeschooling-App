@@ -4,7 +4,9 @@ import SwiftUI
 struct SyllabusDashboardView: View {
     @Environment(AppState.self) private var state
     @State private var showAddChild = false
-    private var subjects: [SyllabusSubject] { MockData.syllabus(for: state.child) }
+    @State private var editingPaper: SyllabusSubject?
+    @State private var draftDate = Date()
+    private var subjects: [SyllabusSubject] { NIOSSyllabus.selectedSubjects(for: state.child) }
     private var progress: SyllabusProgress { SyllabusProgress(plans: state.learningPlans(for: state.child.id)) }
     var body: some View {
         ScrollView {
@@ -25,6 +27,7 @@ struct SyllabusDashboardView: View {
                     ContentUnavailableView("Choose a NIOS level", systemImage: "books.vertical",
                         description: Text("Your child’s level and chosen subjects determine the syllabus. Choose them in your child’s learning profile."))
                 } else {
+                    examSchedule
                     ForEach(Array(subjects.enumerated()), id: \.element.id) { index, subject in
                         NavigationLink {
                             SyllabusSubjectView(subject: subject, childID: state.child.id, paletteIndex: index)
@@ -45,6 +48,71 @@ struct SyllabusDashboardView: View {
         .fullScreenCover(isPresented: $showAddChild) { AddChildFlow() }
         .onAppear { state.prepareHomeWeek(for: state.child.id) }
         .onChange(of: state.child.id) { _, id in state.prepareHomeWeek(for: id) }
+    }
+
+    private var examSchedule: some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Enter dates from the NIOS date sheet or your accredited agency. The planner schedules unfinished topics before each paper.")
+                    .font(.subheadline)
+                if subjects.contains(where: { state.child.examDates?[$0.id] == nil && state.child.examCutoff(for: $0, asOf: .now) != nil }) {
+                    Text("Without a paper date, the provisional goal is to finish by 31 March 2027. NIOS expects exams in early April.")
+                        .font(.footnote).foregroundStyle(Theme.secondary)
+                    Link("NIOS April 2027 notice", destination: URL(string: "https://cdn.nios.ac.in/cms/documents/2026/Nov/27/1795757667_ExamCentre_Acceptance_April_2027.pdf")!)
+                }
+                Link("Check NIOS exam notices", destination: ExamCalendar.noticeURL)
+                ForEach(subjects) { subject in
+                    Divider()
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(subject.name).font(.headline)
+                        if let date = state.child.examDates?[subject.id] {
+                            DatePicker("Exam date", selection: Binding(get: {
+                                state.child.examDates?[subject.id] ?? date
+                            }, set: { setExam($0, for: subject) }), displayedComponents: .date)
+                            Button("Clear exam date") { setExam(nil, for: subject) }
+                                .font(.footnote)
+                        } else {
+                            Button("Set exam date") { draftDate = .now; editingPaper = subject }
+                        }
+                        if subject.planningTopics.isEmpty {
+                            Text("No verified topic list is available for this subject.").font(.footnote)
+                        } else if let cutoff = state.child.examCutoff(for: subject, asOf: .now) {
+                            let days = state.child.studyDays(from: Calendar.current.startOfDay(for: .now), before: cutoff)
+                            Text(days == 0 ? "No study days left before this paper." : "\(days) study days remaining")
+                                .font(.footnote).foregroundStyle(Theme.secondary)
+                        }
+                    }
+                }
+            }.padding(.top, 10)
+        } label: {
+            Label("NIOS exam dates", systemImage: "calendar").font(.headline)
+        }
+        .padding().background(Theme.surface, in: .rect(cornerRadius: 18))
+        .sheet(item: $editingPaper) { subject in
+            NavigationStack {
+                Form {
+                    Text(subject.name).font(.headline)
+                    DatePicker("Exam date", selection: $draftDate, displayedComponents: .date)
+                        .datePickerStyle(.graphical)
+                }
+                .navigationTitle("Set exam date").navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { editingPaper = nil } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save") { setExam(draftDate, for: subject); editingPaper = nil }
+                    }
+                }
+            }
+        }
+    }
+
+    private func setExam(_ date: Date?, for subject: SyllabusSubject) {
+        var child = state.child
+        var dates = child.examDates ?? [:]
+        dates[subject.id] = date.map { Calendar.current.startOfDay(for: $0) }
+        child.examDates = dates
+        state.updateChild(child)
+        state.prepareHomeWeek(for: child.id)
     }
 
     private func subjectCard(_ subject: SyllabusSubject, index: Int) -> some View {

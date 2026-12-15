@@ -10,7 +10,7 @@ enum LaunchStage { case onboarding, login, setup, main }
 final class AppState {
     var stage: LaunchStage = .onboarding
 
-    var homeLocation: Place = .potheri {
+    var homeLocation: Place = .world {
         didSet { storedHomeLocation = Self.encode(homeLocation) }
     }
 
@@ -64,9 +64,9 @@ final class AppState {
 
     var dailyWrapUp: DayLearningSummary?
 
-    var tasks: [TaskItem] = MockData.tasks
+    var tasks: [TaskItem] = []
 
-    var events: [Event] = MockData.events.sorted { $0.start < $1.start } {
+    var events: [Event] = [] {
         didSet {
             guard !restoringEvents else { return }
             LocalArchive.save(events, category: "events", account: eventArchiveAccount)
@@ -92,9 +92,9 @@ final class AppState {
 
     var requestIntroductions: [Parent.ID: String] = [:]
 
-    var connectedParents: Set<Parent.ID> = MockData.initiallyConnected
+    var connectedParents: Set<Parent.ID> = []
 
-    var notifications: [AppNotification] = MockData.notifications
+    var notifications: [AppNotification] = []
 
     var popup: AppPopup?
 
@@ -102,7 +102,6 @@ final class AppState {
 
     var scrollEventToQuestions = false
 
-    let incomingQuestionTexts = ["Is there parking near the entrance?", "Can my 6 year old join?", "Do we need to bring anything?"]
 
     // MARK: - Persistence
 
@@ -155,7 +154,7 @@ final class AppState {
                 if bookingsByAccount[key] == nil, let legacy = bookingsByAccount["local-family"] {
                     bookingsByAccount[key] = legacy
                 }
-                chats.reload(withSamples: false, account: key)
+                chats.reload(account: key)
             }
             stage = .main
         }
@@ -192,9 +191,8 @@ final class AppState {
         }
     }
 
-    /// A new account starts with no chats; a returning one gets the sample chats.
     func setReturningUser(_ returning: Bool) {
-        chats.reload(withSamples: returning)
+        chats.reload()
     }
 
     func setLiveLocation(_ on: Bool) {

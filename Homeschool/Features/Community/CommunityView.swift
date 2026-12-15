@@ -33,7 +33,7 @@ struct CommunityView: View {
     }
 
     private var parents: [Parent] {
-        let nearby = MockData.parents
+        let nearby = FamilyDirectory.parents
             .filter {
                 PlaceCatalog.matchesCommunity(
                     $0,

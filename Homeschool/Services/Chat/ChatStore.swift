@@ -29,7 +29,6 @@ final class ChatStore {
     @ObservationIgnored @AppStorage("chat.selectedLabel") private var storedSelectedLabel = ChatLabel.allID
     @ObservationIgnored @AppStorage("chat.tagsByTitle") private var storedTags = Data()
     @ObservationIgnored @AppStorage("chat.favourites") private var storedFavourites = Data()
-    @ObservationIgnored @AppStorage("chat.seedSamples") private var storedSeedSamples = false
 
     init(account: String? = nil) {
         // Every stored property needs a value before `self` (and so `@AppStorage`) can be read.
@@ -48,21 +47,17 @@ final class ChatStore {
         let savedSelection = storedSelectedLabel
         selectedLabelID = loaded.contains { $0.id == savedSelection } ? savedSelection : ChatLabel.allID
 
-        // A new account has no conversations. Sample chats only exist for a returning login.
         archiveAccount = account ?? AccountStore.current.map { AccountStore.normalized($0.email) } ?? "local-family"
-        threads = LocalArchive.load([ChatThread].self, category: "chats", account: archiveAccount)
-            ?? (storedSeedSamples ? savedSample() : [])
+        threads = LegacyFixtures.cleaned(LocalArchive.load([ChatThread].self, category: "chats", account: archiveAccount) ?? [])
         isRestoring = false
         LocalArchive.save(threads, category: "chats", account: archiveAccount)
     }
 
-    /// Starts from an empty inbox, or from the sample conversations.
-    func reload(withSamples: Bool, account: String? = nil) {
+    func reload(account: String? = nil) {
         isRestoring = true
         archiveAccount = account ?? AccountStore.current.map { AccountStore.normalized($0.email) } ?? "local-family"
-        storedSeedSamples = withSamples
-        threads = LocalArchive.load([ChatThread].self, category: "chats", account: archiveAccount)
-            ?? (withSamples ? savedSample() : [])
+        threads = LegacyFixtures.cleaned(LocalArchive.load([ChatThread].self, category: "chats", account: archiveAccount)
+            ?? [])
         isRestoring = false
         LocalArchive.save(threads, category: "chats", account: archiveAccount)
         purgeExpired()
@@ -73,18 +68,6 @@ final class ChatStore {
         threads = []
         LocalArchive.remove("chats", account: archiveAccount)
         isRestoring = false
-    }
-
-    /// Sample chats with the labels and favourites the family saved earlier (matched by name).
-    private func savedSample() -> [ChatThread] {
-        var sample = ChatStore.sample()
-        let tags = (try? JSONDecoder().decode([String: [String]].self, from: storedTags)) ?? [:]
-        let favourites = Set((try? JSONDecoder().decode([String].self, from: storedFavourites)) ?? [])
-        for index in sample.indices {
-            sample[index].labelIDs = Set(tags[sample[index].title] ?? [])
-            sample[index].isFavourite = favourites.contains(sample[index].title)
-        }
-        return sample
     }
 
     var sortedThreads: [ChatThread] {
@@ -377,22 +360,6 @@ final class ChatStore {
 
     private func deliver(_ message: ChatMessage, in id: ChatThread.ID) {
         update(id) { $0.messages.append(message) }
-
-        // Ticks move on like in any messenger: sent, then delivered, then read.
-        Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(900))
-            self?.setStatus(.delivered, for: message.id, in: id)
-            try? await Task.sleep(for: .milliseconds(1700))
-            self?.setStatus(.read, for: message.id, in: id)
-        }
-    }
-
-    private func setStatus(_ status: MessageStatus, for messageID: ChatMessage.ID, in id: ChatThread.ID) {
-        update(id) { thread in
-            if let index = thread.messages.firstIndex(where: { $0.id == messageID }) {
-                thread.messages[index].status = status
-            }
-        }
     }
 
     // MARK: Creating chats
@@ -415,24 +382,6 @@ final class ChatStore {
         return thread.id
     }
 
-    /// Adds a message from the other person so the received-message style can be seen.
-    // TODO: Prototype only. Remove together with the "Show incoming message" button in `ChatDetailView`.
-    func simulateIncoming(in id: ChatThread.ID) {
-        let samples = [
-            "Thanks for getting in touch! Happy to help.",
-            "Sounds great. See you there!",
-            "Of course. Let me check and get back to you shortly.",
-            "Yes, that works for us too."
-        ]
-        guard let current = thread(id), !current.isBlocked else { return }
-        update(id) { thread in
-            let sender = thread.isGroup ? thread.members.randomElement() : nil
-            thread.messages.append(ChatMessage(text: samples.randomElement() ?? samples[0], date: .now,
-                                               isMine: false, sender: sender))
-        }
-        if let updated = thread(id), !updated.isMuted { onIncomingMessage?(updated) }
-    }
-
     func createGroup(title: String, members: [String]) -> ChatThread.ID {
         let thread = ChatThread(title: title, isGroup: true, members: members)
         threads.append(thread)
@@ -447,69 +396,5 @@ final class ChatStore {
 
     func removeMember(_ name: String, from id: ChatThread.ID) {
         update(id) { $0.members.removeAll { $0 == name } }
-    }
-
-    // MARK: Sample conversations
-
-    private static func at(_ daysAgo: Int, _ hour: Int, _ minute: Int) -> Date {
-        let calendar = Calendar.current
-        let day = calendar.date(byAdding: .day, value: -daysAgo, to: calendar.startOfDay(for: .now)) ?? .now
-        return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
-    }
-
-    private static func sample() -> [ChatThread] {
-        func me(_ text: String, _ d: Date, _ status: MessageStatus = .read) -> ChatMessage {
-            ChatMessage(text: text, date: d, isMine: true, status: status)
-        }
-        func them(_ text: String, _ d: Date, from sender: String? = nil) -> ChatMessage {
-            ChatMessage(text: text, date: d, isMine: false, sender: sender)
-        }
-
-        return [
-            ChatThread(title: "Sara Patel", about: "Mum to Arya, 13", messages: [
-                me("Hi Sara! I’m Asha. I spotted your profile in the homeschooling community and thought I’d say hello. We’re new here – would love to connect!", at(0, 9, 8)),
-                them("Hi Asha! Nice to meet you. Homeschooling can feel quiet sometimes, so it’s great to connect with someone local.", at(0, 9, 10)),
-                me("Exactly! We just moved here and I’m still finding our rhythm. Do you have a favorite park or meetup spot nearby?", at(0, 9, 12)),
-                them("We love the library on Fridays and the nature walk by the creek on Wednesdays. Both are super chill for kids.", at(0, 9, 14)),
-                them("Arya is excited to show Maya her telescope!", at(0, 9, 33)),
-                them("Shall we meet by the café at 10?", at(0, 9, 36))
-            ], unreadCount: 2),
-
-            ChatThread(title: "Oakwood homeschool circle", isGroup: true,
-                       members: ["Emma", "Priya", "Daniel", "Neha", "Kiran"], messages: [
-                them("Who’s up for the park on Saturday?", at(0, 9, 2), from: "Priya"),
-                them("Count us in!", at(0, 9, 8), from: "Neha"),
-                them("Me too. Should we plan a picnic?", at(0, 9, 14), from: "Daniel"),
-                them("Yes please, the kids will love it.", at(0, 9, 19), from: "Kiran"),
-                them("I’ll bring the picnic blanket!", at(0, 9, 24), from: "Emma")
-            ], unreadCount: 5),
-
-            ChatThread(title: "Curious Minds Club", isGroup: true,
-                       members: ["Leo", "Mira", "Sam", "Anita"], messages: [
-                them("Sharing the photos from Thursday’s session.", at(0, 8, 41), from: "Mira"),
-                them("The kids loved the volcano!", at(0, 8, 49), from: "Anita"),
-                them("The moon experiment was a hit", at(0, 8, 58), from: "Leo")
-            ], unreadCount: 3),
-
-            ChatThread(title: "James Wilson", about: "Dad to Noah, 9", messages: [
-                me("Hi James, we have two spots left at the nature walk.", at(0, 8, 5)),
-                them("Thanks! Noah can’t wait to join you.", at(0, 8, 12))
-            ]),
-
-            ChatThread(title: "Nature explorers", isGroup: true, members: ["Nina", "Rohan", "Kavya"], messages: [
-                me("Meeting at the main gate at 9. Bring water!", at(1, 18, 20)),
-                them("A little rain won’t stop us 🌿", at(1, 18, 45), from: "Nina")
-            ], isMuted: true),
-
-            ChatThread(title: "Amelia Chen", about: "Mum to Ivy, 6", messages: [
-                them("Have you read The Wild Robot with Maya yet?", at(1, 17, 10)),
-                me("That book is on our list now!", at(1, 17, 30))
-            ]),
-
-            ChatThread(title: "The Friday families", isGroup: true, members: ["Sara", "Daniel", "Preeti"], messages: [
-                them("Library trip again this Friday?", at(3, 15, 5), from: "Preeti"),
-                me("See you all next week!", at(3, 15, 40))
-            ])
-        ]
     }
 }

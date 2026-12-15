@@ -32,13 +32,7 @@ struct Child: Equatable, Identifiable, Codable {
               hoursPerDay: 4, supportHours: 2)
     }
 
-    /// Sample data for previews only.
-    static let sample = Child(name: "Maya", curriculum: "NIOS", level: "Level C",
-                              birthDate: Date(timeIntervalSince1970: 1_368_576_000),
-                              interests: ["Coding", "Art"], learningDays: ["Mon", "Tue", "Thu", "Fri"],
-                              hoursPerDay: 4, supportHours: 2,
-                              selectedSubjects: ["core|Mathematics", "core|Science", "core|Social Science",
-                                                 "lang|English", "skill|Computer Skills"])
+    var examDates: [String: Date]? = nil
 
     var isBasicsComplete: Bool {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

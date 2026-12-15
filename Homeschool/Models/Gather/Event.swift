@@ -57,7 +57,7 @@ struct Event: Identifiable, Hashable, Codable {
     var end: Date
     var host: String
     var hostRole = "Parent host"
-    var locality = "Potheri"
+    var locality = ""
     /// Country of the locality, used when filtering by country.
     var country = "India"
     /// First line is the venue, an optional second line is the area or address.

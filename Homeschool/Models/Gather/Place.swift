@@ -11,7 +11,7 @@ struct Place: Identifiable, Hashable, Codable {
 
     var id: String { "\(kind.rawValue)|\(name)|\(country)" }
 
-    static let nearYou = Place(name: "Near you", detail: "Potheri, Guduvanchery and nearby areas", country: "India", kind: .nearby)
+    static let nearYou = Place(name: "Near you", detail: "Around your selected location", country: "India", kind: .nearby)
     static let world = Place(name: "All over the world", detail: "Every event, anywhere", country: "", kind: .world)
     static let potheri = Place(name: "Potheri", detail: "Chennai area, India", country: "India", kind: .area)
 }
@@ -107,7 +107,7 @@ enum PlaceCatalog {
         }
     }
 
-    static func matches(_ event: Event, selection: Place, home: Place = .potheri) -> Bool {
+    static func matches(_ event: Event, selection: Place, home: Place = .world) -> Bool {
         if event.mode == .online { return true }
         switch selection.kind {
         case .world:   return true

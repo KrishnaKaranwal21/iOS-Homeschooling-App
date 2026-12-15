@@ -30,6 +30,7 @@ extension AppState {
         changed.level = level
         changed.levelChosenManually = true
         changed.selectedSubjects = []
+        changed.examDates = nil
         updateChild(changed)
         return changed
     }
@@ -42,6 +43,9 @@ extension AppState {
         // Learning days, hours per day and subjects shape the saved week, so Home, the planner and Progress must
         // follow.
         if previous.learningDays != updated.learningDays
+            || previous.examDates != updated.examDates
+            || previous.examRegisteredSession != updated.examRegisteredSession
+            || previous.supportHours != updated.supportHours
             || previous.hoursPerDay != updated.hoursPerDay
             || previous.selectedSubjects != updated.selectedSubjects {
             syncWeek(with: updated)

@@ -1,17 +1,6 @@
 import SwiftUI
 import UserNotifications
 
-// MARK: - AppInfo
-
-/// Replace these before release. They are placeholders so the rows work in the prototype.
-enum AppInfo {
-    static let supportEmail = "support@example.com"
-    static let helpURL = URL(string: "https://example.com/help")!
-    static let termsURL = URL(string: "https://example.com/terms")!
-    static let privacyURL = URL(string: "https://example.com/privacy")!
-    static let shareURL = URL(string: "https://example.com/homeschool")!
-}
-
 // MARK: - SettingsSection
 
 enum SettingsSection { case notifications, privacy, help, about, account }
@@ -161,23 +150,9 @@ struct SettingsTab: View {
     private var helpCard: some View {
         ProfileCard(symbol: "questionmark.circle", title: "Help") {
             VStack(spacing: 12) {
-                Button { openURL(AppInfo.helpURL) } label: {
-                    ProfileInfoRow(symbol: "book", title: "Help centre", value: "")
+                Link(destination: ExamCalendar.noticeURL) {
+                    ProfileInfoRow(symbol: "calendar", title: "NIOS exam notices", value: "")
                 }
-                .buttonStyle(.plain)
-                ProfileDivider()
-                Button {
-                    if let url = URL(string: "mailto:\(AppInfo.supportEmail)?subject=Homeschool%20support") { openURL(url) }
-                } label: {
-                    ProfileInfoRow(symbol: "envelope", title: "Contact support", value: "")
-                }
-                .buttonStyle(.plain)
-                ProfileDivider()
-                ShareLink(item: AppInfo.shareURL,
-                          message: Text("Homeschool helps families plan learning and meet other homeschoolers.")) {
-                    ProfileInfoRow(symbol: "square.and.arrow.up", title: "Share the app", value: "")
-                }
-                .buttonStyle(.plain)
                 ProfileDivider()
                 Button {
                     if let url = URL(string: "app-settings:") { openURL(url) }
@@ -192,15 +167,10 @@ struct SettingsTab: View {
     private var aboutCard: some View {
         ProfileCard(symbol: "info.circle", title: "About") {
             VStack(spacing: 12) {
-                Button { openURL(AppInfo.termsURL) } label: {
-                    ProfileInfoRow(symbol: "doc.text", title: "Terms of Service", value: "")
-                }
-                .buttonStyle(.plain)
-                ProfileDivider()
-                Button { openURL(AppInfo.privacyURL) } label: {
-                    ProfileInfoRow(symbol: "hand.raised", title: "Privacy Policy", value: "")
-                }
-                .buttonStyle(.plain)
+                ProfileInfoRow(symbol: "app", title: "Version",
+                    value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+                Text("Family profiles and study plans are saved on this device.")
+                    .font(.footnote)
             }
         }
     }

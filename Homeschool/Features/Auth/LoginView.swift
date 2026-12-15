@@ -1,10 +1,7 @@
 import SwiftUI
+import LocalAuthentication
 
-/// One entry point for everyone: Apple, Google, or an emailed one-time code.
-/// - Apple / Google: sign in directly and take the name from the provider.
-/// - Email code: a known email signs in, an unknown email gets an account automatically.
 struct LoginView: View {
-    private enum Route { case entry, verify }
 
     /// Called after signing in. `true` when the account already existed.
     var onSuccess: (_ returning: Bool) -> Void = { _ in }
@@ -12,11 +9,10 @@ struct LoginView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.isLandscape) private var isLandscape
 
-    @State private var route: Route = .entry
     @State private var email = ""
+    @State private var unlocking = false
+    @State private var unlockError: String?
     @State private var attempted = false
-    @State private var loadingProvider: SocialProvider?
-    @State private var socialError: String?
     @FocusState private var emailFocused: Bool
 
     private var cleanEmail: String { email.trimmingCharacters(in: .whitespaces) }
@@ -31,35 +27,21 @@ struct LoginView: View {
     var body: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
+            entry
 
-            switch route {
-            case .entry:
-                entry
-                    .transition(.move(edge: .leading).combined(with: .opacity))
-            case .verify:
-                VerifyCodeView(email: cleanEmail,
-                               onBack: { go(.entry) },
-                               onVerified: {
-                                   // Known email signs in; unknown email is created here.
-                                   let returning = AccountStore.exists(cleanEmail)
-                                   AccountStore.signInOrCreate(email: cleanEmail, name: nil)
-                                   onSuccess(returning)
-                               })
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
-            }
         }
         .foregroundStyle(Theme.ink)
     }
 
     /// Height of everything on this screen except the illustration (titles, buttons, email block).
-    private let fixedContentHeight: CGFloat = 525
+    private let fixedContentHeight: CGFloat = 365
 
     private var entry: some View {
         Group {
             if sizeClass == .regular { wideEntry } else { entryContent }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onSubmit(sendCode)
+        .onSubmit(openProfile)
     }
 
     // MARK: iPad: a centred sign-in card
@@ -109,23 +91,6 @@ struct LoginView: View {
 
     private var wideForm: some View {
         VStack(spacing: 18) {
-            VStack(spacing: 14) {
-                SocialButton(kind: .apple, title: "Continue with Apple",
-                             isLoading: loadingProvider == .apple) { signIn(with: .apple) }
-                SocialButton(kind: .google, title: "Continue with Google",
-                             isLoading: loadingProvider == .google) { signIn(with: .google) }
-
-                if let socialError {
-                    Label(socialError, systemImage: "exclamationmark.circle.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.red)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            .disabled(loadingProvider != nil)
-
-            OrDivider(text: "or continue with email")
-
             VStack(alignment: .leading, spacing: 10) {
                 Text("Email address")
                     .scaledFont(16)
@@ -142,7 +107,7 @@ struct LoginView: View {
                 }
 
                 if emailError == nil {
-                    Text("We’ll email you a one-time code.")
+                    Text("Your email identifies your local family profile.")
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
                         .padding(.horizontal, 4)
@@ -182,27 +147,6 @@ struct LoginView: View {
                 .multilineTextAlignment(.center)
                 .padding(.top, 4)
 
-                VStack(spacing: 14) {
-                    SocialButton(kind: .apple, title: "Continue with Apple",
-                                 isLoading: loadingProvider == .apple) { signIn(with: .apple) }
-                    SocialButton(kind: .google, title: "Continue with Google",
-                                 isLoading: loadingProvider == .google) { signIn(with: .google) }
-
-                    if let socialError {
-                        Label(socialError, systemImage: "exclamationmark.circle.fill")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Color.red)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                .disabled(loadingProvider != nil)
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-
-                OrDivider(text: "or continue with email")
-                    .padding(.horizontal, 20)
-                    .padding(.top, 20)
-
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Email address")
                         .scaledFont(16)
@@ -219,7 +163,7 @@ struct LoginView: View {
                     }
 
                     if emailError == nil {
-                        Text("We’ll email you a one-time code.")
+                        Text("Your email identifies your local family profile.")
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)
                             .padding(.horizontal, 4)
@@ -242,50 +186,41 @@ struct LoginView: View {
 
     private var sendSection: some View {
         VStack(spacing: 14) {
-            Button("Send code", action: sendCode)
+            Button("Continue on this device", action: openProfile)
                 .buttonStyle(.primaryHomeschool)
 
-            Text("By continuing, you agree to our [Terms of Service](https://example.com/terms) and [Privacy Policy](https://example.com/privacy).")
-                .font(.footnote)
-                .foregroundStyle(Theme.muted)
-                .multilineTextAlignment(.center)
-                .tint(Color(hex: 0x6B5BE2))
-        }
-    }
-
-    // MARK: Actions
-
-    private func go(_ next: Route) {
-        emailFocused = false
-        withAnimation(.snappy) { route = next }
-    }
-
-    private func sendCode() {
-        attempted = true
-        guard emailIsValid else { return }
-        go(.verify)
-    }
-
-    private func signIn(with provider: SocialProvider) {
-        guard loadingProvider == nil else { return }
-        loadingProvider = provider
-        socialError = nil
-        emailFocused = false
-        Task {
-            do {
-                let profile = try await SocialAuth.signIn(with: provider)
-                let returning = AccountStore.exists(profile.email)
-                AccountStore.signInOrCreate(email: profile.email, name: profile.name)
-                loadingProvider = nil
-                onSuccess(returning)
-            } catch {
-                loadingProvider = nil
-                socialError = "Couldn’t continue with \(provider.title). Please try again."
+                .disabled(unlocking)
+            if let unlockError {
+                Text(unlockError).font(.footnote).foregroundStyle(.red)
             }
+            Text("Profiles are stored on this device. Email ownership is not verified.")
+                .font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+        }
+    }
+
+    private func openProfile() {
+        attempted = true
+        guard emailIsValid, !unlocking else { return }
+        emailFocused = false
+        let address = cleanEmail
+        let returning = AccountStore.exists(address)
+        unlocking = true
+        unlockError = nil
+        Task {
+            defer { unlocking = false }
+            if returning {
+                do {
+                    guard try await LAContext().evaluatePolicy(.deviceOwnerAuthentication,
+                        localizedReason: "Open your saved family profile") else { return }
+                } catch {
+                    unlockError = "Unlock your device to open this profile. A device passcode is required."
+                    return
+                }
+            }
+            AccountStore.signInOrCreate(email: address, name: nil)
+            onSuccess(returning)
         }
     }
 }
 
-#Preview {
-    LoginView()
-}
+#Preview { LoginView() }

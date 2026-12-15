@@ -10,7 +10,7 @@ struct NewChatSheet: View {
     @State private var query = ""
 
     private var parents: [Parent] {
-        MockData.parents
+        FamilyDirectory.parents
             .filter {
                 query.isEmpty ||
                 $0.name.localizedCaseInsensitiveContains(query)
@@ -158,7 +158,7 @@ private struct NewGroupView: View {
             }
 
             Section("Add members") {
-                ForEach(MockData.parents) { parent in
+                ForEach(FamilyDirectory.parents) { parent in
                     Button {
                         if selected.contains(parent.name) {
                             selected.remove(parent.name)
@@ -204,7 +204,7 @@ private struct NewGroupView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Create") {
-                    let members = MockData.parents
+                    let members = FamilyDirectory.parents
                         .map(\.name)
                         .filter { selected.contains($0) }
 

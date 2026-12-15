@@ -193,7 +193,7 @@ struct ChatInfoView: View {
             return nil
         }
 
-        return MockData.parents.first {
+        return FamilyDirectory.parents.first {
             $0.name == thread.title
         }
     }

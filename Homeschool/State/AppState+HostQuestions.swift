@@ -8,8 +8,6 @@ extension AppState {
         guard !trimmed.isEmpty, let index = events.firstIndex(where: { $0.id == eventID }) else { return }
         let question = EventQuestion(asker: account?.name ?? "You", text: trimmed, date: .now, askedByMe: true)
         events[index].questions.append(question)
-        // Schedules a canned reply for demonstration because the prototype has no host-messaging backend.
-        simulateHostAnswer(eventID: eventID, questionID: question.id)
     }
 
     /// A family asks the signed-in host a question. Shows a pop-up and a notification.
@@ -44,26 +42,6 @@ extension AppState {
                          detail: "About “\(title)”",
                          message: "See the answer on the event page.",
                          buttonTitle: "View answer", action: .openEventQuestions(eventID))
-    }
-
-    /// PROTOTYPE ONLY: there is no server yet, so a host's answer and a family's question are made up here a few
-    /// seconds after the real action. Replace these with the real updates when the server exists.
-    func simulateHostAnswer(eventID: Event.ID, questionID: EventQuestion.ID) {
-        Task { [weak self] in
-            try? await Task.sleep(for: .seconds(8))
-            self?.receiveAnswer(eventID: eventID, questionID: questionID,
-                                answer: "Thanks for asking! Yes, that works. Message us here if you need anything else.")
-        }
-    }
-
-    /// Waits asynchronously before creating a random prototype family question for a hosted event.
-    func simulateIncomingQuestion(for eventID: Event.ID) {
-        Task { [weak self] in
-            try? await Task.sleep(for: .seconds(15))
-            guard let self else { return }
-            let asker = MockData.parents.randomElement()?.firstName ?? "A parent"
-            self.receiveQuestion(eventID: eventID, from: asker, text: self.incomingQuestionTexts.randomElement() ?? "Is this open to everyone?")
-        }
     }
 
     /// The host answers a family's question. With `publish`, it also joins the event's public FAQs.

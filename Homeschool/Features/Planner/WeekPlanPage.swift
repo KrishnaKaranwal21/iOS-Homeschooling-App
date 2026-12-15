@@ -17,6 +17,8 @@ struct WeekPlanPage: View {
         let isEditing: Bool
     }
     @State var taskEditor: TaskEditorRequest?
+    @State private var adapting = false
+    @State private var adaptationNote = ""
     @State var saved = false
     @State var showCompleted = false
     @State var removedActivity: WeekActivity?
@@ -78,6 +80,17 @@ struct WeekPlanPage: View {
                 Text("Your chosen rhythm").sectionTitle()
                 rhythm
                 }
+                if !HybridWeekPlanner.candidates(in: plan, child: child, now: .now).isEmpty {
+                    Button {
+                        adapting = true
+                        adaptationNote = ""
+                    } label: {
+                        Label(adapting ? "Balancing study time…" : "Adapt this week", systemImage: "slider.horizontal.3")
+                    }
+                    .disabled(adapting)
+                    Text(adaptationNote.isEmpty ? "Shift time toward one focus topic per day. Completed and custom tasks stay the same." : adaptationNote)
+                        .caption()
+                }
                 dayHeading
 
                 if remaining.isEmpty { dayEmptyState }
@@ -121,6 +134,21 @@ struct WeekPlanPage: View {
             .presentationDetents(isSheet ? [.large] : [.fraction(0.82), .large])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(28)
+        }
+        .task(id: adapting) {
+            guard adapting else { return }
+            defer { adapting = false }
+            let original = plan
+            let history = state.learningPlans(for: child.id)
+            let updated = await HybridWeekPlanner.adapt(original, child: child, history: history)
+            guard !Task.isCancelled, plan == original, taskEditor == nil,
+                  state.weeklyPlans[child.id.uuidString] == original else { return }
+            if let updated {
+                plan = updated
+                adaptationNote = "Balanced by subject and available time. Daily totals stayed the same."
+            } else {
+                adaptationNote = "Week unchanged. Check your daily study and help limits."
+            }
         }
         .onChange(of: plan) { _, _ in
             state.saveWeek(plan, for: child.id)

@@ -59,7 +59,7 @@ struct AddMembersSheet: View {
 
     private var candidates: [Parent] {
         let existing = Set(state.chats.thread(threadID)?.members ?? [])
-        return MockData.parents.filter { !existing.contains($0.name) }
+        return FamilyDirectory.parents.filter { !existing.contains($0.name) }
     }
 
     var body: some View {
@@ -98,7 +98,7 @@ struct AddMembersSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
-                        state.chats.addMembers(MockData.parents.map(\.name).filter { selected.contains($0) }, to: threadID)
+                        state.chats.addMembers(FamilyDirectory.parents.map(\.name).filter { selected.contains($0) }, to: threadID)
                         dismiss()
                     }
                     .disabled(selected.isEmpty)

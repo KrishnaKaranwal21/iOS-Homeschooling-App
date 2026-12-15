@@ -47,3 +47,25 @@ enum ExamCalendar {
         return publicExamWindows.first { $0.lastDate >= startOfToday }
     }
 }
+
+extension Child {
+    /// Exclusive cutoff. An actual paper date always overrides the provisional target.
+    func examCutoff(for subject: SyllabusSubject, asOf today: Date) -> Date? {
+        let calendar = Calendar.current
+        if let paper = examDates?[subject.id] { return calendar.startOfDay(for: paper) }
+        guard ExamCalendar.hasFixedDates(for: level),
+              examRegisteredSession == nil || examRegisteredSession == "2027-04",
+              let target = calendar.date(from: DateComponents(year: 2027, month: 4, day: 1)),
+              today < target else { return nil }
+        return target
+    }
+
+    func studyDays(from date: Date, before cutoff: Date) -> Int {
+        let calendar = Calendar.current
+        let count = max(0, calendar.dateComponents([.day], from: date, to: cutoff).day ?? 0)
+        let start = (calendar.component(.weekday, from: date) + 5) % 7
+        return count / 7 * learningDays.count + (0..<(count % 7)).filter {
+            learningDays.contains(WeeklyPlan.dayNames[(start + $0) % 7])
+        }.count
+    }
+}
