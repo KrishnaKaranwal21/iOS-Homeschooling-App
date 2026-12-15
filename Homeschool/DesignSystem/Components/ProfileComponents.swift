@@ -17,6 +17,9 @@ struct ProfileHero: View {
     var photoName: String? = nil
     let title: String
     var chips: [ProfileHeroChip] = []
+    /// Avatar colours. The family's own profile keeps pink; parents' profiles pass black.
+    var avatarFill: Color = Theme.pink
+    var avatarInk: Color = Theme.ink
     /// A round button in the corner, such as "Edit".
     var actionSymbol: String? = nil
     var actionLabel = ""
@@ -82,10 +85,10 @@ struct ProfileHero: View {
 
     private var avatar: some View {
         ZStack {
-            Circle().fill(Theme.pink)
+            Circle().fill(avatarFill)
             Text(initial)
                 .scaledFont(36, weight: .bold)
-                .foregroundStyle(Theme.ink)
+                .foregroundStyle(avatarInk)
             if let photoName {
                 Image(photoName).resizable().scaledToFill()
             }
