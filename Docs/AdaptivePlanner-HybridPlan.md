@@ -130,6 +130,24 @@ anything the family edited stay exactly as they are.
    chapters marked hard, 94 days to exam"). The Foundation Model turns it into the parent note; numbers come only from
    the fact sheet.
 
+**As built (Phase 2, 15 Dec 2026):**
+
+- `LearnerProfile` (Models/Learning) reads the event log: per-subject completion and pace, minutes finished per
+  weekday, usual hour, hard topics. Cold start ends at 10 tasks with a known outcome over 14 days.
+- `AdaptivePlanEngine` (Services/Planning) plans from today on. Missed syllabus tasks move forward with the same
+  topic. Days are sized to the usual finished minutes × 1.1, never below 40 % of the hours set. Task length = the
+  child's share of the hours × their pace, capped at 30 min for subjects finished less than half the time. Parent help
+  stays within support hours. Every subject appears weekly. A draft that breaks any `PlanValidator` rule is replaced
+  by the rule-based week. Values live in `PlanningConfig.swift`, mirrored in `MLBackend/.../config.py`.
+- With **Smart planning** on (Settings → Privacy, on by default), Home re-plans the coming days once a day after cold
+  start; profile edits also use the adaptive planner.
+- Simulation (`HomeschoolTests/AdaptivePlannerTests.swift`), week 5 Monday plans: steady children 90 % of their
+  hours, slow children 61 %, children who skip Fridays get Fridays at 40 % of Monday, fast children get tasks about
+  25 % shorter (72 % of hours, as 5 subjects × 1 task a day caps them).
+- Open: fast children's spare time is not filled yet (more topics or revision, Phase 5); time of day is learned
+  but not used for ordering; the rule planner still makes link-less "family-looking" tasks once a subject's topics
+  run out (seen with Painting, 9 topics).
+
 ## 5. Foundation Model part
 
 ### Task description (the main use)
@@ -239,7 +257,7 @@ MLBackend/                            (repo root, Python, not in the app target;
 |---|---|---|
 | **0. Refactor** ✅ | Move the current planner behind `PlanEngine`; add `PlanValidator`; unit tests that lock today's behaviour; `MLBackend/` scaffold. | Done 15 Dec 2026: same plans as before (golden tests in `HomeschoolTests/`), 15 tests green. |
 | **1. Instrument** 🟡 | Event log, actual-time chips, difficulty rating, exam date, removal / move / edit logging. | Built 15 Dec 2026 (see section 6 notes); waiting on two weeks of real use for a clean event log. |
-| **2. Learner model A** | `LearnerProfile` + `AdaptivePlanEngine` with rules from section 4, behind the settings switch; cold start uses the rule planner for the first 2–3 weeks. | Simulator shows plans adapt to slow / fast / weekend-skipping children; validator never fails in 1,000 simulated weeks. |
+| **2. Learner model A** ✅ | `LearnerProfile` + `AdaptivePlanEngine` with rules from section 4, behind the settings switch; cold start uses the rule planner for the first 2–3 weeks. | Done 15 Dec 2026: 1,000 simulated weeks, no rule broken, re-planning is stable; see section 4 notes. |
 | **3. Foundation Model text** | `TopicGuide` generation + cache + fallback in `TaskDetailSheet`; parent "why this plan" note. Can run in parallel with phase 2. | Descriptions for all topics of one level reviewed by a teacher; no invented chapters; fallback works on an iOS 18 device. |
 | **4. Synthetic data + Core ML** | `ml/simulate.py` child archetypes (pace, weekday habits, time of day, drop-off); train GBDT; ship as `.mlmodel`; blend with stage A. | AUC and duration MAE beat stage A on held-out simulated and pilot data. |
 | **5. Revision + bandit** | Exam-driven `w_revision`, spaced revision, bandit over task types and lengths. PYQ once a verified bank exists. | Revision share rises smoothly toward the exam and stays capped. |

@@ -14,7 +14,7 @@ struct PlanValidator {
         case offLearningDay
         /// A day with auto-planned tasks is longer than the child's hours per day.
         case overDailyTime
-        /// A day with auto-planned tasks needs more parent help than the parent's support hours.
+        /// The planner asks for parent help on a day that already needs more than the parent's support hours.
         case overSupportTime
         /// A subject the family chose has no task at all this week.
         case subjectMissing
@@ -73,7 +73,9 @@ struct PlanValidator {
                 add(.overDailyTime, day, "\(minutes) min planned, \(child.hoursPerDay * 60) min available")
             }
             let help = activities.reduce(0) { $0 + $1.helpMinutes }
-            if help > child.supportHours * 60 {
+            // Help the family put on their own tasks is theirs; only help the planner added can break this rule.
+            let plannedHelp = activities.filter(\.isAutoPlanned).reduce(0) { $0 + $1.helpMinutes }
+            if help > child.supportHours * 60, plannedHelp > 0 {
                 add(.overSupportTime, day, "\(help) min of help planned, \(child.supportHours * 60) min available")
             }
         }

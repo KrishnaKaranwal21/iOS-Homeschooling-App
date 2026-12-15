@@ -25,6 +25,8 @@ struct WeekActivity: Identifiable, Codable, Equatable {
     var timeTaken: TimeTaken? = nil
     /// How hard the task felt, once it is done. Cleared if it is undone.
     var difficulty: TaskDifficulty? = nil
+    /// Planned by the adaptive planner rather than the rules; logged as `source: adaptive`.
+    var isPlannedByModel: Bool? = nil
 
     /// Older saves have no completion timestamp; retain their original scheduled-day credit.
     var creditDate: Date? { isDone ? (completedAt ?? date) : nil }
@@ -67,6 +69,8 @@ struct WeeklyPlan: Codable, Equatable {
     var hoursPerDay: Int
     var activities: [WeekActivity]
     var startTimes: [String: Date] = [:]
+    /// The day the adaptive planner last re-planned this week's coming days, so it runs once a day.
+    var replannedOn: Date? = nil
 
     var weekEnd: Date { Calendar.current.date(byAdding: .day, value: 6, to: weekStart)! }
 

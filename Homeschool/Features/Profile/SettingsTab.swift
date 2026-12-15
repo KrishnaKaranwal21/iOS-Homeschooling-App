@@ -139,6 +139,9 @@ struct SettingsTab: View {
                 toggleRow("Show my profile to other parents", "Turn off to hide your profile and stop new connection requests.",
                           symbol: "person.crop.circle", isOn: Binding(get: { state.preferences.showProfile }, set: { state.preferences.showProfile = $0 }))
                 ProfileDivider()
+                toggleRow("Smart planning", "Plans the coming days from how each child really learns. This stays on this phone.",
+                          symbol: "wand.and.stars", isOn: Binding(get: { state.preferences.smartPlanning }, set: { state.preferences.smartPlanning = $0 }))
+                ProfileDivider()
                 NavigationLink {
                     BlockedChatsView()
                 } label: {

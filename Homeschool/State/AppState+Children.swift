@@ -59,7 +59,7 @@ extension AppState {
         guard let saved = weeklyPlans[key] else { return }
         let completedTopics = Set(learningPlans(for: child.id).flatMap(\.activities)
             .filter(\.isDone).compactMap(\.syllabusTopicID))
-        let updated = saved.reconciled(with: child, completedTopicIDs: completedTopics)
+        let updated = saved.reconciled(with: child, completedTopicIDs: completedTopics, engine: planEngine(for: child))
         if updated != saved { saveWeek(updated, for: child.id, cause: .planner) }
     }
 

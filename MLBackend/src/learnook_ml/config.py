@@ -41,11 +41,17 @@ class RevisionConfig:
 
 @dataclass(frozen=True)
 class PlannerLimits:
-    """Hard limits for any generated day."""
+    """Limits and sizing for any generated day. Mirrors the app's PlanningConfig.swift."""
 
     max_tasks_per_day: int = 5
     min_task_minutes: int = 15
     max_task_minutes: int = 60
+    capacity_stretch: float = 1.1  # a day may ask a little more than the child usually finishes
+    capacity_floor: float = 0.4  # a day never shrinks below this share of the hours per day
+    short_task_below_completion: float = 0.5  # subjects finished less often than this get short tasks
+    short_task_minutes: int = 30
+    # How the family's quick "time it took" answer compares with the planned minutes.
+    pace_ratio: tuple = (("less", 0.75), ("aboutRight", 1.0), ("more", 1.4))
 
 
 @dataclass(frozen=True)
@@ -54,6 +60,7 @@ class DataConfig:
 
     half_life_days: float = 21.0  # about 3 weeks
     cold_start_weeks: int = 2  # use the rule-based planner until this much history exists
+    min_resolved_tasks: int = 10  # ...and at least this many tasks with a known outcome
 
 
 GBDT = GBDTConfig()

@@ -25,14 +25,39 @@ extension AppState {
         }
     }
 
+    /// What the planner has learned about a child from their learning log.
+    func learnerProfile(for childID: Child.ID, today: Date = .now) -> LearnerProfile {
+        LearnerProfile(events: learningEvents.events(for: childID), now: today)
+    }
+
+    /// The adaptive planner when Smart planning is on (it keeps to the rules until a child has enough history),
+    /// otherwise the rule-based planner.
+    func planEngine(for child: Child, today: Date = .now) -> any PlanEngine {
+        guard preferences.smartPlanning else { return RuleBasedPlanEngine() }
+        return AdaptivePlanEngine(profile: learnerProfile(for: child.id, today: today), today: today)
+    }
+
     /// Keeps Home, First Week, and Progress on the current calendar week without discarding the previous saved week.
+    /// With Smart planning, the coming days are also re-planned once a day, so a missed day is absorbed by the next.
     func prepareHomeWeek(for childID: Child.ID, today: Date = .now) {
         guard let child = children.first(where: { $0.id == childID }) else { return }
         let key = childID.uuidString
         let previous = weeklyPlans[key]
         let completedTopics = Set(learningPlans(for: childID).flatMap(\.activities)
             .filter(\.isDone).compactMap(\.syllabusTopicID))
-        let current = WeeklyPlan.homeWeek(for: child, savedPlan: previous, now: today, completedTopicIDs: completedTopics)
+        let profile = learnerProfile(for: childID, today: today)
+        let engine: any PlanEngine = preferences.smartPlanning
+            ? AdaptivePlanEngine(profile: profile, today: today) : RuleBasedPlanEngine()
+        var current = WeeklyPlan.homeWeek(for: child, savedPlan: previous, now: today, completedTopicIDs: completedTopics,
+                                          engine: engine)
+        // Only once the planner has learned enough: during cold start the week behaves exactly as before.
+        if preferences.smartPlanning, profile.hasEnoughHistory {
+            let day = Calendar.current.startOfDay(for: today)
+            if !(current.replannedOn.map { Calendar.current.isDate($0, inSameDayAs: day) } ?? false) {
+                current = current.reconciled(with: child, completedTopicIDs: completedTopics, engine: engine)
+                current.replannedOn = day
+            }
+        }
         guard current != previous else { return }
         // Rebuilding the same calendar week (syllabus migration) updates it in place; only a new week archives the
         // old one.

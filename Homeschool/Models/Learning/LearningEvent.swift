@@ -113,6 +113,7 @@ extension LearningEvent {
     /// Where a newly seen task came from, judged from the task itself.
     static func source(of activity: WeekActivity) -> Source {
         if activity.isQuickCompletion == true { return .syllabusTick }
+        if activity.isPlannedByModel == true { return .adaptive }
         if activity.isSyllabusGenerated == true || activity.isAutoPlanned { return .rules }
         return .family
     }

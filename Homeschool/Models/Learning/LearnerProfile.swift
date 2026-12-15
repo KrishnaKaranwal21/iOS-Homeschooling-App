@@ -1,0 +1,190 @@
+import Foundation
+
+/// What the planner has learned about one child, read from their learning events (stage A of
+/// `Docs/AdaptivePlanner-HybridPlan.md`). Every estimate starts from a neutral prior and moves with evidence; older
+/// evidence counts less (`PlanningConfig.halfLifeDays`).
+struct LearnerProfile: Equatable {
+    // MARK: - Evidence
+
+    /// Weighted outcomes for one subject.
+    struct SubjectStats: Equatable {
+        var successes = 0.0
+        var failures = 0.0
+        /// Weighted sum of log(time taken ÷ planned time) and its weight.
+        var paceLogSum = 0.0
+        var paceWeight = 0.0
+    }
+
+    /// Weighted minutes planned and finished on one weekday, over the days observed.
+    struct WeekdayStats: Equatable {
+        var finished = 0.0
+        var planned = 0.0
+        var days = 0.0
+    }
+
+    private(set) var subjects: [String: SubjectStats] = [:]
+    private(set) var weekdays: [String: WeekdayStats] = [:]
+    private(set) var completionHours: [Int: Double] = [:]
+    /// Topics the family marked hard.
+    private(set) var hardTopicIDs: Set<String> = []
+    /// Tasks with a known outcome: completed, removed, or left undone after their day.
+    private(set) var resolvedTasks = 0
+    /// Days from the first known outcome to today.
+    private(set) var historyDays = 0
+
+    /// Before this, the planner keeps to the rule-based plan (cold start).
+    var hasEnoughHistory: Bool {
+        resolvedTasks >= PlanningConfig.minimumResolvedTasks && historyDays >= PlanningConfig.minimumHistoryDays
+    }
+
+    // MARK: - Estimates
+
+    /// Share of tasks finished across all subjects, with a uniform prior.
+    var overallCompletion: Double {
+        let successes = subjects.values.reduce(0) { $0 + $1.successes }
+        let failures = subjects.values.reduce(0) { $0 + $1.failures }
+        return (1 + successes) / (2 + successes + failures)
+    }
+
+    /// Chance the child finishes a task in this subject, shrunk towards their overall rate.
+    func completionProbability(subject: String) -> Double {
+        let stats = subjects[LearningProgress.subjectKey(subject)] ?? SubjectStats()
+        let prior = 2.0
+        return (prior * overallCompletion + stats.successes) / (prior + stats.successes + stats.failures)
+    }
+
+    /// How long tasks in this subject really take compared with the plan (1 = as planned), shrunk towards 1.
+    func pace(subject: String) -> Double {
+        let stats = subjects[LearningProgress.subjectKey(subject)] ?? SubjectStats()
+        return exp(stats.paceLogSum / (stats.paceWeight + 2))
+    }
+
+    /// Minutes the child usually finishes on this weekday ("Mon"), shrunk towards the hours the family set.
+    func capacity(on day: String, hoursPerDay: Int) -> Double {
+        let stats = weekdays[day] ?? WeekdayStats()
+        let set = Double(hoursPerDay * 60)
+        return (stats.finished + set) / (stats.days + 1)
+    }
+
+    /// The hour of day the child most often finishes tasks.
+    var preferredHour: Int? {
+        completionHours.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key
+    }
+
+    // MARK: - Reading the log
+
+    private struct TaskState {
+        var subject: String
+        var topicID: String?
+        var scheduledDay: String
+        var minutes: Int
+        var completedAt: Date?
+        var removed = false
+        var withdrawn = false
+        var timeTaken: TimeTaken?
+        var difficulty: TaskDifficulty?
+        /// Days the planner moved the task away from after they had passed undone.
+        var missedDays: [String] = []
+    }
+
+    init(events: [LearningEvent], now: Date = .now, calendar: Calendar = .current) {
+        let today = LearningEvent.day(now, calendar: calendar)
+        var tasks: [UUID: TaskState] = [:]
+        let ordered = events.enumerated().sorted { ($0.element.occurredAt, $0.offset) < ($1.element.occurredAt, $1.offset) }
+        for event in ordered.map(\.element) {
+            if var task = tasks[event.taskID] {
+                switch event.kind {
+                case .planned, .restored:
+                    if let day = event.scheduledDate, day > task.scheduledDay, task.completedAt == nil,
+                       task.scheduledDay < LearningEvent.day(event.occurredAt, calendar: calendar) {
+                        task.missedDays.append(task.scheduledDay)
+                    }
+                    task.scheduledDay = event.scheduledDate ?? task.scheduledDay
+                    task.minutes = event.plannedMinutes ?? task.minutes
+                    task.topicID = event.topicID
+                    task.withdrawn = false
+                    if event.kind == .restored { task.removed = false }
+                case .completed: task.completedAt = event.occurredAt
+                case .uncompleted:
+                    task.completedAt = nil
+                    task.timeTaken = nil
+                    task.difficulty = nil
+                case .removed: task.removed = true
+                case .withdrawn: task.withdrawn = true
+                case .moved: task.scheduledDay = event.toDate ?? task.scheduledDay
+                case .minutesEdited: task.minutes = event.newMinutes ?? task.minutes
+                case .timeReported: task.timeTaken = event.actualEstimate
+                case .rated: task.difficulty = event.rating
+                }
+                tasks[event.taskID] = task
+            } else if let day = event.scheduledDate {
+                var task = TaskState(subject: event.subject ?? "", topicID: event.topicID, scheduledDay: day,
+                                     minutes: event.plannedMinutes ?? 0)
+                if event.kind == .completed { task.completedAt = event.occurredAt }
+                if event.kind == .removed { task.removed = true }
+                if event.kind == .withdrawn { task.withdrawn = true }
+                tasks[event.taskID] = task
+            }
+        }
+
+        func weight(_ day: String) -> Double {
+            guard let date = Self.date(day, calendar: calendar) else { return 0 }
+            let age = Double(calendar.dateComponents([.day], from: date, to: calendar.startOfDay(for: now)).day ?? 0)
+            return pow(0.5, max(0, age) / PlanningConfig.halfLifeDays)
+        }
+
+        var byDate: [String: (planned: Double, finished: Double)] = [:]
+        var earliest: String?
+        func note(_ day: String) { if earliest.map({ day < $0 }) ?? true { earliest = day } }
+
+        for task in tasks.values {
+            let key = LearningProgress.subjectKey(task.subject)
+            for missed in task.missedDays {
+                subjects[key, default: SubjectStats()].failures += weight(missed)
+                byDate[missed, default: (0, 0)].planned += Double(task.minutes)
+                resolvedTasks += 1
+                note(missed)
+            }
+            if task.withdrawn && task.completedAt == nil { continue }
+            if let completedAt = task.completedAt {
+                let w = weight(task.scheduledDay)
+                subjects[key, default: SubjectStats()].successes += w
+                if let timeTaken = task.timeTaken {
+                    subjects[key, default: SubjectStats()].paceLogSum += w * log(PlanningConfig.paceRatio(timeTaken))
+                    subjects[key, default: SubjectStats()].paceWeight += w
+                }
+                byDate[task.scheduledDay, default: (0, 0)].planned += Double(task.minutes)
+                byDate[task.scheduledDay, default: (0, 0)].finished += Double(task.minutes)
+                completionHours[calendar.component(.hour, from: completedAt), default: 0] += w
+                if task.difficulty == .hard, let topic = task.topicID { hardTopicIDs.insert(topic) }
+                resolvedTasks += 1
+                note(task.scheduledDay)
+            } else if task.removed || task.scheduledDay < today {
+                subjects[key, default: SubjectStats()].failures += weight(task.scheduledDay)
+                byDate[task.scheduledDay, default: (0, 0)].planned += Double(task.minutes)
+                resolvedTasks += 1
+                note(task.scheduledDay)
+            }
+        }
+
+        for (day, totals) in byDate where day < today {
+            guard let date = Self.date(day, calendar: calendar) else { continue }
+            let name = WeeklyPlan.dayNames[(calendar.component(.weekday, from: date) + 5) % 7]
+            let w = weight(day)
+            weekdays[name, default: WeekdayStats()].finished += w * totals.finished
+            weekdays[name, default: WeekdayStats()].planned += w * totals.planned
+            weekdays[name, default: WeekdayStats()].days += w
+        }
+
+        if let earliest, let start = Self.date(earliest, calendar: calendar) {
+            historyDays = max(0, calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: now)).day ?? 0)
+        }
+    }
+
+    /// Parses a "yyyy-MM-dd" day from the log in the local calendar.
+    static func date(_ day: String, calendar: Calendar = .current) -> Date? {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
+}
