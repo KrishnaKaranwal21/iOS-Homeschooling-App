@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "learnook/learning_event.schema.json",
+  "title": "LearningEvent",
+  "description": "DRAFT for Phase 1. One entry in a child's on-device learning event log (Docs/AdaptivePlanner-HybridPlan.md, section 6). The Swift LearningEvent type must encode to this shape. Dates are ISO-8601 with a time zone offset.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "childID", "kind", "occurredAt", "taskID"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "format": "uuid" },
+    "childID": { "type": "string", "format": "uuid", "description": "On-device child id. Replaced by a random pilot id before any opt-in export." },
+    "kind": {
+      "enum": ["planned", "completed", "uncompleted", "removed", "moved", "minutesEdited", "rated", "pyqAttempt"]
+    },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "taskID": { "type": "string", "format": "uuid", "description": "WeekActivity.id" },
+    "subject": { "type": "string" },
+    "topicID": { "type": ["string", "null"], "description": "Verified NIOSSyllabus topic id, or null for generic and family-made tasks." },
+    "scheduledDate": { "type": "string", "format": "date" },
+    "plannedMinutes": { "type": "integer", "minimum": 0 },
+    "helpMinutes": { "type": "integer", "minimum": 0 },
+    "source": { "enum": ["rules", "adaptive", "family", "syllabusTick"], "description": "Who created the task (kind = planned)." },
+    "actualMinutes": { "type": "integer", "minimum": 0, "description": "kind = completed." },
+    "actualEstimate": { "enum": ["less", "aboutRight", "more"], "description": "kind = completed, when the family used the quick chips instead of a timer." },
+    "fromDate": { "type": "string", "format": "date", "description": "kind = moved." },
+    "toDate": { "type": "string", "format": "date", "description": "kind = moved." },
+    "oldMinutes": { "type": "integer", "minimum": 0, "description": "kind = minutesEdited." },
+    "newMinutes": { "type": "integer", "minimum": 0, "description": "kind = minutesEdited." },
+    "rating": { "enum": ["easy", "okay", "hard"], "description": "kind = rated." },
+    "ratedBy": { "enum": ["parent", "child"], "description": "kind = rated." },
+    "questionID": { "type": "string", "description": "kind = pyqAttempt. Verified PYQ bank id." },
+    "chapterID": { "type": "string", "description": "kind = pyqAttempt." },
+    "correct": { "type": "boolean", "description": "kind = pyqAttempt." }
+  }
+}

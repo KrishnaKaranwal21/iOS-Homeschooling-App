@@ -152,87 +152,33 @@ struct WeeklyPlan: Codable, Equatable {
         days.sort { Self.dayNames.firstIndex(of: $0)! < Self.dayNames.firstIndex(of: $1)! }
     }
 
-    static func firstWeek(for child: Child, now: Date = .now, completedTopicIDs: Set<String> = []) -> WeeklyPlan {
+    /// The current calendar week for a child, planned from scratch by `engine`.
+    static func firstWeek(for child: Child, now: Date = .now, completedTopicIDs: Set<String> = [],
+                          engine: any PlanEngine = RuleBasedPlanEngine()) -> WeeklyPlan {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: now)
         let mondayOffset = (calendar.component(.weekday, from: today) + 5) % 7
         let start = calendar.date(byAdding: .day, value: -mondayOffset, to: today)!
         let days = dayNames.filter { child.learningDays.contains($0) }
         var plan = WeeklyPlan(weekStart: start, days: days, hoursPerDay: child.hoursPerDay, activities: [])
-        plan.activities = generatedActivities(for: child, days: days, in: plan, keeping: [], reusing: [], completedTopicIDs: completedTopicIDs)
+        plan.activities = engine.plannedActivities(for: PlanRequest(
+            child: child, days: days, week: plan, kept: [], reusing: [], completedTopicIDs: completedTopicIDs))
         return plan
-    }
-
-    /// Starter tasks built only from the subjects the family chose: one task per subject on every learning day,
-    /// sharing the child's hours per day. Verified syllabus topics are used in order when available.
-    /// `kept` are activities that stay (completed or hand-made); they use up time and subjects first.
-    /// `reusing` lets regenerated tasks keep their old IDs so an unchanged plan stays equal to the saved one.
-    fileprivate static func generatedActivities(for child: Child, days: [String], in plan: WeeklyPlan,
-                                                keeping kept: [WeekActivity],
-                                                reusing old: [WeekActivity], completedTopicIDs: Set<String> = []) -> [WeekActivity] {
-        let calendar = Calendar.current
-        let syllabusSubjects = NIOSSyllabus.selectedSubjects(for: child)
-        let subjects = Array(Set(child.subjectNames + syllabusSubjects.map(\.name))).sorted()
-        var usedTopics = completedTopicIDs.union(kept.compactMap(\.syllabusTopicID))
-        guard !subjects.isEmpty, !days.isEmpty else { return [] }
-        let total = child.hoursPerDay * 60
-        let week = calendar.component(.weekOfYear, from: plan.weekStart)
-        var result: [WeekActivity] = []
-        for (position, day) in days.enumerated() {
-            let date = plan.date(for: day)
-            let dayKept = kept.filter { calendar.isDate($0.date, inSameDayAs: date) }
-            let usedKeys = Set(dayKept.map { LearningProgress.subjectKey($0.subject) })
-            let budget = total - dayKept.reduce(0) { $0 + $1.minutes }
-            guard budget >= 10 else { continue }
-            // Every chosen subject gets a task on every learning day; the title rotates so days differ.
-            let chosen = subjects.filter { !usedKeys.contains(LearningProgress.subjectKey($0)) }
-            guard !chosen.isEmpty else { continue }
-            let base = max(5, (budget / chosen.count / 5) * 5)
-            var remaining = budget
-            for (index, subject) in chosen.enumerated() {
-                let minutes = index == chosen.count - 1 ? max(5, remaining) : base
-                remaining -= minutes
-                var activity = WeekActivity(
-                    title: TaskIdeas.title(for: subject, level: child.level, slot: week + position + index),
-                    subject: subject, date: date, minutes: minutes, helpMinutes: min(15, minutes))
-                if let previous = old.first(where: {
-                    calendar.isDate($0.date, inSameDayAs: date)
-                        && LearningProgress.subjectKey($0.subject) == LearningProgress.subjectKey(subject)
-                }) {
-                    activity.id = previous.id
-                    if let topicID = previous.syllabusTopicID,
-                       let topic = NIOSSyllabus.subject(named: subject, level: child.level)?.planningTopics.first(where: { $0.id == topicID }),
-                       !usedTopics.contains(topicID) {
-                        activity.title = topic.title
-                        activity.syllabusTopicID = topic.id
-                        activity.isSyllabusGenerated = true
-                    }
-                }
-                if activity.syllabusTopicID == nil,
-                   let topic = NIOSSyllabus.subject(named: subject, level: child.level)?.planningTopics.first(where: { !usedTopics.contains($0.id) }) {
-                    activity.title = topic.title
-                    activity.syllabusTopicID = topic.id
-                    activity.isSyllabusGenerated = true
-                }
-                if let topicID = activity.syllabusTopicID { usedTopics.insert(topicID) }
-                result.append(activity)
-            }
-        }
-        return result
     }
 
     /// Brings this week in line with an edited child profile (learning days, hours per day, subjects).
     /// Completed tasks and tasks the family wrote themselves stay; auto-planned pending tasks are rebuilt
     /// from the child's current subjects. Running it twice gives the same plan.
-    func reconciled(with child: Child, completedTopicIDs: Set<String> = []) -> WeeklyPlan {
+    func reconciled(with child: Child, completedTopicIDs: Set<String> = [],
+                    engine: any PlanEngine = RuleBasedPlanEngine()) -> WeeklyPlan {
         var plan = self
         let wanted = Self.dayNames.filter { child.learningDays.contains($0) }
         let stock = activities.filter(\.isAutoPlanned)
         let kept = activities.filter { !$0.isAutoPlanned }
         plan.hoursPerDay = child.hoursPerDay
         plan.activities = kept
-        let generated = Self.generatedActivities(for: child, days: wanted, in: plan, keeping: kept, reusing: stock,
-                                                  completedTopicIDs: completedTopicIDs)
+        let generated = engine.plannedActivities(for: PlanRequest(
+            child: child, days: wanted, week: plan, kept: kept, reusing: stock, completedTopicIDs: completedTopicIDs))
         plan.activities = kept + generated
         let calendar = Calendar.current
         plan.days = Self.dayNames.filter { name in
@@ -242,12 +188,13 @@ struct WeeklyPlan: Codable, Equatable {
     }
 
     /// Reuses this calendar week's saved edits and completion; a new week starts from the child's current curriculum and rhythm.
-    static func homeWeek(for child: Child, savedPlan: WeeklyPlan?, now: Date = .now, completedTopicIDs: Set<String> = []) -> WeeklyPlan {
-        let generated = firstWeek(for: child, now: now, completedTopicIDs: completedTopicIDs)
+    static func homeWeek(for child: Child, savedPlan: WeeklyPlan?, now: Date = .now, completedTopicIDs: Set<String> = [],
+                         engine: any PlanEngine = RuleBasedPlanEngine()) -> WeeklyPlan {
+        let generated = firstWeek(for: child, now: now, completedTopicIDs: completedTopicIDs, engine: engine)
         if let savedPlan, Calendar.current.isDate(savedPlan.weekStart, inSameDayAs: generated.weekStart) {
             // Weeks saved before to-dos followed the syllabus are rebuilt once; edits and completions stay.
             return savedPlan.hasOffSyllabusAutoTasks(for: child)
-                ? savedPlan.reconciled(with: child, completedTopicIDs: completedTopicIDs) : savedPlan
+                ? savedPlan.reconciled(with: child, completedTopicIDs: completedTopicIDs, engine: engine) : savedPlan
         }
         return generated
     }

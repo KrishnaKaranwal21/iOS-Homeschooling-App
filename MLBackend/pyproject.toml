@@ -1,0 +1,31 @@
+[project]
+name = "learnook-ml"
+version = "0.1.0"
+description = "Offline training for Learnook's adaptive planner: synthetic data, the completion and duration model, Core ML export."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "lightgbm>=4.3",
+    "coremltools>=8.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+learnook-simulate = "learnook_ml.simulate:main"
+learnook-train = "learnook_ml.train:main"
+learnook-export = "learnook_ml.export_coreml:main"
+learnook-evaluate = "learnook_ml.evaluate:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

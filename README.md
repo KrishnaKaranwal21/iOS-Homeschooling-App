@@ -19,7 +19,8 @@ Homeschool/
 │   ├── Gather/       Event, questions, registration, booking QR code, Place
 │   ├── Community/    Parents, notifications
 │   └── Chat/         Threads, messages, labels
-├── Services/       Persistence, reminders, location, auth, chat store, sample data
+├── Services/       Persistence, reminders, location, auth, chat store, sample data,
+│                   Planning (PlanEngine, rule-based planner, PlanValidator)
 ├── DesignSystem/   Theme, typography, view styles, reusable components, mascot
 ├── Features/       One folder per screen group (views only)
 │   └── Auth · Onboarding · ChildSetup · Home · Planner · Progress · Syllabus
@@ -29,6 +30,8 @@ Homeschool/
 ├── PrivacyInfo.xcprivacy   Privacy manifest (UserDefaults access, no tracking, no data collected)
 └── Assets.xcassets
 Docs/               Design notes and syllabus sources
+HomeschoolTests/    Unit tests (planner behaviour and plan rules); run with the Homeschool scheme's Test action
+MLBackend/          Offline Python training for the adaptive planner (see MLBackend/README.md)
 ```
 
 Large screens are split into `Type.swift` plus `Type+Area.swift` extensions (for example `ProfileView+Children.swift`).

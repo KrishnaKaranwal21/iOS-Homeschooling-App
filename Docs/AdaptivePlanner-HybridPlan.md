@@ -1,0 +1,304 @@
+# Adaptive Planner: Hybrid Model Plan
+
+Build plan for section 13 of *Adaptive Learning Plan Recommender: ML Model Proposal* (the hybrid option).
+Status: planning only. No model or app code has been written yet.
+
+## 1. The split
+
+| Part | Owned by | Decides |
+|---|---|---|
+| **Learner model** (ours) | Swift code + on-device statistics, later a Core ML model | How fast the child learns each subject, how much they really finish in a day, when they work, which chapters are weak. From that: **which topics, how many tasks, how long, which day** for the coming days. |
+| **Foundation Model** (Apple, on-device) | `FoundationModels` framework, iOS 26+ | **Words only**: the task description (overview, small steps, materials), a child-friendly title, the parent's "why this plan" note, and turning a typed parent note into structured preferences. |
+| **Rule-based planner** (exists today) | `WeeklyPlan.generatedActivities` | Fallback for a new child (cold start), for devices without the learner data, and whenever the adaptive plan fails validation. |
+
+This is a deliberate change from 13.2 step 3 of the proposal, where the Foundation Model drafts the plan. A 3B
+language model is weak at counting minutes and keeping constraints, so it should not choose topics or times. Our
+model does all scheduling; the Foundation Model never sees or changes topic IDs, minutes or days. It only writes text
+about a topic that our model already picked.
+
+## 2. What the app has today (survey)
+
+### Features that touch learning
+
+| Area | Files | What it does now |
+|---|---|---|
+| Child setup | `Features/ChildSetup/*`, `Models/Family/Child.swift` | Level (A/B/C, Grade 10/12), subjects by group (core, language, skill), learning days, hours per day (1–8), parent support hours (0–8), flexible order vs set times, interests, date of birth. |
+| Weekly plan | `Models/Learning/WeeklyPlan.swift`, `Features/Planner/*` | One task per subject per learning day, minutes split equally, topics taken in syllabus order. `reconciled(with:)` rebuilds only `isAutoPlanned` tasks; completed and family-edited tasks are kept. |
+| Home | `Features/Home/HomeView.swift` | Today's tasks; tick to complete (`setCompleted` stores `completedAt`), remove a day's occurrence with undo, daily wrap-up card when the day is done. |
+| Task detail | `Features/TaskDetail/TaskDetailSheet.swift`, `Models/NIOS/ActivityGuide.swift` | Overview, 3 steps, materials, NIOS source link. The guide is resolved when the sheet opens, from a small hand-written table plus a generic fallback. |
+| Task editor | `Features/Planner/WeekTaskSheet.swift` | Pick a syllabus topic or write a manual task; set day, time, minutes, help minutes, repeat, reminder, small steps, notes. |
+| Syllabus | `Models/NIOS/*`, `Resources/NIOSSyllabus.json`, `Features/Syllabus/*` | 2,809 verified topics in 1,362 chapters. Coverage per subject: `lessons` (official index), `outline` (verified exemplar) or `sourceOnly` (no topics). Topic status: not started / this week / completed. Ticking a topic adds a `isQuickCompletion` entry. |
+| Progress | `Models/Learning/LearningProgress.swift`, `Features/Progress/*` | Day / week / month charts from current and archived weeks. Credits **planned** minutes of completed tasks. |
+| Exams | `Models/NIOS/ExamCalendar.swift` | Registration **deadline** only for Grade 10/12. No exam date. OBE levels have no common date. |
+| Storage | `State/AppState.swift`, `Services/Persistence/LocalArchive.swift` | All weeks in `UserDefaults` as JSON. Past weeks archived under `history|<childID>|<weekStart>`, so history is kept. |
+
+Not related to learning and out of scope: Gather (events), Community, Chats, Auth. One possible later signal: a
+booked Gather event on a learning day lowers that day's capacity.
+
+### Signals we can already read
+
+From every `WeekActivity` in current and archived weeks:
+
+- `subject`, `syllabusTopicID` (→ chapter, chapter order, subject coverage)
+- `date` (scheduled day), `time` (set time, if any), `minutes`, `helpMinutes`
+- `isDone`, `completedAt` → completed or not, **same day vs late**, **time of day**
+- Pending tasks on past dates → **missed**
+- `isQuickCompletion` → topic marked done from the syllabus page (no time evidence)
+- `smallSteps` / `notes` / `time` / `reminder` set → family customised the task
+
+From `Child`: level, subjects, learning days, hours, support hours, flexible order, interests, age.
+
+### Gaps that block a learner model
+
+| Missing | Why it matters | Where it is lost today |
+|---|---|---|
+| Actual time spent | "Learning speed" cannot be measured; progress credits planned minutes. | Nothing records start or duration. |
+| Removed tasks | A removed task is the strongest "too much / not this" signal. | `removeForDay` deletes it with no trace. |
+| Rescheduled tasks | Moving a task shows the day was overloaded. | Date edits in `WeekTaskSheet` overwrite the old date. |
+| Parent minute edits | The parent's own estimate of how long a topic takes. | Overwritten in place. |
+| Difficulty feedback | Needed to find weak chapters and plan revision. | No easy / okay / hard input. |
+| Exam date | `daysUntilExam` drives the study → revision switch. | Only the registration deadline exists; OBE has nothing. |
+| PYQ bank | Revision tasks and weakness scores. | No content yet; must come from official NIOS papers. |
+
+## 3. What "our model" learns
+
+All per child, per subject where it makes sense, with old data fading (half-life about 3 weeks).
+
+| Pattern | Computed from | Used for |
+|---|---|---|
+| **Pace** (actual ÷ planned minutes) | actual time, parent minute edits | Predicted minutes per task |
+| **Topic throughput** (topics finished per week) | completed topic-linked tasks | Projected syllabus finish vs exam date |
+| **Daily capacity** (tasks and minutes really finished per weekday) | completed vs planned per day | How many tasks to put on each coming day |
+| **Completion probability** | completed / missed / removed, by subject, weekday, task length, position in the day | Ranking and day placement |
+| **Time-of-day habit** | `completedAt` hour | Task order, reminder time |
+| **Consistency** | streak, late completions, carry-overs | Load smoothing; parent nudges |
+| **Chapter weakness** | "hard" ratings, overruns, repeated misses, later PYQ scores | Revision priority |
+| **Family preferences** | removals, edits, parsed parent notes | Subject balance, task length limits |
+
+### How it is modelled (in stages)
+
+**Stage A: Bayesian learner profile (no training data needed).**
+Each quantity is a small estimator that starts from a prior and updates with every event:
+
+- completion: Beta(α, β) per subject, prior from level and population defaults, shrunk toward the child's overall rate;
+- pace: log-normal ratio per subject with an exponentially weighted mean and variance;
+- daily capacity: weighted mean of finished minutes per weekday;
+- time of day: weighted histogram of completion hours.
+
+This is cheap, explainable ("Maths takes Aarav about 1.3× the plan"), works from the first week, and handles cold start
+by leaning on the prior until there is evidence. It is also the feature source for stage B.
+
+**Stage B: Core ML predictor (after synthetic data + pilot).**
+The proposal's GBDT with two heads, P(complete) and predicted minutes (section 5.1), trained offline in Python on
+synthetic children plus pilot data, converted with `coremltools`, bundled in the app. Its inputs are the stage A
+features plus task features. Output is blended with stage A, weighted by how much history the child has.
+
+**Stage C: Topic-type bandit.**
+Thompson sampling (Beta(1,1) prior) over task types (new chapter / revision / PYQ practice) and length buckets
+(15 / 30 / 45 / 60 min). Reward = completed + difficulty feedback. Keeps a small amount of exploration so the plan does
+not lock into one pattern.
+
+## 4. How the coming days are planned
+
+Runs on-device when Home opens on a new day (`prepareHomeWeek`), after a profile change, and on "Refresh plan".
+It only touches **future, pending, auto-planned** tasks (`isAutoPlanned`); today's started tasks, completed tasks and
+anything the family edited stay exactly as they are.
+
+1. **Update the profile** from events since the last run.
+2. **Pacing check.** Remaining verified topics ÷ learning days left before the exam (minus a revision buffer) = required
+   topics per day. Compare with observed throughput. If the child is behind, raise it to the parent with a note; never
+   silently overload a day.
+3. **Candidates per subject:**
+   - next topics in syllabus order (a chapter is not scheduled before its predecessor; optional modules only if chosen);
+   - carried-over missed topics;
+   - revision of completed topics that are due (spaced intervals such as 2 / 7 / 21 days, shorter for weak chapters);
+   - PYQ sets for completed chapters, once the bank exists;
+   - for `sourceOnly` subjects: a generic subject task, never a made-up chapter.
+4. **Score** each candidate: P(complete), syllabus order, weakness, `w_revision(daysUntilExam)` for revision and PYQ
+   (logistic, T0 ≈ 60, k ≈ 0.1), family preferences, bandit sample.
+5. **Schedule** the next learning days greedily by score, with constraints:
+   - day minutes ≤ min(`hoursPerDay × 60`, learned daily capacity × small stretch, e.g. 1.1);
+   - help minutes ≤ `supportHours × 60`;
+   - only on `learningDays`;
+   - every selected subject at least once a week;
+   - 15–60 min per task (from predicted minutes), at most 5 tasks a day;
+   - hard subjects at the child's best time of day when the family uses set times;
+   - parent-edited tasks are fixed and use up time first.
+6. **Validate.** Every topic ID exists in `NIOSSyllabus`, every constraint holds, the result is idempotent (running twice
+   gives the same plan). If anything fails, fall back to the current rule-based planner for that week.
+7. **Explain.** Produce a small fact sheet (for example: "Maths pace 1.3×, finished 3 of 4 Friday tasks, 2 Science
+   chapters marked hard, 94 days to exam"). The Foundation Model turns it into the parent note; numbers come only from
+   the fact sheet.
+
+## 5. Foundation Model part
+
+### Task description (the main use)
+
+A `@Generable` struct with the same shape as `ActivityGuide`, so `TaskDetailSheet` needs no layout change:
+
+```swift
+@Generable struct TopicGuide {
+    @Guide(description: "Short, friendly task title, at most 6 words") var childTitle: String
+    @Guide(description: "Two sentences on what the child will do") var overview: String
+    @Guide(.count(3)) var steps: [String]        // explore, practise, reflect
+    var materials: String
+}
+```
+
+- **Input:** subject, level, chapter title, topic title, neighbouring topic titles, the child's interests and age band,
+  task type (new / revision / PYQ) and minutes. No personal data beyond that.
+- **Rules in the instructions:** describe *how to study* the topic; do not state facts, formulas or answers as
+  authoritative; point to the NIOS lesson (the topic's `sourceURL`) for content.
+- **Cache** by `topicID + level + taskType` (+ interests hash), stored on device, so each topic is generated once.
+  Generate ahead of time for the next few days' tasks so the sheet opens instantly.
+- **Fallback:** the existing `ActivityGuide.suggested(for:)` when the device has no model, it is still downloading,
+  Apple Intelligence is off, or generation fails.
+- **Family control:** the parent can regenerate or edit; an edited description is kept and never replaced.
+
+### Other uses (later)
+
+- "Why this plan" note for the parent from the fact sheet (section 4, step 7).
+- Parent note → preferences, e.g. "too much maths this week" → `{subject: Mathematics, change: less}`; our code applies it.
+- Daily wrap-up line in child-friendly words.
+
+### Platform
+
+- App target stays iOS 18. All Foundation Model code behind `if #available(iOS 26, *)` and
+  `SystemLanguageModel.default.availability == .available`.
+- Fixed generation options (greedy sampling / low temperature) so the same topic gives a stable description.
+- Context is small (about 4K tokens in + out): one topic per request, no history in the prompt.
+- Re-check Apple's current documentation for limits and device requirements before building; they may have changed
+  since iOS 26.
+
+## 6. Data to add (phase 1)
+
+A local, append-only **learning event log** per child (in `LocalArchive`, not `UserDefaults`, so it can grow):
+
+| Event | Recorded when | Fields |
+|---|---|---|
+| `planned` | planner creates a task | task id, topic id, subject, date, planned minutes, source (rules / adaptive) |
+| `completed` / `uncompleted` | tick / untick | time, actual minutes |
+| `removed` | remove for day | time, scheduled date |
+| `moved` | date changed | old date, new date |
+| `minutesEdited` | parent edits duration | old, new |
+| `rated` | feedback given | easy / okay / hard, who rated (parent / child) |
+| `pyqAttempt` | later | question id, chapter id, correct |
+
+New UI (small, optional, never blocking):
+
+- **Actual time:** at completion, quick chips "less / about right / more" with the planned time preselected, or an
+  optional timer in the task sheet. Progress can then credit real time.
+- **Difficulty:** easy / okay / hard on the daily wrap-up card for the day's tasks.
+- **Exam date:** a date field on the child profile, prefilled for Grade 10/12 from the session, required to enter for
+  OBE. Without it, revision mode stays off.
+- **Smart planning switch** in settings (on by default after cold start, parent can turn it off), plus a "why this plan"
+  row on the week page.
+- Privacy: everything stays on the device; `PrivacyInfo.xcprivacy` needs no change while nothing leaves the phone.
+
+## 7. Code structure
+
+```
+Homeschool/
+├── Models/Learning/
+│   ├── LearningEvent.swift           event log types
+│   └── LearnerProfile.swift          stage A estimators (pure value types, testable)
+├── Services/Planning/
+│   ├── PlanEngine.swift              protocol: plan coming days for a child
+│   ├── RuleBasedPlanEngine.swift     today's generatedActivities, moved here unchanged
+│   ├── AdaptivePlanEngine.swift      candidates → score → schedule → validate
+│   ├── PlanValidator.swift           constraint checks shared by both engines
+│   ├── LearnerPredictor.swift        stage A, later wraps the Core ML model
+│   └── LearningEventLog.swift        append / read via LocalArchive
+├── Services/Language/
+│   ├── TopicGuideGenerator.swift     Foundation Models, availability-gated
+│   └── TopicGuideCache.swift
+└── State/AppState+Planning.swift     picks the engine, logs events
+MLBackend/                            (repo root, Python, not in the app target; see MLBackend/README.md)
+├── schema/learning_event.schema.json shared event format
+└── src/learnook_ml/                  config, simulate, features, train, export_coreml, evaluate
+```
+
+## 8. Phased roadmap
+
+| Phase | Work | Done when |
+|---|---|---|
+| **0. Refactor** ✅ | Move the current planner behind `PlanEngine`; add `PlanValidator`; unit tests that lock today's behaviour; `MLBackend/` scaffold. | Done 15 Dec 2026: same plans as before (golden tests in `HomeschoolTests/`), 15 tests green. |
+| **1. Instrument** | Event log, actual-time chips, difficulty rating, exam date, removal / move / edit logging. | Two weeks of real use produce a clean event log. |
+| **2. Learner model A** | `LearnerProfile` + `AdaptivePlanEngine` with rules from section 4, behind the settings switch; cold start uses the rule planner for the first 2–3 weeks. | Simulator shows plans adapt to slow / fast / weekend-skipping children; validator never fails in 1,000 simulated weeks. |
+| **3. Foundation Model text** | `TopicGuide` generation + cache + fallback in `TaskDetailSheet`; parent "why this plan" note. Can run in parallel with phase 2. | Descriptions for all topics of one level reviewed by a teacher; no invented chapters; fallback works on an iOS 18 device. |
+| **4. Synthetic data + Core ML** | `ml/simulate.py` child archetypes (pace, weekday habits, time of day, drop-off); train GBDT; ship as `.mlmodel`; blend with stage A. | AUC and duration MAE beat stage A on held-out simulated and pilot data. |
+| **5. Revision + bandit** | Exam-driven `w_revision`, spaced revision, bandit over task types and lengths. PYQ once a verified bank exists. | Revision share rises smoothly toward the exam and stays capped. |
+| **6. Pilot** | Small group of families, adaptive vs rule-based (A/B by child), retrain. | Decision to adopt based on section 9 metrics. |
+
+## 9. How we measure it
+
+- Completion prediction: AUC, F1.
+- Duration prediction: mean absolute error in minutes (needs phase 1 actual time).
+- Plan quality: share of planned minutes completed, carry-over rate, removals per week, subject coverage.
+- Pace: projected vs actual syllabus finish before the exam.
+- Language part: teacher review sample (accuracy, age-appropriateness), fallback rate, generation time.
+- Baseline: current rule-based planner on the same children.
+
+## 10. Enhancements beyond the proposal
+
+The proposal PDF is the starting idea. These extend it; each names the phase it fits.
+
+### Already in this plan, not in the PDF
+
+- Spaced revision intervals for completed topics, shorter for weak chapters (section 4).
+- Logging removals, moves and parent minute edits as learning signals (section 6).
+- Pacing check against the exam date that tells the parent instead of overloading the child (section 4).
+- Foundation Model limited to wording, so scheduling stays exact and testable (section 1).
+
+### Learning the child better
+
+| Idea | What it does | Phase |
+|---|---|---|
+| **Topic mastery score** | Each topic gets a 0–1 mastery estimate (a light version of knowledge tracing) from completion, rating, overrun and later PYQ results. It decays over time without revision. Drives revision and a "weak chapters" view. | 2 → 5 |
+| **Confidence check** | After a topic: "Could you explain this to someone?" yes / a bit / not yet. One tap, a cheaper and kinder signal than a quiz. | 1 |
+| **Day check-in** | Optional morning "How's today?" (full energy / normal / light day). A light day trims that day to the most important tasks and moves the rest. | 2 |
+| **Trend detection** | Notices a falling completion trend over 1–2 weeks (possible burnout) or a rising one. Plans a lighter week or adds a gentle stretch, and tells the parent why. | 2 |
+| **Gradual stretch** | When a child keeps finishing everything, raise the daily load a little (about 5–10 %) instead of jumping to the full `hoursPerDay`. | 2 |
+| **Age-aware task shape** | Level A/B get short tasks (10–20 min) with breaks; Grade 10/12 get longer focused blocks. Long tasks are split into chunks with a break between them. | 2 |
+
+### Planning smarter
+
+| Idea | What it does | Phase |
+|---|---|---|
+| **Rolling re-plan** | Re-plans the remaining days every day, not once a week, so a missed Tuesday is absorbed by Wed–Fri automatically. | 2 |
+| **Family-level parent time** | `supportHours` is per child, but the parent is shared. With siblings, help minutes across all children on a day must fit the parent's real time. The planner staggers help-heavy tasks between siblings. | 2 |
+| **Day order within a day** | Hard or new topics at the child's best hour, lighter or revision tasks later; mix subjects instead of two heavy ones back to back. | 2 |
+| **Interleaving** | Revision of an older chapter alongside new topics in the same subject, which helps long-term retention. | 5 |
+| **Goals** | The parent sets a target ("finish Science by March"); pacing uses it as well as the exam date. | 2 |
+| **One-tap disruptions** | "Sick day", "Holiday this week", "Field trip": the planner moves work forward without the parent editing each task. A booked Gather event on a learning day lowers that day's capacity automatically. | 2 |
+
+### Foundation Model, used more
+
+| Idea | What it does | Phase |
+|---|---|---|
+| **Interest-based framing** | Steps use the child's interests ("fractions with cricket scores") while the topic stays the verified one. | 3 |
+| **"Why this task?" chip** | One line on each task from the fact sheet: "Revision: you found this hard last week." | 3 |
+| **Weekly parent summary** | Sunday note: what went well, what slipped, what next week changes. Numbers come from code; the model only words it. | 3 |
+| **Parent chat to plan** | "Lighter Fridays", "more English" in plain words → structured preferences → applied by code (extends 13.3). | 3 |
+| **Child mode wording** | Simple titles and steps for the child's own view, with reading level by age. | 3 |
+
+### Making the model better over time (still private)
+
+- Ship updated **population priors** (pace, completion by level and subject) in app updates, learned from the pilot.
+  New children then start from better defaults. No child data leaves the device.
+- Later, only with explicit opt-in: anonymous aggregate stats to improve priors. This needs a privacy manifest update
+  and a parent consent screen, so it is not part of the first release.
+
+## 11. Open decisions
+
+1. **Actual time:** quick chips at completion (low effort, rough) or a timer (precise, easy to forget)? Recommend chips
+   first, timer optional.
+2. **Exam date source** for Grade 10/12: hard-code expected exam weeks next to `ExamCalendar`, or always ask the parent?
+3. **Who rates difficulty:** parent, child, or both with a child-facing emoji row?
+4. **PYQ bank:** who sources and verifies NIOS papers and maps questions to chapters? Until then, revision uses
+   completion and ratings only.
+5. **Description scope:** study-method only (recommended, safer) or allow the model to explain topic content too?
+6. **Raise the minimum iOS** to 26 later, or keep iOS 18 with the language features gated (recommended for now)?
+7. **Which enhancements from section 10** go in the first adaptive release? Recommended: rolling re-plan, family-level
+   parent time, confidence check, age-aware task shape, one-tap disruptions and the "why this task?" chip. They are
+   cheap and families notice them most.
