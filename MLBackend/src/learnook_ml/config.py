@@ -9,13 +9,13 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class GBDTConfig:
-    """Two-headed gradient-boosted trees: completion classifier and duration regressor."""
+    """Two-headed gradient-boosted trees: completion classifier and pace regressor (scikit-learn)."""
 
     n_estimators: int = 200
     max_depth: int = 5  # proposal suggests 4–6
     learning_rate: float = 0.05
     subsample: float = 0.8
-    min_child_weight: float = 5.0
+    min_samples_leaf: int = 40  # plays the role of XGBoost's min_child_weight on rows of this size
 
 
 @dataclass(frozen=True)
@@ -61,6 +61,7 @@ class DataConfig:
     half_life_days: float = 21.0  # about 3 weeks
     cold_start_weeks: int = 2  # use the rule-based planner until this much history exists
     min_resolved_tasks: int = 10  # ...and at least this many tasks with a known outcome
+    recent_days: int = 7  # "recent completion" looks back this many days
 
 
 GBDT = GBDTConfig()

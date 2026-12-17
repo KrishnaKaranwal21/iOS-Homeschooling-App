@@ -13,21 +13,37 @@ predictions run on the device.
 ```
 MLBackend/
 ├── schema/
-│   └── learning_event.schema.json   Draft contract for the app's learning event log (Phase 1)
+│   └── learning_event.schema.json   Contract for the app's learning event log
 ├── src/learnook_ml/
-│   ├── config.py          Starting hyperparameters and planner limits (proposal section 7)
-│   ├── simulate.py        Synthetic children and weeks                          Phase 4
-│   ├── features.py        Event log → training rows (same features as the app)  Phase 4
-│   ├── train.py           LightGBM: P(complete) and predicted minutes           Phase 4
-│   ├── export_coreml.py   Trained model → .mlmodel for the app                  Phase 4
-│   └── evaluate.py        Replay: adaptive vs rule-based planner                 Phase 4–6
-├── tests/                 Checks that run without the ML dependencies
-├── data/                  Generated datasets (git-ignored)
-└── models/                Trained and exported models (git-ignored)
+│   ├── config.py           Hyperparameters and planner limits (mirrors PlanningConfig.swift)
+│   ├── syllabus.py         Reads topic IDs from the app's NIOSSyllabus.json
+│   ├── learner_profile.py  Python copy of the app's LearnerProfile (standard library only)
+│   ├── simulate.py         Synthetic children and their weeks → data/sim/
+│   ├── features.py         Event log → training rows (the Core ML input contract) → data/rows.csv
+│   ├── train.py            Gradient-boosted trees: P(complete) and pace → models/learner_outcomes.pkl
+│   ├── evaluate.py         Model vs stage A on held-out children → models/evaluation.json
+│   └── export_coreml.py    Both heads → models/LearnerOutcomes.mlmodel (and the app, with --install)
+├── tests/                  Checks that run without the ML dependencies, and the Swift/Python parity fixture
+├── data/                   Generated datasets (git-ignored)
+└── models/                 Trained and exported models (git-ignored; the app keeps its copy in Resources/)
 ```
 
-Modules marked with a phase are placeholders. Each states what it will do and raises `NotImplementedError` until its
-phase starts.
+## Training the model (Phase 4)
+
+```bash
+cd MLBackend
+source .venv/bin/activate
+export PYTHONPATH=src
+python -m learnook_ml.simulate          # 1,500 children × 8 weeks
+python -m learnook_ml.features          # about 270,000 rows
+python -m learnook_ml.train             # about 1.5 minutes
+python -m learnook_ml.evaluate
+python -m learnook_ml.export_coreml --install
+```
+
+The export checks that Core ML and scikit-learn give the same predictions before it writes anything. If
+`learner_profile.py` or `features.py` changes, run `python3 tests/make_learner_fixture.py` and make the Swift side
+match: `LearnerPredictorTests` in the app reads the same fixture.
 
 ## How it connects to the app
 
@@ -36,8 +52,9 @@ phase starts.
 | `Services/Planning/PlanEngine.swift`: the protocol every planner implements | Nothing to mirror; engines live in the app |
 | `Services/Planning/RuleBasedPlanEngine.swift`: today's planner, the baseline | `evaluate.py` compares against the same rules |
 | `Services/Planning/PlanValidator.swift`: rules every plan must pass | `evaluate.py` applies the same rules to simulated plans |
-| Learning event log (Phase 1, not built yet) | `schema/learning_event.schema.json` is the shared format |
-| `LearnerPredictor` (Phase 2/4) loads the `.mlmodel` | `export_coreml.py` writes it, with input names fixed in `features.py` |
+| Learning event log (`LearningEventLog.swift`) | `schema/learning_event.schema.json` is the shared format |
+| `LearnerFeatures` / `LearnerPredictor` load `LearnerOutcomes.mlmodel` | `export_coreml.py` writes it, with input names fixed in `features.py` |
+| `LearnerProfile.swift` | `learner_profile.py`, checked against the same fixture on both sides |
 
 Feature names and their order must match on both sides. When one side changes, change the other in the same commit.
 
