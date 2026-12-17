@@ -1,7 +1,7 @@
 # Adaptive Planner: Hybrid Model Plan
 
 Build plan for section 13 of *Adaptive Learning Plan Recommender: ML Model Proposal* (the hybrid option).
-Status: planning only. No model or app code has been written yet.
+Status: Phases 0–4 built (see the "As built" notes and section 8); 3b, 5 and 6 to do.
 
 ## 1. The split
 
@@ -97,6 +97,42 @@ features plus task features. Output is blended with stage A, weighted by how muc
 Thompson sampling (Beta(1,1) prior) over task types (new chapter / revision / PYQ practice) and length buckets
 (15 / 30 / 45 / 60 min). Reward = completed + difficulty feedback. Keeps a small amount of exploration so the plan does
 not lock into one pattern.
+
+**As built (stage B, Phase 4, 18 Dec 2026):**
+
+- `MLBackend/`: `simulate.py` makes 1,500 synthetic children × 8 weeks (steady, slow, fast, skips Fridays, fades out),
+  each with hidden traits the model must find: liking and pace per subject, stamina in a day, patience with long
+  tasks, weekday habits, days off, a boost near the exam, help from a parent. Weeks come from a Python copy of the
+  rule planner with real topic IDs; planned minutes are varied so the data covers what the adaptive planner makes.
+  Logs use the app's event schema.
+- `learner_profile.py` is a copy of `LearnerProfile`; `features.py` turns a log into one row per task with an outcome,
+  using what was known that morning. 13 inputs: planned and help minutes, weekday, tasks and minutes that day, subject
+  completion, overall completion, completion over the last 7 days, subject pace, weekday finish share, share of
+  the subject rated hard, tasks with an outcome so far, days to the exam. `LearnerProfile` gained the three new
+  estimates. The Swift and Python copies are checked against the same fixture
+  (`MLBackend/tests/fixtures/learner_features.json`), every event kind included.
+- Model: scikit-learn gradient-boosted trees (200 trees, depth 5), one head for P(finished) and one for log(time
+  taken ÷ planned). XGBoost needs a system library (libomp) and coremltools' scikit-learn converter only supports
+  old versions, so `export_coreml.py` writes the trees into Core ML itself and checks the result against
+  scikit-learn (largest difference 1e-16). Output: `LearnerOutcomes.mlmodel` (426 KB, one pipeline, two outputs).
+- Held-out children (330, split by child):
+
+  | | Stage A | Model |
+  |---|---|---|
+  | AUC, finished | 0.696 | 0.753 |
+  | F1 at 0.5 | 0.769 | 0.792 |
+  | Log loss | 0.621 | 0.560 |
+  | Time taken, mean error | 5.52 min | 5.08 min |
+
+  The model is better at every amount of history for completion; for time taken only after the cold start (under 10
+  tasks with an outcome stage A is slightly better: 6.56 vs 6.71 min). `LearnerPredictor` follows that.
+- App: `LearnerPredictor` loads the model (CPU only, answers cached) and `AdaptivePlanEngine` asks it, per subject
+  and day, how long a usual-length task will take and how likely it is to be finished; tasks below 50 % stay short.
+  Without the model it falls back to the profile alone. All 37 tests pass, including the 1,000 simulated weeks.
+- Caveat: these numbers come from simulated children whose behaviour we wrote, so the model is partly rediscovering
+  our own assumptions. Pilot data (Phase 6) is the real test. In the Swift simulation the model changes plans only a
+  little; the clearest change is that slow children get fewer forced-short tasks (59 % vs 70 % at 30 min or less),
+  because the model rates their chance near 50 % rather than below it.
 
 ## 4. How the coming days are planned
 
@@ -257,8 +293,10 @@ Homeschool/
 │   ├── RuleBasedPlanEngine.swift     today's generatedActivities, moved here unchanged
 │   ├── AdaptivePlanEngine.swift      candidates → score → schedule → validate
 │   ├── PlanValidator.swift           constraint checks shared by both engines
-│   ├── LearnerPredictor.swift        stage A, later wraps the Core ML model
+│   ├── LearnerFeatures.swift         Core ML inputs (same as MLBackend features.py)
+│   ├── LearnerPredictor.swift        Core ML model blended with stage A
 │   └── LearningEventLog.swift        append / read via LocalArchive
+├── Resources/LearnerOutcomes.mlmodel exported by MLBackend export_coreml.py
 ├── Services/Language/
 │   ├── TopicGuideGenerator.swift     Foundation Models, availability-gated
 │   └── TopicGuideCache.swift
@@ -277,7 +315,7 @@ MLBackend/                            (repo root, Python, not in the app target;
 | **2. Learner model A** ✅ | `LearnerProfile` + `AdaptivePlanEngine` with rules from section 4, behind the settings switch; cold start uses the rule planner for the first 2–3 weeks. | Done 15 Dec 2026: 1,000 simulated weeks, no rule broken, re-planning is stable; see section 4 notes. |
 | **3. Foundation Model text** 🟡 | `TopicGuide` generation + cache + fallback in `TaskDetailSheet`; parent "why this plan" note. Can run in parallel with phase 2. | Descriptions for all topics of one level reviewed by a teacher; no invented chapters; fallback works on an iOS 18 device. Built 15 Dec 2026; teacher review on a real Apple Intelligence iPhone still to do. |
 | **3b. Storage choice** (requested 15 Dec 2026) | A setting: keep learning data on *this iPhone only* or in *iCloud* (CloudKit private database in the parent's own Apple account, no server of ours). Covers weekly plans, the learning log, feedback and written guides, so a new phone keeps the child's history. Needs the iCloud capability on the Apple developer team. | A child's history appears on a second device signed in to the same Apple account; turning iCloud off keeps a local copy. |
-| **4. Synthetic data + Core ML** | `ml/simulate.py` child archetypes (pace, weekday habits, time of day, drop-off); train GBDT; ship as `.mlmodel`; blend with stage A. | AUC and duration MAE beat stage A on held-out simulated and pilot data. |
+| **4. Synthetic data + Core ML** 🟡 | `MLBackend/.../simulate.py` child archetypes (pace, weekday habits, time of day, drop-off); train GBDT; ship as `.mlmodel`; blend with stage A. | AUC and duration MAE beat stage A on held-out simulated and pilot data. Built 18 Dec 2026: beats stage A on held-out simulated children (see section 3 notes); pilot data still to come. |
 | **5. Revision + bandit** | Exam-driven `w_revision`, spaced revision, bandit over task types and lengths. PYQ once a verified bank exists. | Revision share rises smoothly toward the exam and stays capped. |
 | **6. Pilot** | Small group of families, adaptive vs rule-based (A/B by child), retrain. | Decision to adopt based on section 9 metrics. |
 

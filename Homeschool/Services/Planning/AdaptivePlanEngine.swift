@@ -5,7 +5,8 @@ import Foundation
 ///
 /// - days before `today` keep their tasks, except missed syllabus tasks, which move forward to the next days;
 /// - each day is sized to what the child usually finishes on that weekday, with a small stretch so it can grow;
-/// - task length follows the child's pace in the subject, and subjects they often leave undone get short tasks;
+/// - task length follows how long the child really takes, and tasks they would likely leave undone are kept short;
+///   both come from `LearnerPredictor` (the Core ML model blended with the profile), or the profile alone without it;
 /// - every chosen subject appears at least once a week, at most one task per subject a day, five tasks a day;
 /// - topics follow syllabus order, and parent help stays within the support hours.
 ///
@@ -15,6 +16,8 @@ struct AdaptivePlanEngine: PlanEngine {
     let profile: LearnerProfile
     var today: Date = .now
     var fallback: any PlanEngine = RuleBasedPlanEngine()
+    /// Stage B predictions. Nil plans from the learner profile alone (stage A).
+    var predictor: LearnerPredictor? = LearnerPredictor.shared
 
     func plannedActivities(for request: PlanRequest) -> [WeekActivity] {
         guard profile.hasEnoughHistory else { return fallback.plannedActivities(for: request) }
@@ -82,6 +85,7 @@ struct AdaptivePlanEngine: PlanEngine {
 
         // Day budgets.
         var budget: [String: Int] = [:]
+        var target: [String: Int] = [:]
         var room: [String: Int] = [:]
         var openSlots: [String: Int] = [:]
         var daySubjects: [String: Set<String>] = [:]
@@ -91,8 +95,9 @@ struct AdaptivePlanEngine: PlanEngine {
             let dayKept = request.kept.filter { onDay($0, day) }
             let keptMinutes = dayKept.reduce(0) { $0 + $1.minutes }
             let usual = profile.capacity(on: day, hoursPerDay: child.hoursPerDay) * PlanningConfig.capacityStretch
-            let target = min(Double(dailyLimit), max(Double(dailyLimit) * PlanningConfig.capacityFloor, usual))
-            budget[day] = (Int(target) / 5) * 5 - keptMinutes
+            let size = min(Double(dailyLimit), max(Double(dailyLimit) * PlanningConfig.capacityFloor, usual))
+            target[day] = (Int(size) / 5) * 5
+            budget[day] = (Int(size) / 5) * 5 - keptMinutes
             room[day] = dailyLimit - keptMinutes
             openSlots[day] = PlanningConfig.maxTasksPerDay - dayKept.count
             daySubjects[day] = Set(dayKept.map { key($0.subject) })
@@ -100,9 +105,21 @@ struct AdaptivePlanEngine: PlanEngine {
 
         let base = min(PlanningConfig.maxTaskMinutes,
                        max(PlanningConfig.minTaskMinutes, (dailyLimit / subjects.count / 5) * 5))
-        func length(_ subject: String) -> Int {
-            var minutes = Double(base) * profile.pace(subject: subject)
-            if profile.completionProbability(subject: subject) < PlanningConfig.shortTaskBelowCompletion {
+        let examDate = child.examDate
+        let tasksPerDay = min(PlanningConfig.maxTasksPerDay, subjects.count)
+        /// What to expect from a task of the usual length in this subject on this day.
+        func outcome(_ subject: String, on day: String) -> LearnerPredictor.Outcome {
+            guard let predictor else { return LearnerPredictor.stageA(profile: profile, subject: subject) }
+            let features = LearnerFeatures(
+                profile: profile, subject: subject, date: week.date(for: day), plannedMinutes: base,
+                helpMinutes: child.supportHours > 0 ? min(15, base) : 0, dayTasks: tasksPerDay,
+                dayMinutes: target[day] ?? dailyLimit, examDate: examDate, calendar: calendar)
+            return predictor.outcome(for: features, profile: profile, subject: subject)
+        }
+        func length(_ subject: String, on day: String) -> Int {
+            let expected = outcome(subject, on: day)
+            var minutes = Double(base) * expected.pace
+            if expected.completion < PlanningConfig.shortTaskBelowCompletion {
                 minutes = min(minutes, Double(PlanningConfig.shortTaskMinutes))
             }
             let rounded = Int((minutes / 5).rounded()) * 5
@@ -130,7 +147,7 @@ struct AdaptivePlanEngine: PlanEngine {
                 (openSlots[$0] ?? 0) > 0 && !(daySubjects[$0]?.contains(key(subject)) ?? false) && (room[$0] ?? 0) >= 5
             }
             guard let day = options.max(by: { (budget[$0] ?? 0) < (budget[$1] ?? 0) }) else { continue }
-            let wanted = min(length(subject), max(budget[day] ?? 0, PlanningConfig.minTaskMinutes))
+            let wanted = min(length(subject, on: day), max(budget[day] ?? 0, PlanningConfig.minTaskMinutes))
             place(subject, on: day, minutes: max(5, min(wanted, room[day] ?? 0)))
         }
 
@@ -141,7 +158,7 @@ struct AdaptivePlanEngine: PlanEngine {
                 guard let subject = options.min(by: {
                     ((weekCount[key($0)] ?? 0), $0) < ((weekCount[key($1)] ?? 0), $1)
                 }) else { break }
-                let minutes = min(length(subject), budget[day] ?? 0, room[day] ?? 0)
+                let minutes = min(length(subject, on: day), budget[day] ?? 0, room[day] ?? 0)
                 guard minutes >= PlanningConfig.minTaskMinutes else { break }
                 place(subject, on: day, minutes: minutes)
             }

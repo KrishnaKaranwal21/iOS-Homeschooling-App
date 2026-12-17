@@ -3,6 +3,9 @@ import Foundation
 /// What the planner has learned about one child, read from their learning events (stage A of
 /// `Docs/AdaptivePlanner-HybridPlan.md`). Every estimate starts from a neutral prior and moves with evidence; older
 /// evidence counts less (`PlanningConfig.halfLifeDays`).
+///
+/// `MLBackend/src/learnook_ml/learner_profile.py` is a copy used for training the Core ML model; both are checked
+/// against the same fixture (`LearnerPredictorTests`), so change both together.
 struct LearnerProfile: Equatable {
     // MARK: - Evidence
 
@@ -13,6 +16,9 @@ struct LearnerProfile: Equatable {
         /// Weighted sum of log(time taken ÷ planned time) and its weight.
         var paceLogSum = 0.0
         var paceWeight = 0.0
+        /// Weighted finished tasks the family rated, and those rated hard.
+        var ratedWeight = 0.0
+        var hardWeight = 0.0
     }
 
     /// Weighted minutes planned and finished on one weekday, over the days observed.
@@ -31,6 +37,9 @@ struct LearnerProfile: Equatable {
     private(set) var resolvedTasks = 0
     /// Days from the first known outcome to today.
     private(set) var historyDays = 0
+    /// Unweighted outcomes of tasks whose day was in the last `PlanningConfig.recentDays` days.
+    private(set) var recentSuccesses = 0
+    private(set) var recentFailures = 0
 
     /// Before this, the planner keeps to the rule-based plan (cold start).
     var hasEnoughHistory: Bool {
@@ -64,6 +73,24 @@ struct LearnerProfile: Equatable {
         let stats = weekdays[day] ?? WeekdayStats()
         let set = Double(hoursPerDay * 60)
         return (stats.finished + set) / (stats.days + 1)
+    }
+
+    /// Share of tasks finished lately (`PlanningConfig.recentDays`), unweighted, with a uniform prior. Shows a child
+    /// whose effort is changing sooner than the slowly fading estimates do.
+    var recentCompletion: Double {
+        Double(1 + recentSuccesses) / Double(2 + recentSuccesses + recentFailures)
+    }
+
+    /// Share of planned minutes finished on this weekday ("Mon"), starting from one fully finished hour.
+    func weekdayFinishShare(on day: String) -> Double {
+        let stats = weekdays[day] ?? WeekdayStats()
+        return (stats.finished + 60) / (stats.planned + 60)
+    }
+
+    /// Share of rated tasks in this subject the family marked hard, shrunk towards none.
+    func hardShare(subject: String) -> Double {
+        let stats = subjects[LearningProgress.subjectKey(subject)] ?? SubjectStats()
+        return stats.hardWeight / (stats.ratedWeight + 1)
     }
 
     /// The hour of day the child most often finishes tasks.
@@ -136,6 +163,12 @@ struct LearnerProfile: Equatable {
         var byDate: [String: (planned: Double, finished: Double)] = [:]
         var earliest: String?
         func note(_ day: String) { if earliest.map({ day < $0 }) ?? true { earliest = day } }
+        func noteRecent(_ day: String, finished: Bool) {
+            guard let date = Self.date(day, calendar: calendar),
+                  let age = calendar.dateComponents([.day], from: date, to: calendar.startOfDay(for: now)).day,
+                  (1...PlanningConfig.recentDays).contains(age) else { return }
+            if finished { recentSuccesses += 1 } else { recentFailures += 1 }
+        }
 
         for task in tasks.values {
             let key = LearningProgress.subjectKey(task.subject)
@@ -143,6 +176,7 @@ struct LearnerProfile: Equatable {
                 subjects[key, default: SubjectStats()].failures += weight(missed)
                 byDate[missed, default: (0, 0)].planned += Double(task.minutes)
                 resolvedTasks += 1
+                noteRecent(missed, finished: false)
                 note(missed)
             }
             if task.withdrawn && task.completedAt == nil { continue }
@@ -153,16 +187,22 @@ struct LearnerProfile: Equatable {
                     subjects[key, default: SubjectStats()].paceLogSum += w * log(PlanningConfig.paceRatio(timeTaken))
                     subjects[key, default: SubjectStats()].paceWeight += w
                 }
+                if let difficulty = task.difficulty {
+                    subjects[key, default: SubjectStats()].ratedWeight += w
+                    if difficulty == .hard { subjects[key, default: SubjectStats()].hardWeight += w }
+                }
                 byDate[task.scheduledDay, default: (0, 0)].planned += Double(task.minutes)
                 byDate[task.scheduledDay, default: (0, 0)].finished += Double(task.minutes)
                 completionHours[calendar.component(.hour, from: completedAt), default: 0] += w
                 if task.difficulty == .hard, let topic = task.topicID { hardTopicIDs.insert(topic) }
                 resolvedTasks += 1
+                noteRecent(task.scheduledDay, finished: true)
                 note(task.scheduledDay)
             } else if task.removed || task.scheduledDay < today {
                 subjects[key, default: SubjectStats()].failures += weight(task.scheduledDay)
                 byDate[task.scheduledDay, default: (0, 0)].planned += Double(task.minutes)
                 resolvedTasks += 1
+                noteRecent(task.scheduledDay, finished: false)
                 note(task.scheduledDay)
             }
         }

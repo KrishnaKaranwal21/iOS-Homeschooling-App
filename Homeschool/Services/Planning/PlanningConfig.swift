@@ -8,6 +8,8 @@ enum PlanningConfig {
     /// Cold start: the rule-based planner runs until the child has this much history.
     static let minimumResolvedTasks = 10
     static let minimumHistoryDays = 14
+    /// "Recent completion" looks back this many days.
+    static let recentDays = 7
 
     static let maxTasksPerDay = 5
     static let minTaskMinutes = 15
