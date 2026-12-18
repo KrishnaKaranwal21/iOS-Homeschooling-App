@@ -5,7 +5,9 @@ import WidgetKit
 extension AppState {
     /// Writes the widget snapshot and reloads the widgets when it changed.
     func syncWidgets() {
-        let snapshot = WidgetSnapshot.make(children: children, plans: weeklyPlans, selectedChildID: selectedChildID)
+        var snapshot = WidgetSnapshot.make(children: children, plans: weeklyPlans, selectedChildID: selectedChildID)
+        snapshot.events = WidgetSnapshot.events(events, saved: bookmarkedKeys, registered: Set(registrations.keys))
+        snapshot.chats = WidgetSnapshot.chats(chats.sortedThreads)
         if WidgetStore.save(snapshot) { WidgetCenter.shared.reloadAllTimelines() }
     }
 
@@ -18,5 +20,33 @@ extension AppState {
         }
         WidgetStore.clearTicks(ticks)
         syncWidgets()
+    }
+
+    /// Opens what a widget was tapped on: `learnook://today?child=…`, `learnook://event/<key>`, `learnook://chat/<id>`.
+    func openWidgetLink(_ url: URL, openTab: (AppTab) -> Void) {
+        guard url.scheme == WidgetLink.scheme else { return }
+        let value = url.pathComponents.dropFirst().first ?? ""
+        switch url.host {
+        case "today":
+            if let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+                .first(where: { $0.name == "child" })?.value.flatMap(UUID.init(uuidString:)),
+               children.contains(where: { $0.id == id }) {
+                selectedChildID = id
+            }
+            openTab(.home)
+        case "event":
+            if let event = events.first(where: { $0.storageKey == value }) {
+                showEvent(event.id, questions: false, openTab: openTab)
+            } else {
+                openTab(.gather)
+            }
+        case "chat":
+            if let id = UUID(uuidString: value), chats.threads.contains(where: { $0.id == id }) {
+                chats.pendingOpenID = id
+            }
+            openTab(.chats)
+        default:
+            break
+        }
     }
 }

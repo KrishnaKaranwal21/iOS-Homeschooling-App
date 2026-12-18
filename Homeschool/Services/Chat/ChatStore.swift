@@ -7,8 +7,11 @@ final class ChatStore {
         didSet {
             guard !isRestoring else { return }
             LocalArchive.save(threads, category: "chats", account: archiveAccount)
+            onThreadsChange?()
         }
     }
+    /// Lets the app refresh the Chats widget when chats change.
+    @ObservationIgnored var onThreadsChange: (() -> Void)?
     @ObservationIgnored private var isRestoring = true
     @ObservationIgnored private var archiveAccount = "local-family"
     @ObservationIgnored var onIncomingMessage: ((ChatThread) -> Void)?

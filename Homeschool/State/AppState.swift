@@ -80,16 +80,19 @@ final class AppState {
             guard !restoringEvents else { return }
             LocalArchive.save(events, category: "events", account: eventArchiveAccount)
             syncGatheringReminders()
+            syncWidgets()
         }
     }
 
     var savedRegistrant: Registrant?
 
-    var registrations: [Event.ID: Registration] = [:]
+    var registrations: [Event.ID: Registration] = [:] {
+        didSet { syncWidgets() }
+    }
 
     /// Stable keys of saved events. Catalogue UUIDs change between launches, so ids are not stored.
     var bookmarkedKeys: Set<String> = [] {
-        didSet { syncGatheringReminders() }
+        didSet { syncGatheringReminders(); syncWidgets() }
     }
 
     /// Pages that cover the tab bar (an open chat) count themselves in, so the iPad bottom bar can hide too.
@@ -186,6 +189,7 @@ final class AppState {
         restoreEvents()
         restoreBookings()
         preferences.onGatheringChange = { [weak self] in self?.syncGatheringReminders() }
+        chats.onThreadsChange = { [weak self] in self?.syncWidgets() }
         chats.onIncomingMessage = { [weak self] thread in
             guard let self, self.preferences.notifyChats else { return }
             self.addNotification(AppNotification(symbol: "bubble.left", title: thread.title,

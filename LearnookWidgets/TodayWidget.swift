@@ -6,11 +6,16 @@ struct TodayEntry: TimelineEntry {
     let date: Date
     let child: WidgetSnapshot.Child?
     let hasApp: Bool
+    var showName = true
 
     var tasks: [WidgetSnapshot.Task] { child?.tasks(on: date) ?? [] }
     var done: Int { tasks.filter(\.isDone).count }
     var next: WidgetSnapshot.Task? { tasks.first { !$0.isDone } }
     var isDayOff: Bool { child?.isDayOff(date) ?? false }
+    /// Unfinished first, so the few rows a widget has are the ones worth ticking.
+    var ordered: [WidgetSnapshot.Task] { tasks.filter { !$0.isDone } + tasks.filter(\.isDone) }
+    var minutesLeft: Int { tasks.filter { !$0.isDone }.reduce(0) { $0 + $1.minutes } }
+    var name: String? { showName ? child?.name : nil }
 }
 
 struct TodayProvider: AppIntentTimelineProvider {
@@ -38,7 +43,8 @@ struct TodayProvider: AppIntentTimelineProvider {
     private func entry(for configuration: ChooseChildIntent, at date: Date) -> TodayEntry {
         let snapshot = WidgetStore.loadSnapshot()
         let id = configuration.child.flatMap { UUID(uuidString: $0.id) }
-        return TodayEntry(date: date, child: snapshot?.child(id), hasApp: snapshot != nil)
+        return TodayEntry(date: date, child: snapshot?.child(id), hasApp: snapshot != nil,
+                          showName: configuration.showName)
     }
 }
 
@@ -59,8 +65,8 @@ extension WidgetSnapshot.Child {
     static let sample = WidgetSnapshot.Child(
         id: UUID(), name: "Maya", examDate: nil, daysOff: [],
         days: [WidgetSnapshot.dayKey(.now): [
-            .init(id: UUID(), title: "Fractions", subject: "Mathematics", symbol: "function", minutes: 30, isDone: true, isRevision: false),
-            .init(id: UUID(), title: "Tall Trees", subject: "English", symbol: "character.book.closed", minutes: 45, isDone: false, isRevision: false),
-            .init(id: UUID(), title: "Medieval India", subject: "Indian Culture & Heritage", symbol: "building.columns", minutes: 45, isDone: false, isRevision: true)
+            .init(id: UUID(), title: "Fractions", subject: "Mathematics", symbol: "function", minutes: 30, isDone: true, isRevision: false, tint: 0),
+            .init(id: UUID(), title: "Tall Trees", subject: "English", symbol: "character.book.closed", minutes: 45, isDone: false, isRevision: false, tint: 1),
+            .init(id: UUID(), title: "Medieval India", subject: "Indian Culture & Heritage", symbol: "building.columns", minutes: 45, isDone: false, isRevision: true, tint: 2)
         ]])
 }

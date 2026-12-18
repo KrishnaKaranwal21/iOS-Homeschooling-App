@@ -15,7 +15,11 @@ final class WidgetTests: XCTestCase {
         let entry = try XCTUnwrap(snapshot.child(nil))
         XCTAssertEqual(entry.name, child.displayName)
         for day in WeeklyPlan.dayNames {
-            XCTAssertEqual(entry.tasks(on: plan.date(for: day)).map(\.id), plan.activities(on: day).map(\.id), day)
+            let date = plan.date(for: day)
+            let home = LearningProgress(plan: plan, selectedSubjects: child.subjectNames).homeTasks(on: date)
+            XCTAssertEqual(entry.tasks(on: date).map(\.id), home.map(\.id), "\(day): Home's order")
+            XCTAssertEqual(entry.tasks(on: date).map(\.tint), home.map { $0.subjectIndex % SubjectCardPalette.all.count },
+                           "\(day): Home's colours")
         }
         let monday = entry.tasks(on: plan.date(for: "Mon"))
         XCTAssertEqual(monday.filter(\.isDone).count, plan.activities(on: "Mon").filter(\.isDone).count)
@@ -48,5 +52,43 @@ final class WidgetTests: XCTestCase {
         let snapshot = WidgetSnapshot.make(children: [child], plans: [child.id.uuidString: plan], selectedChildID: child.id)
         let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(snapshot))
         XCTAssertEqual(decoded, snapshot)
+    }
+
+    func testGatheringsPutTheFamilysOwnFirstAndDropFinishedOnes() throws {
+        var events = Array(MockData.events.prefix(4))
+        let now = PlanFixtures.wednesday
+        for index in events.indices {
+            events[index].start = now.addingTimeInterval(Double(index + 1) * 86_400)
+            events[index].end = events[index].start.addingTimeInterval(3_600)
+        }
+        events[0].end = now.addingTimeInterval(-60)          // already over
+        events[0].start = now.addingTimeInterval(-3_660)
+        let saved = events[3].storageKey
+        let items = WidgetSnapshot.events(events, saved: [saved], registered: [events[2].id], now: now)
+        XCTAssertEqual(items.map(\.id), [events[2].storageKey, events[3].storageKey, events[1].storageKey],
+                       "Going and saved first, then the rest; a finished one is gone")
+        expect(items[0].isGoing && items[1].isSaved, "Marked as the family's")
+    }
+
+    func testLockedAndBlockedChatsNeverReachTheHomeScreen() {
+        var open = ChatThread(title: "Aditi Joshi")
+        open.messages = [ChatMessage(text: "Hi!", date: PlanFixtures.wednesday, isMine: false)]
+        open.unreadCount = 2
+        var locked = ChatThread(title: "Private")
+        locked.isLocked = true
+        var blocked = ChatThread(title: "Blocked")
+        blocked.isBlocked = true
+        let chats = WidgetSnapshot.chats([open, locked, blocked])
+        XCTAssertEqual(chats.map(\.title), ["Aditi Joshi"])
+        XCTAssertEqual(chats.first?.unread, 2)
+        XCTAssertEqual(chats.first?.preview, "Hi!")
+    }
+
+    func testWidgetLinksOpenTheRightPlace() {
+        let key = "Family Singalong|1797000000"
+        let url = WidgetLink.event(key)
+        XCTAssertEqual(url.host, "event")
+        XCTAssertEqual(url.pathComponents.dropFirst().first, key, "The event key survives the link")
+        XCTAssertEqual(WidgetLink.chat(PlanFixtures.levelC.id).pathComponents.last, PlanFixtures.levelC.id.uuidString)
     }
 }

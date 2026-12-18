@@ -91,6 +91,8 @@ struct MainTabView: View {
             }
         }
         .animation(.snappy, value: state.popup?.id)
+        // A tap on a widget: today's tasks, a gathering or a chat.
+        .onOpenURL { url in state.openWidgetLink(url) { selection = $0 } }
         .onChange(of: selection) { old, new in
             // An event opened from a notification shouldn't stay open once you leave Gatherings.
             if old == .gather { state.gatherPath = NavigationPath() }

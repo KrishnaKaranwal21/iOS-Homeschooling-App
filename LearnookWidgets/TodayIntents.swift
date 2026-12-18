@@ -31,6 +31,10 @@ struct ChooseChildIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "Child")
     var child: ChildEntity?
+
+    /// Off hides the child's name, for a Home Screen or Lock Screen others can see.
+    @Parameter(title: "Show name", default: true)
+    var showName: Bool
 }
 
 /// Ticks or unticks a task from the widget. The app applies it the usual way the next time it opens.

@@ -6,5 +6,7 @@ import WidgetKit
 struct LearnookWidgetsBundle: WidgetBundle {
     var body: some Widget {
         TodayWidget()
+        GatheringsWidget()
+        ChatsWidget()
     }
 }

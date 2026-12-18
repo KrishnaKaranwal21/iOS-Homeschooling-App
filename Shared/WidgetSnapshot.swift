@@ -14,6 +14,8 @@ nonisolated struct WidgetSnapshot: Codable, Equatable {
         var minutes: Int
         var isDone: Bool
         var isRevision: Bool
+        /// Which of the app's four subject colours (`SubjectCardPalette.all`) Home uses for this subject.
+        var tint: Int
     }
 
     nonisolated struct Child: Codable, Equatable, Identifiable {
@@ -40,9 +42,40 @@ nonisolated struct WidgetSnapshot: Codable, Equatable {
         }
     }
 
+    nonisolated struct Event: Codable, Equatable, Identifiable {
+        /// The app's stable event key (`Event.storageKey`): event ids change between launches.
+        var id: String
+        var title: String
+        var start: Date
+        var end: Date
+        /// "Potheri" or "Online".
+        var place: String
+        var symbol: String
+        var isGoing: Bool
+        var isSaved: Bool
+        var isHosting: Bool
+    }
+
+    nonisolated struct Chat: Codable, Equatable, Identifiable {
+        var id: UUID
+        var title: String
+        var initials: String
+        var isGroup: Bool
+        /// The last message as the chat list shows it ("You: …", "Asha: …").
+        var preview: String
+        var lastDate: Date?
+        var unread: Int
+        var isMuted: Bool
+        var isPinned: Bool
+    }
+
     var children: [Child]
     /// The child open in the app, used when a widget has no child chosen.
     var selectedChildID: UUID?
+    /// Upcoming gatherings: the family's own first (going, hosting, saved), then others. Nil in older snapshots.
+    var events: [Event]? = nil
+    /// Recent chats as the chat list orders them, without locked or blocked chats. Nil in older snapshots.
+    var chats: [Chat]? = nil
 
     func child(_ id: UUID?) -> Child? {
         children.first { $0.id == id } ?? children.first { $0.id == selectedChildID } ?? children.first
@@ -115,4 +148,25 @@ nonisolated enum WidgetStore {
         if left.isEmpty { defaults?.removeObject(forKey: ticksKey) }
         else { defaults?.set(try? JSONEncoder().encode(left), forKey: ticksKey) }
     }
+}
+
+/// Links from a widget into the app.
+nonisolated enum WidgetLink {
+    static let scheme = "learnook"
+
+    static func today(child: UUID?) -> URL {
+        URL(string: "learnook://today" + (child.map { "?child=\($0.uuidString)" } ?? ""))!
+    }
+
+    static func event(_ key: String) -> URL {
+        var components = URLComponents()
+        components.scheme = scheme
+        components.host = "event"
+        components.path = "/" + key
+        return components.url ?? URL(string: "learnook://event")!
+    }
+
+    static func chat(_ id: UUID) -> URL { URL(string: "learnook://chat/\(id.uuidString)")! }
+    static let chats = URL(string: "learnook://chat")!
+    static let gatherings = URL(string: "learnook://event")!
 }
