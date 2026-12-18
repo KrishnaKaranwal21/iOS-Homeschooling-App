@@ -354,26 +354,7 @@ struct ChatDetailView: View {
 
     @ViewBuilder
     private func composerArea(_ thread: ChatThread) -> some View {
-        VStack(spacing: 0) {
-            prototypeButton
-            composerContent(thread)
-        }
-    }
-
-    /// Shows how a received message looks.
-    // TODO: Prototype only. Remove together with `ChatStore.simulateIncoming`.
-    private var prototypeButton: some View {
-        Button { state.chats.simulateIncoming(in: threadID) } label: {
-            Label("Prototype: show incoming message", systemImage: "arrow.down.left.circle")
-                .scaledFont(13, weight: .medium, maxScale: 1.2)
-                .foregroundStyle(Theme.secondary)
-                .padding(.horizontal, 12)
-                .frame(height: 28)
-                .background(Capsule().fill(Theme.field))
-        }
-        .buttonStyle(.plain)
-        .padding(.top, 6)
-        .background(Theme.background)
+        composerContent(thread)
     }
 
     @ViewBuilder

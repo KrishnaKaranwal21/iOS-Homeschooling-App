@@ -136,6 +136,19 @@ extension AppState {
     /// Removes the account and everything saved on this device, then starts again from onboarding.
     func deleteAccount() {
         let childKeys = Set(children.map { $0.id.uuidString })
+        // Everything learned about the children goes too: the learning log, pilot membership, alert history and
+        // any alerts or exam reminders still waiting to be shown.
+        for child in children {
+            learningEvents.removeAll(for: child.id)
+            pilot.remove(child.id)
+        }
+        let isTheirs: (String) -> Bool = { key in childKeys.contains { key.contains($0) } }
+        preferences.dismissedInsights = preferences.dismissedInsights.filter { !isTheirs($0.key) }
+        preferences.notifiedInsights = preferences.notifiedInsights.filter { !isTheirs($0.key) }
+        Task {
+            await InsightNotifications.cancelAll()
+            await ExamReminders.sync(children: [])
+        }
         weeklyPlans = weeklyPlans.filter { key, _ in
             !childKeys.contains(key) && !childKeys.contains(where: { key.hasPrefix("history|\($0)|") })
         }

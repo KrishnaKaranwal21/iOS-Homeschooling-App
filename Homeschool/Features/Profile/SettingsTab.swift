@@ -61,7 +61,7 @@ struct SettingsTab: View {
             Button("Delete account", role: .destructive) { state.deleteAccount() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This removes your account, your children’s details, your chats and your registrations from this device. It can’t be undone.")
+            Text("This removes your account, your children’s details and learning history, your chats and your registrations from this device. It can’t be undone.")
         }
     }
 

@@ -415,24 +415,6 @@ final class ChatStore {
         return thread.id
     }
 
-    /// Adds a message from the other person so the received-message style can be seen.
-    // TODO: Prototype only. Remove together with the "Show incoming message" button in `ChatDetailView`.
-    func simulateIncoming(in id: ChatThread.ID) {
-        let samples = [
-            "Thanks for getting in touch! Happy to help.",
-            "Sounds great. See you there!",
-            "Of course. Let me check and get back to you shortly.",
-            "Yes, that works for us too."
-        ]
-        guard let current = thread(id), !current.isBlocked else { return }
-        update(id) { thread in
-            let sender = thread.isGroup ? thread.members.randomElement() : nil
-            thread.messages.append(ChatMessage(text: samples.randomElement() ?? samples[0], date: .now,
-                                               isMine: false, sender: sender))
-        }
-        if let updated = thread(id), !updated.isMuted { onIncomingMessage?(updated) }
-    }
-
     func createGroup(title: String, members: [String]) -> ChatThread.ID {
         let thread = ChatThread(title: title, isGroup: true, members: members)
         threads.append(thread)
