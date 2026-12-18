@@ -266,11 +266,11 @@ struct TaskDetailSheet: View {
     private var feedbackSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("How did it go?").sectionTitle()
-            feedbackRow("Time it took", options: TimeTaken.allCases, selected: timeTaken) { choice in
+            FeedbackChoiceRow(title: "Time it took", options: TimeTaken.allCases, selected: timeTaken) { choice in
                 timeTaken = choice
                 onFeedback?(timeTaken, difficulty)
             }
-            feedbackRow("How hard was it?", options: TaskDifficulty.allCases, selected: difficulty) { choice in
+            FeedbackChoiceRow(title: "How hard was it?", options: TaskDifficulty.allCases, selected: difficulty) { choice in
                 difficulty = choice
                 onFeedback?(timeTaken, difficulty)
             }
@@ -282,41 +282,6 @@ struct TaskDetailSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.surface, in: .rect(cornerRadius: 24))
         .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.cardBorder, lineWidth: 1))
-    }
-
-    /// Three choices in a row; tapping the selected one clears it.
-    private func feedbackRow<Option: FeedbackChoice>(_ title: String, options: [Option], selected: Option?,
-                                                     choose: @escaping (Option?) -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).scaledFont(13, weight: .medium, maxScale: 1.25).foregroundStyle(WeekStyle.secondary)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { feedbackChips(options, selected: selected, choose: choose) }
-                VStack(spacing: 8) { feedbackChips(options, selected: selected, choose: choose) }
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(title)
-    }
-
-    private func feedbackChips<Option: FeedbackChoice>(_ options: [Option], selected: Option?,
-                                                       choose: @escaping (Option?) -> Void) -> some View {
-        ForEach(options) { option in
-            let isSelected = option == selected
-            Button {
-                choose(isSelected ? nil : option)
-            } label: {
-                Text(option.title)
-                    .scaledFont(14, weight: .semibold, maxScale: 1.25)
-                    .lineLimit(1)
-                    .foregroundStyle(isSelected ? Theme.buttonText : Theme.ink)
-                    .padding(.horizontal, 12)
-                    .frame(maxWidth: .infinity, minHeight: 40)
-                    .background(isSelected ? Theme.ink : WeekStyle.field, in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
-            .sensoryFeedback(.selection, trigger: isSelected)
-        }
     }
 
     // MARK: - About
@@ -465,13 +430,3 @@ private extension View {
             .animation(reduceMotion ? nil : .easeOut(duration: 0.4).delay(0.06 * Double(order)), value: appeared)
     }
 }
-
-// MARK: - FeedbackChoice
-
-/// A choice shown as a chip in "How did it go?".
-protocol FeedbackChoice: Identifiable, Equatable {
-    var title: String { get }
-}
-
-extension TimeTaken: FeedbackChoice {}
-extension TaskDifficulty: FeedbackChoice {}

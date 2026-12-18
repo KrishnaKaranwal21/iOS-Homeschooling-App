@@ -68,6 +68,12 @@ extension AppState {
         saveWeek(current, for: childID, cause: .planner)
     }
 
+    /// Whether to ask "How did it go?" right after `activity` is ticked: only with Smart planning and the setting on,
+    /// and only for a finished task without both answers yet.
+    func asksFeedbackAfterTicking(_ activity: WeekActivity) -> Bool {
+        preferences.smartPlanning && preferences.askAfterTicking && activity.needsFeedback
+    }
+
     /// Saves a change to an archived week (completing an older task from Progress or the syllabus) and logs it.
     func saveArchivedWeek(_ plan: WeeklyPlan, key: String, for childID: Child.ID) {
         learningEvents.record(LearningEvent.changes(from: weeklyPlans[key], to: plan, childID: childID, cause: .family),

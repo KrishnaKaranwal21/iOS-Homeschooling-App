@@ -15,6 +15,8 @@ import Observation
     var showProfile: Bool { didSet { defaults.set(showProfile, forKey: "pref.showProfile") } }
     /// The adaptive planner plans the coming days from each child's learning log. Off: the rule-based plan.
     var smartPlanning: Bool { didSet { defaults.set(smartPlanning, forKey: "pref.smartPlanning") } }
+    /// After a task is ticked, ask how long it took and how hard it was (with Smart planning on).
+    var askAfterTicking: Bool { didSet { defaults.set(askAfterTicking, forKey: "pref.askAfterTicking") } }
     @ObservationIgnored var onGatheringChange: (() -> Void)?
 
     init(defaults: UserDefaults = .standard) {
@@ -24,5 +26,6 @@ import Observation
         notifyGatherings = defaults.object(forKey: "pref.notifyGatherings") as? Bool ?? true
         showProfile = defaults.object(forKey: "pref.showProfile") as? Bool ?? true
         smartPlanning = defaults.object(forKey: "pref.smartPlanning") as? Bool ?? true
+        askAfterTicking = defaults.object(forKey: "pref.askAfterTicking") as? Bool ?? true
     }
 }

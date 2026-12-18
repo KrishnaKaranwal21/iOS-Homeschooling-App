@@ -20,6 +20,8 @@ struct HomeView: View {
     @State private var wrapUpRequest: DayLearningSummary?
     @State private var removedActivity: WeekActivity?
     @State private var removedIndex = 0
+    /// The task just ticked, while "How did it go?" is showing.
+    @State private var feedbackPrompt: WeekActivity?
 
     private var child: Child { state.child }
     private var plan: WeeklyPlan { state.weeklyPlans[child.id.uuidString] ?? .firstWeek(for: child) }
@@ -82,9 +84,20 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(isPresented: $showAddChild) { AddChildFlow() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if let removedActivity {
-                ActivityRemovalNotice(activity: removedActivity, onUndo: undoRemoval)
+            VStack(spacing: 0) {
+                if let prompt = feedbackPrompt {
+                    TaskFeedbackPrompt(activity: prompt, onAnswer: { timeTaken, difficulty in
+                        state.setFeedback(timeTaken: timeTaken, difficulty: difficulty, for: prompt.id, childID: child.id)
+                    }, onClose: {
+                        withAnimation(motion) { feedbackPrompt = nil }
+                    })
+                    .id(prompt.id)
                     .padding(.horizontal, 18).padding(.vertical, 8)
+                }
+                if let removedActivity {
+                    ActivityRemovalNotice(activity: removedActivity, onUndo: undoRemoval)
+                        .padding(.horizontal, 18).padding(.vertical, 8)
+                }
             }
         }
         .sheet(isPresented: $showTaskEditor) {
@@ -136,6 +149,7 @@ struct HomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in refreshDay() }
         .onChange(of: selectedDate) { _, _ in
             activeSubject = nil
+            feedbackPrompt = nil
             showCompleted = false
             wrapUpRequest = nil
             completingActivities.removeAll()
@@ -466,11 +480,14 @@ struct HomeView: View {
             updated.activities[index].setCompleted(true)
             state.saveWeek(updated, for: child.id)
             completionFeedback += 1
+            let done = updated.activities[index]
+            withAnimation(motion) { feedbackPrompt = state.asksFeedbackAfterTicking(done) ? done : nil }
         } else {
             withAnimation(motion) {
                 updated.activities[index].setCompleted(false)
                 state.saveWeek(updated, for: child.id)
                 undoFeedback += 1
+                if feedbackPrompt?.id == activity.id { feedbackPrompt = nil }
             }
         }
     }

@@ -325,6 +325,11 @@ New UI (small, optional, never blocking):
 - Time and difficulty are asked on the shared task page of a completed task ("How did it go?"), on Home and Progress,
   rather than on the daily wrap-up card. Answers are stored on the task too and are cleared if it is marked
   incomplete.
+- Since 18 Dec 2026 the same two questions also appear right after a task is ticked on Home or the week page
+  (`TaskFeedbackPrompt`), as a small card at the bottom of the screen, to collect more answers. Each tap is saved
+  and logged at once; the card closes once both are answered or with "Not now", and never on a timer (VoiceOver).
+  It asks only with Smart planning on, only for a task missing an answer, and can be turned off in Settings → Privacy
+  ("Ask how it went", on by default). Checked in the simulator: answers reach the log as `timeReported` and `rated`.
 - "Exams start" is an optional date on the child's profile for every level. It is not pre-filled for Grade 10/12,
   because NIOS has not published exam dates in the app's calendar data.
 - Not done yet: a timer for exact minutes, a `ratedBy` value (the app has no child mode), and Progress still credits

@@ -33,6 +33,9 @@ struct WeekActivity: Identifiable, Codable, Equatable {
     /// A planned revision of a topic the child has already finished.
     var isRevision: Bool { taskType == .revision }
 
+    /// A finished task still missing one of the "How did it go?" answers.
+    var needsFeedback: Bool { isDone && (timeTaken == nil || difficulty == nil) }
+
     /// Older saves have no completion timestamp; retain their original scheduled-day credit.
     var creditDate: Date? { isDone ? (completedAt ?? date) : nil }
 

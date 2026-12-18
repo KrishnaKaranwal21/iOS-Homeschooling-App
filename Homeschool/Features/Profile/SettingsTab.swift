@@ -141,6 +141,11 @@ struct SettingsTab: View {
                 ProfileDivider()
                 toggleRow("Smart planning", "Plans the coming days from how each child really learns. This stays on this phone.",
                           symbol: "wand.and.stars", isOn: Binding(get: { state.preferences.smartPlanning }, set: { state.preferences.smartPlanning = $0 }))
+                if state.preferences.smartPlanning {
+                    ProfileDivider()
+                    toggleRow("Ask how it went", "After a task is ticked, two quick questions about time and difficulty help plan the coming days.",
+                              symbol: "hand.thumbsup", isOn: Binding(get: { state.preferences.askAfterTicking }, set: { state.preferences.askAfterTicking = $0 }))
+                }
                 ProfileDivider()
                 NavigationLink {
                     BlockedChatsView()

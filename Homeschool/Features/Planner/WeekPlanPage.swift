@@ -23,6 +23,8 @@ struct WeekPlanPage: View {
     @State var removedIndex = 0
     @State var completionFeedback = 0
     @State var wrapUpRequest: DayLearningSummary?
+    /// The task just ticked, while "How did it go?" is showing.
+    @State var feedbackPrompt: WeekActivity?
 
     init(child: Child, savedPlan: WeeklyPlan?, initialDay: String?, backTitle: String, onAddChild: @escaping () -> Void,
          isSheet: Bool = false, onSelectDate: @escaping (Date) -> Void = { _ in }) {
@@ -104,7 +106,23 @@ struct WeekPlanPage: View {
         .background(Theme.background)
         .foregroundStyle(Theme.ink)
         .toolbar(.hidden, for: .navigationBar)
-        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                if let prompt = feedbackPrompt {
+                    TaskFeedbackPrompt(activity: prompt, onAnswer: { timeTaken, difficulty in
+                        guard let index = plan.activities.firstIndex(where: { $0.id == prompt.id }),
+                              plan.activities[index].isDone else { return }
+                        plan.activities[index].timeTaken = timeTaken
+                        plan.activities[index].difficulty = difficulty
+                    }, onClose: {
+                        withAnimation(rowAnimation) { feedbackPrompt = nil }
+                    })
+                    .id(prompt.id)
+                    .padding(.horizontal, 20).padding(.vertical, 8)
+                }
+                footer
+            }
+        }
         .sheet(item: $taskEditor) { request in
             WeekTaskSheet(activity: request.activity, week: plan, isEditing: request.isEditing) { activity in
                 if let index = plan.activities.firstIndex(where: { $0.id == activity.id }), request.isEditing {
@@ -133,6 +151,7 @@ struct WeekPlanPage: View {
         }
         .onChange(of: selectedDay) { _, _ in
             wrapUpRequest = nil
+            feedbackPrompt = nil
             showCompleted = false
             onSelectDate(plan.date(for: selectedDay))
         }
@@ -203,6 +222,9 @@ struct WeekPlanPage: View {
         withAnimation(rowAnimation) {
             guard plan.complete(activity.id) else { return }
             completionFeedback += 1
+            if let done = plan.activities.first(where: { $0.id == activity.id }) {
+                feedbackPrompt = state.asksFeedbackAfterTicking(done) ? done : nil
+            }
             requestWrapUpIfFinished()
         }
     }

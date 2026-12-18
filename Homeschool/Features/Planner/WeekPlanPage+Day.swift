@@ -218,6 +218,7 @@ extension WeekPlanPage {
                                 if let index = plan.activities.firstIndex(where: { $0.id == activity.id }) {
                                     plan.activities[index].setCompleted(false)
                                     wrapUpRequest = nil
+                                    if feedbackPrompt?.id == activity.id { feedbackPrompt = nil }
                                 }
                             }
                         } label: {
