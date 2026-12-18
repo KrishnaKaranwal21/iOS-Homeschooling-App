@@ -33,7 +33,7 @@ class FixtureTests(unittest.TestCase):
             profile = profile_from_events(before, now)
             values = task_features(profile, query["subject"], date.fromisoformat(query["day"]),
                                    query["plannedMinutes"], query["helpMinutes"], query["dayTasks"],
-                                   query["dayMinutes"], query["examDate"])
+                                   query["dayMinutes"], query["examDate"], query.get("isRevision", False))
             for name, value in zip(FEATURE_NAMES, values):
                 self.assertAlmostEqual(value, query["expected"][name], places=12, msg=f"{query['now']} {name}")
             self.assertEqual(profile.resolved_tasks, query["expectedProfile"]["resolvedTasks"])

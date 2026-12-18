@@ -229,9 +229,13 @@ anything the family edited stay exactly as they are.
   (1,000-week run): revision is 15 % of fast children's tasks, 11 % steady, 6 % Friday-skippers, under 1 % slow.
   Fast children's week-5 Monday rose from 72 % to 75 % of their hours (spare revision is short and capped at one
   extra task a day).
-- Not done: the Core ML model and `MLBackend/simulate.py` know nothing about revision yet (no simulated revision
-  tasks), so its predictions for revision tasks are those of a new task in the same subject. PYQ practice needs the
-  verified paper bank (open decision 4).
+- Retrained 18 Dec 2026 with revision: `simulate.py` plans revision of finished topics (a share per child, rising
+  near the exam; revision is a little easier and 20 % quicker) and adds a sixth kind of child who avoids one subject
+  almost entirely. The model has a 14th input, `isRevision` (Swift `LearnerFeatures`, Python `FEATURE_NAMES`, shared
+  fixture updated). 272,521 rows, 52,838 of them revision. Held-out children, profile → model: AUC 0.700 → 0.756,
+  F1 0.791 → 0.814, log loss 0.602 → 0.543, time error 5.24 → 4.71 min (profile still better for time under 10
+  tasks: 6.50 vs 6.75, as before). The model now rates an avoided subject unlikely and revision likelier and quicker
+  (`LearnerPredictorTests`). PYQ practice still needs the verified paper bank (open decision 4).
 
 **Habit alerts for parents (18 Dec 2026).** The app is used by parents only, so what it learns about a child is also
 told to the parent, with a suggestion:

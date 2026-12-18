@@ -118,16 +118,17 @@ struct AdaptivePlanEngine: PlanEngine {
         let bandit = TaskBandit(profile: profile, seed: LearningEvent.day(week.weekStart, calendar: calendar))
         let dayOrder = Dictionary(uniqueKeysWithValues: WeeklyPlan.dayNames.enumerated().map { ($1, $0) })
         /// What to expect from a task of the usual length in this subject on this day.
-        func outcome(_ subject: String, on day: String) -> LearnerPredictor.Outcome {
+        func outcome(_ subject: String, on day: String, type: TaskType = .new) -> LearnerPredictor.Outcome {
             guard let predictor else { return LearnerPredictor.stageA(profile: profile, subject: subject) }
             let features = LearnerFeatures(
                 profile: profile, subject: subject, date: week.date(for: day), plannedMinutes: base,
                 helpMinutes: child.supportHours > 0 ? min(15, base) : 0, dayTasks: tasksPerDay,
-                dayMinutes: target[day] ?? dailyLimit, examDate: examDate, calendar: calendar)
+                dayMinutes: target[day] ?? dailyLimit, examDate: examDate, isRevision: type == .revision,
+                calendar: calendar)
             return predictor.outcome(for: features, profile: profile, subject: subject)
         }
         func length(_ subject: String, on day: String, type: TaskType = .new) -> Int {
-            let expected = outcome(subject, on: day)
+            let expected = outcome(subject, on: day, type: type)
             var minutes = Double(base) * expected.pace
             if expected.completion < PlanningConfig.shortTaskBelowCompletion {
                 minutes = min(minutes, Double(PlanningConfig.shortTaskMinutes))

@@ -33,6 +33,7 @@ FEATURE_NAMES = (
     "subjectHardShare",     # LearnerProfile.hardShare(subject:)
     "resolvedTasks",        # LearnerProfile.resolvedTasks
     "daysUntilExam",        # days to the exam date, NO_EXAM_DAYS when there is none
+    "isRevision",           # 1 for a revision of a finished topic (taskType "revision"), else 0
 )
 
 #: Stands for "no exam date" and caps far-away dates.
@@ -47,7 +48,7 @@ def days_until_exam(exam_date: str | None, day: date) -> int:
 
 
 def task_features(profile, subject: str, day: date, planned_minutes: int, help_minutes: int,
-                  day_tasks: int, day_minutes: int, exam_date: str | None) -> list:
+                  day_tasks: int, day_minutes: int, exam_date: str | None, is_revision: bool = False) -> list:
     weekday = day.weekday()
     return [
         float(planned_minutes),
@@ -63,6 +64,7 @@ def task_features(profile, subject: str, day: date, planned_minutes: int, help_m
         profile.hard_share(subject),
         float(profile.resolved_tasks),
         float(days_until_exam(exam_date, day)),
+        1.0 if is_revision else 0.0,
     ]
 
 
@@ -82,10 +84,13 @@ def rows_from_log(events: list, child: dict) -> list:
 
     final = TaskTracker()
     help_minutes: dict[str, int] = {}
+    task_type: dict[str, str] = {}
     for event in ordered:
         final.apply(event, tz)
         if event.get("helpMinutes") is not None and event["kind"] == "planned":
             help_minutes[event["taskID"]] = event["helpMinutes"]
+        if event.get("taskType") and event["kind"] == "planned":
+            task_type[event["taskID"]] = event["taskType"]
     last_day = max(datetime.fromisoformat(e["occurredAt"]).astimezone(tz).date() for e in ordered)
 
     # A task has an outcome when it was finished, removed, or its day passed before the log ends.
@@ -113,7 +118,8 @@ def rows_from_log(events: list, child: dict) -> list:
         day_minutes = sum(task.minutes for _, task in tasks)
         for task_id, task in tasks:
             features = task_features(profile, task.subject, day, task.minutes, help_minutes.get(task_id, 0),
-                                     len(tasks), day_minutes, child.get("examDate"))
+                                     len(tasks), day_minutes, child.get("examDate"),
+                                     task_type.get(task_id) == "revision")
             completed = task.completed_at is not None
             pace = PACE_RATIO[task.time_taken] if completed and task.time_taken else None
             rows.append({"childID": child["id"], "taskID": task_id, "day": day_text,

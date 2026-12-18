@@ -82,18 +82,21 @@ def queries(child, events) -> list:
         ("2027-01-21T06:00:00+05:30", "English", "2027-01-21", 25, 0, 2, 70, None),
         ("2027-01-25T00:00:00+05:30", child.subjects[0], "2027-01-29", 60, 15, 5, 240, "2026-12-01"),
         ("2027-01-25T00:00:00+05:30", "Maths", "2027-01-30", 15, 15, 1, 15, "2028-06-01"),
+        ("2027-02-01T00:00:00+05:30", child.subjects[0], "2027-02-01", 20, 0, 3, 80, "2027-03-01", True),
         ("2027-02-15T09:30:00+05:30", child.subjects[1 % len(child.subjects)], "2027-02-15", 30, 5, 4, 120, None),
     ]
     result = []
-    for now_text, subject, day_text, minutes, help_minutes, day_tasks, day_minutes, exam in cases:
+    for now_text, subject, day_text, minutes, help_minutes, day_tasks, day_minutes, exam, *revision in cases:
+        is_revision = bool(revision and revision[0])
         now = datetime.fromisoformat(now_text).astimezone(tz)
         before = [event for event in events if datetime.fromisoformat(event["occurredAt"]) < now]
         profile = profile_from_events(before, now)
         features = task_features(profile, subject, date.fromisoformat(day_text), minutes, help_minutes, day_tasks,
-                                 day_minutes, exam)
+                                 day_minutes, exam, is_revision)
         result.append({
             "now": now_text, "subject": subject, "day": day_text, "plannedMinutes": minutes,
             "helpMinutes": help_minutes, "dayTasks": day_tasks, "dayMinutes": day_minutes, "examDate": exam,
+            "isRevision": is_revision,
             "expected": dict(zip(FEATURE_NAMES, features)),
             "expectedProfile": {"resolvedTasks": profile.resolved_tasks, "historyDays": profile.history_days,
                                 "preferredHour": profile.preferred_hour,

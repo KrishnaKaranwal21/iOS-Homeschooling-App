@@ -21,6 +21,7 @@ final class LearnerPredictorTests: XCTestCase {
             let helpMinutes: Int
             let dayTasks: Int
             let dayMinutes: Int
+            let isRevision: Bool?
             let examDate: String?
             let expected: [String: Double]
             let expectedProfile: Profile
@@ -54,7 +55,8 @@ final class LearnerPredictorTests: XCTestCase {
             let features = LearnerFeatures(
                 profile: profile, subject: query.subject, date: date, plannedMinutes: query.plannedMinutes,
                 helpMinutes: query.helpMinutes, dayTasks: query.dayTasks, dayMinutes: query.dayMinutes,
-                examDate: query.examDate.flatMap { LearnerProfile.date($0, calendar: calendar) }, calendar: calendar)
+                examDate: query.examDate.flatMap { LearnerProfile.date($0, calendar: calendar) },
+                isRevision: query.isRevision ?? false, calendar: calendar)
             for (name, value) in zip(LearnerFeatures.names, features.values) {
                 let expected = try XCTUnwrap(query.expected[name])
                 XCTAssertEqual(value, expected, accuracy: 1e-9, "\(query.now) \(name)")
@@ -87,6 +89,24 @@ final class LearnerPredictorTests: XCTestCase {
         let long = try XCTUnwrap(predictor.modelOutcome(for: features(completion: 0.6, minutes: 60, dayMinutes: 300)))
         let short = try XCTUnwrap(predictor.modelOutcome(for: features(completion: 0.6, minutes: 20, dayMinutes: 100)))
         expect(short.completion > long.completion, "Short tasks on light days are finished more often")
+    }
+
+    /// Retrained with revision tasks and children who avoid one subject (18 Dec 2026).
+    func testTheModelKnowsRevisionAndAvoidedSubjects() throws {
+        let predictor = try XCTUnwrap(LearnerPredictor.shared)
+        func features(subject: Double, revision: Bool) -> LearnerFeatures {
+            LearnerFeatures(plannedMinutes: 30, helpMinutes: 0, weekday: 1, dayTasks: 5, dayMinutes: 180,
+                            subjectCompletion: subject, overallCompletion: 0.8, recentCompletion: 0.78,
+                            subjectPace: 1, weekdayFinishShare: 0.8, subjectHardShare: 0, resolvedTasks: 60,
+                            daysUntilExam: Double(LearnerFeatures.noExamDays), isRevision: revision ? 1 : 0)
+        }
+        let avoided = try XCTUnwrap(predictor.modelOutcome(for: features(subject: 0.13, revision: false)))
+        expect(avoided.completion < 0.45,
+               "A subject the child keeps skipping, while doing the rest, is rated unlikely (\(avoided.completion))")
+        let usual = try XCTUnwrap(predictor.modelOutcome(for: features(subject: 0.8, revision: false)))
+        let revision = try XCTUnwrap(predictor.modelOutcome(for: features(subject: 0.8, revision: true)))
+        expect(revision.completion > usual.completion, "Revision is finished more often (\(revision.completion) vs \(usual.completion))")
+        expect(revision.pace < usual.pace, "and quicker (\(revision.pace) vs \(usual.pace))")
     }
 
     func testStageATimingDuringColdStart() {
