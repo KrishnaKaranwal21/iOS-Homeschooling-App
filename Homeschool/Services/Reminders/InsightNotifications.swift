@@ -33,6 +33,31 @@ import UserNotifications
         return sent
     }
 
+    /// Schedules each weekly summary for Sunday at 6 pm (this coming Sunday, or now plus a minute when it is later
+    /// on Sunday), and returns the ids it scheduled.
+    static func scheduleSummaries(_ summaries: [WeeklySummary], now: Date = .now) async -> [String] {
+        guard !summaries.isEmpty else { return [] }
+        let center = UNUserNotificationCenter.current()
+        let status = await center.notificationSettings().authorizationStatus
+        guard status == .authorized || status == .provisional || status == .ephemeral else { return [] }
+        let calendar = Calendar.current
+        var sent: [String] = []
+        for summary in summaries {
+            let sunday = calendar.date(byAdding: .day, value: 6, to: summary.weekStart) ?? now
+            var fireDate = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: sunday) ?? now
+            if fireDate <= now { fireDate = now.addingTimeInterval(60) }
+            let content = UNMutableNotificationContent()
+            content.title = summary.title
+            content.body = summary.lines.joined(separator: " ")
+            content.sound = .default
+            let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+            let request = UNNotificationRequest(identifier: prefix + summary.id, content: content,
+                                                trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
+            if (try? await center.add(request)) != nil { sent.append(summary.id) }
+        }
+        return sent
+    }
+
     static func cancelAll() async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()

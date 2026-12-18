@@ -102,7 +102,7 @@ struct SettingsTab: View {
                 toggleRow("Gathering reminders", "One hour before registered or saved events.",
                           symbol: "calendar", isOn: Binding(get: { state.preferences.notifyGatherings }, set: { state.preferences.notifyGatherings = $0 }))
                 ProfileDivider()
-                toggleRow("Learning alerts", "When a child keeps skipping a subject or a day, slows down, or finds a subject hard.",
+                toggleRow("Learning alerts", "When a child keeps skipping a subject or a day, slows down, or finds a subject hard, and a short summary on Sunday evening.",
                           symbol: "lightbulb", isOn: Binding(get: { state.preferences.notifyLearningAlerts }, set: {
                               state.preferences.notifyLearningAlerts = $0
                               state.syncInsightNotifications()

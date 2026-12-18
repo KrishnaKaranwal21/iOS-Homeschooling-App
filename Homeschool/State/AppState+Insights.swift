@@ -19,6 +19,33 @@ extension AppState {
         preferences.dismissedInsights[insight.id] = today
     }
 
+    /// The weekly look back for the parent: the current week on Saturday and Sunday, last week on Monday; nil on
+    /// other days, when dismissed, or with too little planned.
+    func weeklySummary(for childID: Child.ID, today: Date = .now) -> WeeklySummary? {
+        guard let child = children.first(where: { $0.id == childID }), let current = weeklyPlans[childID.uuidString]
+        else { return nil }
+        let calendar = Calendar.current
+        let summary: WeeklySummary?
+        switch current.day(for: today) {
+        case "Sat", "Sun":
+            guard today >= current.weekStart else { return nil }
+            summary = WeeklySummary.make(child: child, plan: current, through: today, isPastWeek: false)
+        case "Mon":
+            let lastStart = calendar.date(byAdding: .day, value: -7, to: current.weekStart) ?? current.weekStart
+            guard let last = learningPlans(for: childID).first(where: { calendar.isDate($0.weekStart, inSameDayAs: lastStart) })
+            else { return nil }
+            summary = WeeklySummary.make(child: child, plan: last, through: nil, isPastWeek: true)
+        default:
+            return nil
+        }
+        guard let summary, preferences.dismissedInsights[summary.id] == nil else { return nil }
+        return summary
+    }
+
+    func dismissWeeklySummary(_ summary: WeeklySummary, today: Date = .now) {
+        preferences.dismissedInsights[summary.id] = today
+    }
+
     /// Schedules a notification for each new alert across the children (once a week at most per alert).
     func syncInsightNotifications(today: Date = .now) {
         guard preferences.notifyLearningAlerts else {
@@ -27,9 +54,13 @@ extension AppState {
         }
         let fresh = children.flatMap { learningInsights(for: $0.id, today: today) }
             .filter { !Self.isQuiet(preferences.notifiedInsights[$0.id], today: today) }
-        guard !fresh.isEmpty else { return }
+        // The weekly summary goes out once, on Sunday evening.
+        let summaries = children.compactMap { weeklySummary(for: $0.id, today: today) }
+            .filter { !$0.isPastWeek && preferences.notifiedInsights[$0.id] == nil }
+        guard !fresh.isEmpty || !summaries.isEmpty else { return }
         Task {
-            let sent = await InsightNotifications.schedule(fresh, now: today)
+            var sent = await InsightNotifications.schedule(fresh, now: today)
+            sent += await InsightNotifications.scheduleSummaries(summaries, now: today)
             for id in sent { preferences.notifiedInsights[id] = today }
         }
     }

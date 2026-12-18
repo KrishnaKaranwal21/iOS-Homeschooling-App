@@ -65,8 +65,13 @@ struct HomeView: View {
                         weekCard
                     }
                     .padding(.top, 26)
-                    if isToday, !insights.isEmpty {
+                    if isToday, weeklySummary != nil || !insights.isEmpty {
                         VStack(spacing: 10) {
+                            if let summary = weeklySummary {
+                                WeeklySummaryCard(summary: summary) {
+                                    withAnimation(motion) { state.dismissWeeklySummary(summary) }
+                                }
+                            }
                             ForEach(insights.prefix(2)) { insight in
                                 InsightCard(insight: insight) {
                                     withAnimation(motion) { state.dismissInsight(insight) }
@@ -542,6 +547,9 @@ struct HomeView: View {
         state.prepareTopicGuides(for: child.id, today: newToday)
         state.syncInsightNotifications(today: .now)
     }
+
+    /// The weekly look back (weekend and Monday).
+    private var weeklySummary: WeeklySummary? { state.weeklySummary(for: child.id, today: today) }
 
     /// Habits the parent should hear about, such as a subject skipped day after day.
     private var insights: [LearningInsight] { state.learningInsights(for: child.id, today: today) }
