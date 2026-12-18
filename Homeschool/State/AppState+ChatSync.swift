@@ -1,11 +1,26 @@
 import Foundation
+import OSLog
 import Supabase
+
+private let chatLog = Logger(subsystem: "KK.Homeschool", category: "chats")
 
 /// Chats with real parents on the server: loaded on open and kept live with Supabase Realtime.
 extension AppState {
     /// Fetches the server's chats and merges them in; tells the parent about new messages (after the first load).
     func syncChats() async {
-        guard let me = AuthService.currentUserID, let snapshot = try? await ChatService.load() else { return }
+        guard let me = AuthService.currentUserID else { return }
+        chats.adopt(connections: communityParents.filter { connectedParents.contains($0.id) })
+        // Chats with connections that have no server chat yet get one, so the other parent sees them.
+        for thread in chats.threads where thread.partnerID != nil && thread.remoteID == nil {
+            _ = await chats.ensureRemote(thread.id)
+        }
+        let snapshot: ChatService.Snapshot
+        do {
+            snapshot = try await ChatService.load()
+        } catch {
+            chatLog.error("Loading chats failed: \(String(describing: error), privacy: .public)")
+            return
+        }
         let firstLoad = liveChats == nil
         let arrived = chats.mergeRemote(snapshot, me: me)
         guard !firstLoad else { return }

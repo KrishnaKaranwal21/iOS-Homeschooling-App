@@ -395,7 +395,9 @@ final class ChatStore {
                     try await ChatService.send(.init(id: message.id, threadID: remote, senderID: me, body: body,
                                                      createdAt: nil))
                     self.setStatus(.delivered, for: message.id, in: id)
-                } catch {}
+                } catch {
+                    print("Learnook chats: sending failed: \(error)")
+                }
             }
             return
         }
@@ -438,12 +440,29 @@ final class ChatStore {
         return thread.id
     }
 
+    /// One-to-one chats made on this phone with parents who are now connections become server chats, so new
+    /// messages in them reach the other parent.
+    func adopt(connections parents: [Parent]) {
+        for parent in parents {
+            guard !threads.contains(where: { !$0.isGroup && $0.partnerID == parent.id }),
+                  let index = threads.firstIndex(where: { !$0.isGroup && $0.partnerID == nil && $0.remoteID == nil
+                                                          && $0.title == parent.name }) else { continue }
+            threads[index].partnerID = parent.id
+        }
+    }
+
     /// The chat's server id, asking the server for the one-to-one chat with the partner the first time.
     func ensureRemote(_ id: ChatThread.ID) async -> UUID? {
         guard let current = thread(id) else { return nil }
         if let remote = current.remoteID { return remote }
-        guard let partner = current.partnerID,
-              let remote = try? await ChatService.startDirectChat(with: partner) else { return nil }
+        guard let partner = current.partnerID else { return nil }
+        let remote: UUID
+        do {
+            remote = try await ChatService.startDirectChat(with: partner)
+        } catch {
+            print("Learnook chats: starting the chat failed: \(error)")
+            return nil
+        }
         update(id) { $0.remoteID = remote }
         return remote
     }
