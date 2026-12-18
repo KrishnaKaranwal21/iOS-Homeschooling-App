@@ -51,7 +51,7 @@ struct HomeView: View {
         return Double(day.completed.count) / Double(activities.count)
     }
     private var todoSubtitle: String {
-        if activities.isEmpty, plan.offDays.contains(selectedDay) { return "A day off" }
+        if activities.isEmpty, plan.offDays.contains(selectedDay) { return "Day off · rest well" }
         if activities.isEmpty { return "A little space to follow their curiosity." }
         if day.isComplete { return "All done · a lovely little day of learning" }
         let encouragement = completedFraction >= 0.5 ? "you’re nearly there" : "one little step at a time"
@@ -87,13 +87,7 @@ struct HomeView: View {
                         .padding(.top, Theme.Spacing.l)
                     }
                     todoHeading.padding(.top, Theme.Spacing.l)
-                    if isToday, plan.offDays.contains(selectedDay) {
-                        Label("Today is a day off. Rest well!", systemImage: "bed.double")
-                            .scaledFont(14, weight: .medium, maxScale: 1.3)
-                            .foregroundStyle(Theme.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, Theme.Spacing.s)
-                    } else if isToday, !day.remaining.isEmpty {
+                    if isToday, !plan.offDays.contains(selectedDay), !day.remaining.isEmpty {
                         Button { confirmDayOff = true } label: {
                             Label("Take today off", systemImage: "bed.double")
                                 .scaledFont(14, weight: .semibold, maxScale: 1.25)
@@ -196,23 +190,21 @@ struct HomeView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in refreshDay() }
         .confirmationDialog("Take today off?", isPresented: $confirmDayOff, titleVisibility: .visible) {
-            Button("Fit into the coming days") { takeDayOff(moveTo: nil) }
+            Button("Spread over the coming days") { takeDayOff(moveTo: nil) }
             if !plan.daysAfter(selectedDay).isEmpty {
-                Button("Move the whole day…") { chooseMoveDay = true }
+                Button("Move to another day") { chooseMoveDay = true }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("For a sick day or a holiday. It won’t count as skipped. Fit today’s tasks into the next learning days where there’s time, or move the whole day to another day this week.")
+            Text("It won’t count as skipped.")
         }
-        .confirmationDialog("Move today to…", isPresented: $chooseMoveDay, titleVisibility: .visible) {
+        .confirmationDialog("Move today to", isPresented: $chooseMoveDay, titleVisibility: .visible) {
             ForEach(plan.daysAfter(selectedDay), id: \.self) { day in
                 Button(plan.date(for: day).formatted(.dateTime.weekday(.wide).day().month(.abbreviated))) {
                     takeDayOff(moveTo: day)
                 }
             }
             Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("All of today’s tasks move together to the day you choose.")
         }
         .onChange(of: selectedDate) { _, _ in
             activeSubject = nil
@@ -421,7 +413,7 @@ struct HomeView: View {
                     .padding(20).frame(maxWidth: .infinity, alignment: .leading)
                     .background(HomePalette.taskSurface, in: .rect(cornerRadius: 22))
             } else if homeTasks.isEmpty, plan.offDays.contains(selectedDay) {
-                // "Today is a day off. Rest well!" already says it above.
+                // The heading already says "Day off · rest well".
                 EmptyView()
             } else if homeTasks.isEmpty {
                 Text("Nothing planned for \(isToday ? "today" : fullDay.lowercased()). Add an idea whenever you’re ready.")
@@ -578,17 +570,14 @@ struct HomeView: View {
             let name = WeeklyPlan.fullDayNames[WeeklyPlan.dayNames.firstIndex(of: moveTo) ?? 0]
             withAnimation(motion) {
                 feedbackPrompt = nil
-                dayOffUndo = (before, "Today’s \(result.moved.count == 1 ? "task" : "tasks") moved to \(name).")
+                dayOffUndo = (before, "Moved to \(name)")
             }
             return
         }
         let moved = result.moved.count, dropped = result.dropped.count
-        var message = moved == 1 ? "1 task moved to the coming days." : "\(moved) tasks moved to the coming days."
-        if moved == 0 { message = "" }
-        if dropped > 0 {
-            message += (message.isEmpty ? "" : " ")
-                + (dropped == 1 ? "1 task will come back next week." : "\(dropped) tasks will come back next week.")
-        }
+        // Short: "Tasks moved to next week", or "3 later this week · 2 next week" when split.
+        let message = moved > 0 && dropped > 0 ? "\(moved) later this week · \(dropped) next week"
+            : moved > 0 ? "Tasks moved to later this week" : "Tasks moved to next week"
         withAnimation(motion) {
             feedbackPrompt = nil
             dayOffUndo = (before, message)

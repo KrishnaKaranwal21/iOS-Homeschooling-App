@@ -94,7 +94,7 @@ struct DayOffNotice: View {
                 .foregroundStyle(WeekStyle.purple)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Today is a day off").scaledFont(12, weight: .semibold, maxScale: 1.25)
+                Text("Day off").scaledFont(12, weight: .semibold, maxScale: 1.25)
                 if !message.isEmpty {
                     Text(message).scaledFont(11, maxScale: 1.25).foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
