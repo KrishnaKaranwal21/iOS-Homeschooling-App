@@ -12,6 +12,8 @@ struct LearningInsight: Identifiable, Equatable {
         case slowingDown
         /// A subject keeps being rated hard.
         case hardSubject
+        /// Too much of the syllabus is left for the time before the exam (`ExamReadiness`).
+        case examTooSoon
     }
 
     let childID: UUID

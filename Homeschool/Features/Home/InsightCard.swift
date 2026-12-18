@@ -11,6 +11,7 @@ struct InsightCard: View {
         case .skippedWeekday: "calendar.badge.exclamationmark"
         case .slowingDown: "tortoise"
         case .hardSubject: "brain.head.profile"
+        case .examTooSoon: "calendar.badge.exclamationmark"
         }
     }
 

@@ -10,8 +10,15 @@ extension AppState {
         guard let child = children.first(where: { $0.id == childID }) else { return [] }
         let profile = learnerProfile(for: childID, today: today)
         // Messages only promise what Smart planning does once it plans this child (after the first weeks).
-        return LearningInsights.make(child: child, profile: profile,
-                                     adaptive: usesAdaptivePlanning(childID) && profile.hasEnoughHistory, today: today)
+        var insights = LearningInsights.make(child: child, profile: profile,
+                                             adaptive: usesAdaptivePlanning(childID) && profile.hasEnoughHistory, today: today)
+        if let estimate = ExamReadiness.estimate(child: child, plans: learningPlans(for: childID),
+                                                 currentWeek: weeklyPlans[childID.uuidString],
+                                                 historyDays: profile.historyDays, today: today),
+           let examInsight = ExamReadiness.insight(for: child, estimate: estimate) {
+            insights.insert(examInsight, at: 0)
+        }
+        return insights
             .filter { !Self.isQuiet(preferences.dismissedInsights[$0.id], today: today) }
     }
 
