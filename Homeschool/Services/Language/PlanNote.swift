@@ -1,28 +1,14 @@
 import Foundation
 
-/// The facts behind "why this plan", computed in code from the learner profile and the week. The plain text is
-/// always correct and is shown as is when the on-device model is unavailable; the model may only reword it, and a
-/// wording with any number not found here is rejected.
+/// "Why this plan", written by the app from the learner profile and the week, so every fact and number is exact.
+/// It is shown as is: an earlier version let the on-device model reword it, but the model dropped facts, wrote
+/// numbers as words that no check could verify, and guessed the child's pronouns from their name (18 Dec 2026 audit).
 struct PlanNoteFacts: Equatable {
     let sentences: [String]
     let childID: UUID
     let day: String
 
     var plainText: String { sentences.joined(separator: " ") }
-
-    var cacheKey: String { "\(childID.uuidString)|\(day)|\(plainText.hashValue)" }
-
-    /// Every number in the model's wording must appear in the facts.
-    func accepts(_ text: String) -> Bool {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard (10...400).contains(trimmed.count) else { return false }
-        let allowed = Set(Self.numbers(in: plainText))
-        return Self.numbers(in: trimmed).allSatisfy(allowed.contains)
-    }
-
-    static func numbers(in text: String) -> [String] {
-        text.split(whereSeparator: { !$0.isNumber }).map(String.init)
-    }
 
     /// Facts for the coming days of `plan`, or nil when there is nothing adaptive to explain.
     /// - Parameter completion: the chance of finishing a usual task in a subject as the planner sees it (the Core ML

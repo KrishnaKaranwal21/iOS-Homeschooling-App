@@ -3,8 +3,9 @@ import Foundation
 import FoundationModels
 #endif
 
-/// Apple's on-device language model (Foundation Models, iOS 26 and later), used only for wording: task descriptions
-/// and the parent's plan note. It never picks topics, days or minutes. On older systems, unsupported devices, or with
+/// Apple's on-device language model (Foundation Models, iOS 26 and later), used only for wording task descriptions.
+/// It never picks topics, days or minutes, and it is never given the child's name. The parent's plan note, habit
+/// alerts and weekly summary are written by the app itself, so their facts are always exact. On older systems, unsupported devices, or with
 /// Apple Intelligence off, every call returns nil and the app uses its built-in text. Nothing leaves the device:
 /// the Private Cloud Compute model is deliberately not used.
 enum TopicGuideGenerator {
@@ -66,30 +67,6 @@ enum TopicGuideGenerator {
         #endif
         return nil
     }
-
-    static let noteInstructions = """
-        You help a parent understand their child's study plan for the coming days. \
-        Rewrite the facts you are given as two short, friendly sentences for the parent. \
-        Use only the facts given; do not add numbers, reasons or advice that are not in them. Do not use lists.
-        """
-
-    /// The model's wording of the plan note, or nil. The caller checks every number against the facts.
-    static func planNote(facts: String) async -> String? {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *), SystemLanguageModel.default.isAvailable {
-            do {
-                let session = LanguageModelSession(instructions: noteInstructions)
-                let response = try await session.respond(to: "Facts:\n\(facts)", generating: GeneratedPlanNote.self,
-                                                         options: GenerationOptions(samplingMode: .greedy,
-                                                                                    maximumResponseTokens: 160))
-                return response.content.note
-            } catch {
-                return nil
-            }
-        }
-        #endif
-        return nil
-    }
 }
 
 #if canImport(FoundationModels)
@@ -107,10 +84,4 @@ nonisolated struct GeneratedTopicGuide {
     var materials: String
 }
 
-@available(iOS 26.0, *)
-@Generable
-nonisolated struct GeneratedPlanNote {
-    @Guide(description: "Two short sentences for the parent")
-    var note: String
-}
 #endif

@@ -1,11 +1,10 @@
 import Foundation
 import Observation
 
-/// Texts written by the on-device model, kept on this device: task guides (once per topic) and the day's plan note.
+/// Task guides written by the on-device model, kept on this device (once per topic, level, task type and interests).
 /// Views read from here and update when a text arrives.
 @MainActor @Observable final class GeneratedTextStore {
     private(set) var guides: [String: TopicGuide] = [:]
-    private(set) var notes: [String: String] = [:]
     private(set) var writing: Set<String> = []
     /// Keys that failed this launch, so a refusal is not retried on every screen.
     @ObservationIgnored private var failed: Set<String> = []
@@ -13,7 +12,6 @@ import Observation
     /// Swappable for tests.
     @ObservationIgnored var isModelAvailable: () -> Bool = { TopicGuideGenerator.isAvailable }
     @ObservationIgnored var writeGuide: (TopicGuideRequest) async -> TopicGuide? = { await TopicGuideGenerator.guide(for: $0) }
-    @ObservationIgnored var writeNote: (String) async -> String? = { await TopicGuideGenerator.planNote(facts: $0) }
 
     private static let account = "local"
 
@@ -41,17 +39,5 @@ import Observation
             guides[key] = guide
             if persists { LocalArchive.save(guides, category: "topicGuides", account: Self.account) }
         }
-    }
-
-    /// The model's wording of the plan note when it passed the number check, otherwise the plain version.
-    func note(for facts: PlanNoteFacts) -> String { notes[facts.cacheKey] ?? facts.plainText }
-
-    func prepareNote(_ facts: PlanNoteFacts) async {
-        let key = facts.cacheKey
-        guard notes[key] == nil, !writing.contains(key), !failed.contains(key), isModelAvailable() else { return }
-        writing.insert(key)
-        let text = await writeNote(facts.plainText)
-        writing.remove(key)
-        if let text, facts.accepts(text) { notes[key] = text } else { failed.insert(key) }
     }
 }

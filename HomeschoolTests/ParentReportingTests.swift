@@ -50,6 +50,6 @@ final class ParentReportingTests: XCTestCase {
         plan.startTimes["Tue"] = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: plan.date(for: "Tue"))
         let timed = try XCTUnwrap(PlanNoteFacts.make(child: child, plan: plan, profile: profile, today: monday))
         expect(timed.plainText.contains("Harder tasks are placed near"), timed.plainText)
-        expect(timed.accepts(timed.plainText), "Its own numbers pass the wording check")
+
     }
 }

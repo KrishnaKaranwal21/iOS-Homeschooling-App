@@ -199,15 +199,14 @@ struct HomeView: View {
                 .foregroundStyle(Theme.warmText)
                 .frame(maxWidth: .infinity, alignment: .leading).frame(minHeight: 32)
             if let facts = planNoteFacts {
-                Label(state.generatedText.note(for: facts), systemImage: "sparkles")
+                Label(facts.plainText, systemImage: "sparkles")
                     .scaledFont(13, maxScale: 1.25)
                     .foregroundStyle(Theme.ink.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Theme.surface.opacity(0.7), in: .rect(cornerRadius: 16))
-                    .accessibilityLabel("Why this plan: \(state.generatedText.note(for: facts))")
-                    .task(id: facts.cacheKey) { await state.generatedText.prepareNote(facts) }
+                    .accessibilityLabel("Why this plan: \(facts.plainText)")
             }
             if !isToday {
                 Button("Back to today") { withAnimation(motion) { selectedDate = today } }

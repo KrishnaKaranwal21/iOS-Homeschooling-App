@@ -121,7 +121,6 @@ final class LanguageTests: XCTestCase {
         let facts = try XCTUnwrap(PlanNoteFacts.make(child: child, plan: plan, profile: profile, today: monday))
         expect(facts.plainText.contains("planned instead of 4h"), "A lighter day is explained: \(facts.plainText)")
         expect(!facts.plainText.contains(child.name) || facts.plainText.contains("usually"), "Written for the parent")
-        expect(facts.accepts(facts.plainText), "The plain text passes its own check")
-        expect(!facts.accepts("Maya will finish 99 topics this week."), "Invented numbers are rejected")
+        expect(!TopicGuideGenerator.guideInstructions.contains(child.name), "The model's instructions never hold the name")
     }
 }
