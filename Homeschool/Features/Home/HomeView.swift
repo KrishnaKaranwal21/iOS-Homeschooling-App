@@ -49,6 +49,7 @@ struct HomeView: View {
         return Double(day.completed.count) / Double(activities.count)
     }
     private var todoSubtitle: String {
+        if activities.isEmpty, plan.offDays.contains(selectedDay) { return "A day off" }
         if activities.isEmpty { return "A little space to follow their curiosity." }
         if day.isComplete { return "All done · a lovely little day of learning" }
         let encouragement = completedFraction >= 0.5 ? "you’re nearly there" : "one little step at a time"
@@ -396,7 +397,10 @@ struct HomeView: View {
 
     private var checklist: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if homeTasks.isEmpty {
+            if homeTasks.isEmpty, plan.offDays.contains(selectedDay) {
+                // "Today is a day off. Rest well!" already says it above.
+                EmptyView()
+            } else if homeTasks.isEmpty {
                 Text("Nothing planned for \(isToday ? "today" : fullDay.lowercased()). Add an idea whenever you’re ready.")
                     .bodyText().foregroundStyle(Theme.secondary)
                     .padding(20).frame(maxWidth: .infinity, alignment: .leading)
@@ -549,7 +553,10 @@ struct HomeView: View {
         let moved = result.moved.count, dropped = result.dropped.count
         var message = moved == 1 ? "1 task moved to the coming days." : "\(moved) tasks moved to the coming days."
         if moved == 0 { message = "" }
-        if dropped > 0 { message += (message.isEmpty ? "" : " ") + "\(dropped) will come back next week." }
+        if dropped > 0 {
+            message += (message.isEmpty ? "" : " ")
+                + (dropped == 1 ? "1 task will come back next week." : "\(dropped) tasks will come back next week.")
+        }
         withAnimation(motion) {
             feedbackPrompt = nil
             dayOffUndo = (before, message)
