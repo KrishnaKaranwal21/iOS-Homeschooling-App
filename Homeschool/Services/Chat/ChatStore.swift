@@ -344,6 +344,9 @@ final class ChatStore {
 
     func markRead(_ id: ChatThread.ID) {
         update(id) { $0.unreadCount = 0; $0.markedUnread = false }
+        if let remote = thread(id)?.remoteID {
+            Task { await ChatService.markRead(remote) }
+        }
     }
 
     func markUnread(_ id: ChatThread.ID) {
@@ -381,6 +384,22 @@ final class ChatStore {
     private func deliver(_ message: ChatMessage, in id: ChatThread.ID) {
         update(id) { $0.messages.append(message) }
 
+        // A chat with a real parent goes through the server; the tick turns to delivered once it is saved there.
+        if let current = thread(id), current.remoteID != nil || current.partnerID != nil {
+            Task { [weak self] in
+                guard let self, let remote = await self.ensureRemote(id),
+                      let me = AuthService.currentUserID else { return }
+                let body = message.text.isEmpty
+                    ? (message.audioData != nil ? "🎤 Voice message" : "📷 Photo") : message.text
+                do {
+                    try await ChatService.send(.init(id: message.id, threadID: remote, senderID: me, body: body,
+                                                     createdAt: nil))
+                    self.setStatus(.delivered, for: message.id, in: id)
+                } catch {}
+            }
+            return
+        }
+
         // Ticks move on like in any messenger: sent, then delivered, then read.
         Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(900))
@@ -400,14 +419,83 @@ final class ChatStore {
 
     // MARK: Creating chats
 
-    /// Opens the chat with this parent, creating it the first time.
+    /// Opens the chat with this parent, creating it the first time. With a real (server) parent the chat lives on
+    /// the server; it is created there on the first message.
     func startChat(with parent: Parent) -> ChatThread.ID {
-        if let existing = threads.first(where: { !$0.isGroup && $0.title == parent.name }) {
+        let isReal = AuthService.currentUserID != nil
+        if let existing = threads.first(where: { !$0.isGroup && (isReal ? $0.partnerID == parent.id : $0.title == parent.name) }) {
             return existing.id
         }
-        let thread = ChatThread(title: parent.name, about: parent.role)
+        // A chat made on this phone before it moved to the server: it becomes the server chat.
+        if isReal, let old = threads.firstIndex(where: { !$0.isGroup && $0.partnerID == nil && $0.remoteID == nil
+                                                         && $0.title == parent.name }) {
+            threads[old].partnerID = parent.id
+            return threads[old].id
+        }
+        var thread = ChatThread(title: parent.name, about: parent.role)
+        if isReal { thread.partnerID = parent.id }
         threads.append(thread)
         return thread.id
+    }
+
+    /// The chat's server id, asking the server for the one-to-one chat with the partner the first time.
+    func ensureRemote(_ id: ChatThread.ID) async -> UUID? {
+        guard let current = thread(id) else { return nil }
+        if let remote = current.remoteID { return remote }
+        guard let partner = current.partnerID,
+              let remote = try? await ChatService.startDirectChat(with: partner) else { return nil }
+        update(id) { $0.remoteID = remote }
+        return remote
+    }
+
+    /// Brings in the server's chats: new chats appear, messages are replaced by the server's copy (keeping any still
+    /// being sent), unread counts follow when this parent last read each chat, and ticks turn read when the other
+    /// person has. Chats that live only on this phone are untouched. Returns chats that got new incoming messages.
+    @discardableResult
+    func mergeRemote(_ snapshot: ChatService.Snapshot, me: UUID) -> [ChatThread] {
+        var updated = threads
+        var arrived: [ChatThread] = []
+        for remote in snapshot.threads {
+            let members = snapshot.members.filter { $0.threadID == remote.id }
+            let others = members.filter { $0.memberID != me }
+            let partner = remote.isGroup ? nil : others.first?.memberID
+            let myLastRead = members.first { $0.memberID == me }?.lastReadAt ?? .distantPast
+            let othersRead = others.map(\.lastReadAt).min() ?? .distantPast
+            let messages = snapshot.messages.filter { $0.threadID == remote.id }.map { row -> ChatMessage in
+                let date = row.createdAt ?? .now
+                let mine = row.senderID == me
+                return ChatMessage(id: row.id, text: row.body, date: date, isMine: mine,
+                                   sender: remote.isGroup && !mine ? snapshot.names[row.senderID] : nil,
+                                   status: mine && date <= othersRead ? .read : .delivered, senderID: row.senderID)
+            }
+            let partnerName = partner.flatMap { snapshot.names[$0] }
+            let index = updated.firstIndex { $0.remoteID == remote.id }
+                ?? partner.flatMap { p in updated.firstIndex { !$0.isGroup && $0.partnerID == p } }
+                // A chat started on this phone before chats moved to the server.
+                ?? partnerName.flatMap { name in updated.firstIndex {
+                    !$0.isGroup && $0.partnerID == nil && $0.remoteID == nil && $0.title == name } }
+            var chat = index.map { updated[$0] } ?? ChatThread(title: "", isGroup: remote.isGroup)
+            let known = Set(chat.messages.map(\.id))
+            let starred = Set(chat.messages.filter(\.isStarred).map(\.id))
+            let remoteIDs = Set(messages.map(\.id))
+            let pending = chat.messages.filter { $0.isMine && $0.status == .sent && !remoteIDs.contains($0.id) }
+            chat.remoteID = remote.id
+            chat.partnerID = partner
+            chat.title = remote.isGroup ? remote.title : (partnerName ?? chat.title)
+            if remote.isGroup { chat.members = others.compactMap { snapshot.names[$0.memberID] } }
+            chat.messages = (messages + pending).sorted { $0.date < $1.date }.map { message in
+                var copy = message
+                copy.isStarred = starred.contains(message.id)
+                return copy
+            }
+            chat.unreadCount = messages.filter { !$0.isMine && $0.date > myLastRead }.count
+            if messages.contains(where: { !$0.isMine && !known.contains($0.id) && $0.date > myLastRead }) {
+                arrived.append(chat)
+            }
+            if let index { updated[index] = chat } else { updated.append(chat) }
+        }
+        threads = updated
+        return arrived
     }
 
     /// Opens the chat with an event host, creating it the first time.

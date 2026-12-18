@@ -14,6 +14,8 @@ extension AppState {
         if let rows = try? await CommunityService.connections() {
             applyConnections(rows, me: me)
         }
+        await syncChats()
+        startLiveChats()
     }
 
     /// What other parents see: name, area, about, interests. Off in Settings → Privacy hides it from search.

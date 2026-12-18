@@ -1,0 +1,100 @@
+import Foundation
+import Supabase
+
+/// Chats on the server (`chat_threads`, `chat_members`, `chat_messages`). Only members can read a chat or post to
+/// it (Row Level Security). Photos and voice notes are not uploaded yet: they travel as a short text note.
+enum ChatService {
+    struct MemberRow: Decodable {
+        let threadID: UUID
+        let memberID: UUID
+        let lastReadAt: Date
+
+        enum CodingKeys: String, CodingKey {
+            case threadID = "thread_id"
+            case memberID = "member_id"
+            case lastReadAt = "last_read_at"
+        }
+    }
+
+    struct ThreadRow: Decodable {
+        let id: UUID
+        let title: String
+        let isGroup: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case id, title
+            case isGroup = "is_group"
+        }
+    }
+
+    struct MessageRow: Codable, Equatable {
+        let id: UUID
+        let threadID: UUID
+        let senderID: UUID
+        let body: String
+        let createdAt: Date?
+
+        enum CodingKeys: String, CodingKey {
+            case id, body
+            case threadID = "thread_id"
+            case senderID = "sender_id"
+            case createdAt = "created_at"
+        }
+    }
+
+    private struct NameRow: Decodable {
+        let id: UUID
+        let displayName: String
+        enum CodingKeys: String, CodingKey { case id; case displayName = "display_name" }
+    }
+
+    /// Everything the chat list needs for the signed-in parent.
+    struct Snapshot {
+        var threads: [ThreadRow] = []
+        var members: [MemberRow] = []
+        var messages: [MessageRow] = []
+        var names: [UUID: String] = [:]
+    }
+
+    private static var client: SupabaseClient? { Backend.client }
+
+    /// The chat with a connected parent, created the first time.
+    static func startDirectChat(with parentID: UUID) async throws -> UUID {
+        guard let client else { throw AuthService.Failure.notConfigured }
+        return try await client.rpc("start_direct_chat", params: ["other": parentID]).execute().value
+    }
+
+    static func send(_ message: MessageRow) async throws {
+        guard let client else { return }
+        try await client.from("chat_messages").insert(message).execute()
+    }
+
+    static func markRead(_ threadID: UUID) async {
+        guard let client, let me = AuthService.currentUserID else { return }
+        _ = try? await client.from("chat_members").update(["last_read_at": Date.now.ISO8601Format()])
+            .eq("thread_id", value: threadID).eq("member_id", value: me).execute()
+    }
+
+    /// The signed-in parent's chats, their members' names and the latest messages.
+    static func load(messageLimit: Int = 1000) async throws -> Snapshot {
+        guard let client, let me = AuthService.currentUserID else { return Snapshot() }
+        let mine: [MemberRow] = try await client.from("chat_members").select("thread_id, member_id, last_read_at")
+            .eq("member_id", value: me).execute().value
+        let ids = mine.map(\.threadID)
+        guard !ids.isEmpty else { return Snapshot() }
+        var snapshot = Snapshot()
+        snapshot.threads = try await client.from("chat_threads").select("id, title, is_group")
+            .in("id", values: ids).execute().value
+        snapshot.members = try await client.from("chat_members").select("thread_id, member_id, last_read_at")
+            .in("thread_id", values: ids).execute().value
+        let newest: [MessageRow] = try await client.from("chat_messages")
+            .select("id, thread_id, sender_id, body, created_at")
+            .in("thread_id", values: ids).order("created_at", ascending: false).limit(messageLimit).execute().value
+        snapshot.messages = newest.reversed()
+        let people = Array(Set(snapshot.members.map(\.memberID)))
+        let names: [NameRow] = try await client.from("profiles").select("id, display_name")
+            .in("id", values: people).execute().value
+        snapshot.names = Dictionary(names.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
+        return snapshot
+    }
+}

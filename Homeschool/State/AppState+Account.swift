@@ -131,6 +131,7 @@ extension AppState {
         saveSnapshot()
         clearFamily()
         AccountStore.signOut()
+        stopLiveChats()
         Task { await AuthService.signOut() }
         account = nil
         storedStage = nil

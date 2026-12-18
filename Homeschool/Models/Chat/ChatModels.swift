@@ -20,6 +20,8 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     var audioDuration: TimeInterval = 0
     /// Starred messages stay in the chat even when disappearing messages is on.
     var isStarred = false
+    /// The sender's id on the server, for chats that live there.
+    var senderID: UUID? = nil
 }
 
 // MARK: - ChatThread
@@ -47,6 +49,10 @@ struct ChatThread: Identifiable, Codable {
     /// Messages sent after `disappearSince` are removed this many seconds after they were sent.
     var disappearAfter: TimeInterval? = nil
     var disappearSince: Date = .distantFuture
+    /// The chat's id on the server, once it lives there (chats with real parents). Nil for chats on this phone only.
+    var remoteID: UUID? = nil
+    /// The other parent's server id in a one-to-one chat with a real parent.
+    var partnerID: UUID? = nil
 
     var lastDate: Date { messages.last?.date ?? .distantPast }
     var hasUnread: Bool { unreadCount > 0 || markedUnread }

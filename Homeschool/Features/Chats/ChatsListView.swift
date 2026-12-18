@@ -56,6 +56,9 @@ struct ChatsListView: View {
         }
         .background(Theme.background)
         .toolbar(.hidden, for: .navigationBar)
+        // Chats with real parents come from the server; pull down to check.
+        .task { await state.syncChats() }
+        .refreshable { await state.syncChats() }
         .navigationDestination(item: $openID) { id in
             ChatDetailView(threadID: id)
         }

@@ -100,6 +100,9 @@ final class AppState {
 
     var hidesTabBar: Bool { tabBarHideCount > 0 }
 
+    /// Listens for new chat messages on the server while signed in there.
+    @ObservationIgnored var liveChats: Task<Void, Never>?
+
     /// Parents in Community: real profiles from the server once signed in there, else the sample parents.
     var communityParents: [Parent] = MockData.parents
 
