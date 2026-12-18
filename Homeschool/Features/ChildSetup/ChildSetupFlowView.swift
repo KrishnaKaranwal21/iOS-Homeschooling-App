@@ -287,7 +287,7 @@ struct ChildSetupSteps: View {
         switch step {
         case 1: ChildBasicsStep(child: $child)
         case 2: SubjectsStep(child: $child, showErrors: attempted)
-        default: RhythmStep(child: $child)
+        default: RhythmStep(child: $child, asksStartDate: mode != .editChild)
         }
     }
 }

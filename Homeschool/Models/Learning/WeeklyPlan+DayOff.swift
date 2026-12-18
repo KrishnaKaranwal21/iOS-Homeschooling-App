@@ -47,5 +47,29 @@ extension WeeklyPlan {
         return result
     }
 
+    /// Days after `day` this week that a whole day can move to, learning days or not (a Saturday catch-up).
+    func daysAfter(_ day: String) -> [String] {
+        Array(Self.dayNames.drop { $0 != day }.dropFirst()).filter { !offDays.contains($0) }
+    }
+
+    /// Takes `day` off by moving all its unfinished tasks to `target` together. They are pinned there (the family
+    /// chose the day), so planners keep them; `target` joins the week if it was not a learning day.
+    func movingDay(_ day: String, to target: String) -> DayOffResult {
+        var result = DayOffResult(plan: self)
+        let targetDate = date(for: target)
+        for index in result.plan.activities.indices {
+            let task = result.plan.activities[index]
+            guard !task.isDone, Calendar.current.isDate(task.date, inSameDayAs: date(for: day)) else { continue }
+            result.plan.activities[index].date = targetDate
+            result.plan.activities[index].isPinned = true
+            result.moved.append(result.plan.activities[index])
+        }
+        result.plan.daysOff = offDays.union([day])
+        if !result.plan.days.contains(target) {
+            result.plan.days = Self.dayNames.filter { result.plan.days.contains($0) || $0 == target }
+        }
+        return result
+    }
+
     private func order(of day: String) -> Int { Self.dayNames.firstIndex(of: day) ?? 0 }
 }

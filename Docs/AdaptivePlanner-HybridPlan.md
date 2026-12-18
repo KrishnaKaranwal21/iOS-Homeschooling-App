@@ -247,6 +247,21 @@ random topics across all levels (8 revision) all 26 passed; samples for teacher 
 `Docs/TopicGuide-Samples.md`. The "why this plan" note is no longer reworded by the model (it dropped facts, wrote
 numbers as words and guessed the child's pronouns from the name), so the child's name never reaches it.
 
+**For parents: weekly summary, day off, start date (18 Dec 2026).**
+
+- Weekly summary (`WeeklySummary`): on Saturday and Sunday Home shows the week so far, on Monday the week before —
+  tasks finished, real time learned, what went well (≥ 75 % of a subject's tasks) and what needs attention (≤ 40 %),
+  with one suggestion. Written by the app; one notification on Sunday at 6 pm under Learning alerts.
+- Take today off (Home): for a sick day or holiday. Either fit today's tasks into the next learning days where there
+  is time (the family's own tasks always move; planner topics that do not fit come back later), or move the whole
+  day to another day this week, weekends included (the tasks are pinned there, `WeekActivity.isPinned`, so planners
+  keep them). The day is kept off (`WeeklyPlan.daysOff`) and is logged as moves and planner withdrawals, never as
+  skipped work, so it does not trigger "skipping" alerts or lower the learner profile. Undo is offered.
+- Start date (`Child.startDate`): asked on the last setup page when a child is set up or added (Today, Tomorrow,
+  Next Monday, or a date). Nothing is planned before it, so a family joining on a Friday no longer gets a week of
+  "missed" Monday–Thursday tasks (which also taught the model wrong habits). Home says when learning starts.
+  Children set up before keep planning as before.
+
 **Planning for the most learning (18 Dec 2026 audit).** With children who tire on long days and drop long tasks
 (`LearningBenefitTests`, 40 children, weeks 4–6), the smart plan finished more of its tasks (67 % vs 57 %) but 22 %
 less real study time than the usual plan: days were sized to what the child usually finishes × 1.1, so they kept

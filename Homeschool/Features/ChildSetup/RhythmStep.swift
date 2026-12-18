@@ -3,7 +3,10 @@ import SwiftUI
 /// Child-setup step for choosing learning days and hours per day.
 struct RhythmStep: View {
     @Binding var child: Child
+    /// Asked when a child is first set up or added: families rarely start on the day they join.
+    var asksStartDate = false
     private let days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    @State private var picksDate = false
 
     private var weeklyHours: Int { child.learningDays.count * child.hoursPerDay }
 
@@ -18,7 +21,82 @@ struct RhythmStep: View {
                             value: $child.supportHours, range: 0...8, color: Theme.lavender)
             }
             weeklySummary
+            if asksStartDate { startCard }
         }
+        .onAppear {
+            if asksStartDate, child.startDate == nil { child.startDate = Calendar.current.startOfDay(for: .now) }
+        }
+    }
+
+    // MARK: Start date
+
+    private enum StartChoice: String, CaseIterable, Identifiable {
+        case today = "Today", tomorrow = "Tomorrow", nextMonday = "Next Monday", other = "Pick a date"
+        var id: String { rawValue }
+    }
+
+    private var today: Date { Calendar.current.startOfDay(for: .now) }
+
+    private func date(for choice: StartChoice) -> Date? {
+        let calendar = Calendar.current
+        switch choice {
+        case .today: return today
+        case .tomorrow: return calendar.date(byAdding: .day, value: 1, to: today)
+        case .nextMonday:
+            let offset = (9 - calendar.component(.weekday, from: today)) % 7
+            return calendar.date(byAdding: .day, value: offset == 0 ? 7 : offset, to: today)
+        case .other: return nil
+        }
+    }
+
+    private var selectedChoice: StartChoice {
+        if picksDate { return .other }
+        guard let start = child.startDate else { return .today }
+        return [.today, .tomorrow, .nextMonday].first { date(for: $0).map { Calendar.current.isDate($0, inSameDayAs: start) } ?? false }
+            ?? .other
+    }
+
+    private var startCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("When would you like to start?").cardTitle()
+                Text("Nothing is planned before this day.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.systemGray)
+            }
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                ForEach(StartChoice.allCases) { choice in
+                    let isOn = selectedChoice == choice
+                    Button {
+                        picksDate = choice == .other
+                        if let date = date(for: choice) { child.startDate = date }
+                    } label: {
+                        Text(choice.rawValue)
+                            .scaledFont(15, weight: .medium, maxScale: 1.3)
+                            .foregroundStyle(Theme.obsidian)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(isOn ? Theme.pink : Theme.surface, in: .rect(cornerRadius: 14))
+                            .roundedStroke(isOn ? Color.clear : Theme.cardBorder, cornerRadius: 14, lineWidth: 1)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+            if selectedChoice == .other {
+                DatePicker("Start on", selection: Binding(get: { child.startDate ?? today },
+                                                          set: { child.startDate = Calendar.current.startOfDay(for: $0) }),
+                           in: today..., displayedComponents: .date)
+                    .font(.subheadline)
+            }
+            if let start = child.startDate {
+                Text("Starts \(start.formatted(.dateTime.weekday(.wide).day().month(.wide)))")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(Theme.obsidian)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .insetCard()
     }
 
     // MARK: Learning days

@@ -23,6 +23,15 @@ struct Child: Equatable, Identifiable, Codable {
     var examRemindersSaved: Bool? = nil
     /// First day of the child's exams, entered by the family. Drives the switch from new learning to revision.
     var examDate: Date? = nil
+    /// The day the family wants learning to start, asked when the child is set up; nothing is planned before it.
+    /// Nil for children set up before 18 Dec 2026 (they plan as before).
+    var startDate: Date? = nil
+
+    /// True for a day before the child's chosen start.
+    func isBeforeStart(_ date: Date, calendar: Calendar = .current) -> Bool {
+        guard let startDate else { return false }
+        return calendar.startOfDay(for: date) < calendar.startOfDay(for: startDate)
+    }
 
     static let weekdays = ["M", "T", "W", "T", "F", "S", "S"]
 

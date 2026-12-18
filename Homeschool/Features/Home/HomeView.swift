@@ -23,6 +23,8 @@ struct HomeView: View {
     /// The task just ticked, while "How did it go?" is showing.
     @State private var feedbackPrompt: WeekActivity?
     @State private var confirmDayOff = false
+    /// Second step of "Take today off": which day the whole day moves to.
+    @State private var chooseMoveDay = false
     /// The week before "Take today off" and what to say about it, while its undo notice shows.
     @State private var dayOffUndo: (before: WeeklyPlan, message: String)?
 
@@ -194,10 +196,23 @@ struct HomeView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in refreshDay() }
         .confirmationDialog("Take today off?", isPresented: $confirmDayOff, titleVisibility: .visible) {
-            Button("Take today off") { takeDayOff() }
+            Button("Fit into the coming days") { takeDayOff(moveTo: nil) }
+            if !plan.daysAfter(selectedDay).isEmpty {
+                Button("Move the whole day…") { chooseMoveDay = true }
+            }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("For a sick day or a holiday. Today’s tasks move to the next learning days this week where there’s time; topics that don’t fit come back next week. It won’t count as skipped.")
+            Text("For a sick day or a holiday. It won’t count as skipped. Fit today’s tasks into the next learning days where there’s time, or move the whole day to another day this week.")
+        }
+        .confirmationDialog("Move today to…", isPresented: $chooseMoveDay, titleVisibility: .visible) {
+            ForEach(plan.daysAfter(selectedDay), id: \.self) { day in
+                Button(plan.date(for: day).formatted(.dateTime.weekday(.wide).day().month(.abbreviated))) {
+                    takeDayOff(moveTo: day)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("All of today’s tasks move together to the day you choose.")
         }
         .onChange(of: selectedDate) { _, _ in
             activeSubject = nil
@@ -232,7 +247,10 @@ struct HomeView: View {
                 .lineLimit(1).minimumScaleFactor(0.75)
                 .padding(.horizontal, 12).padding(.vertical, 5)
                 .background(Theme.surface, in: Capsule())
-            if plan.days.isEmpty {
+            if plan.days.isEmpty, let start = startsLater {
+                Text("Learning starts \(start.formatted(.dateTime.weekday(.wide).day().month(.wide))).")
+                    .bodyText().padding(.vertical, 12)
+            } else if plan.days.isEmpty {
                 Text("A little room to find your rhythm.").bodyText().padding(.vertical, 12)
             } else {
                 rhythm
@@ -397,7 +415,12 @@ struct HomeView: View {
 
     private var checklist: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if homeTasks.isEmpty, plan.offDays.contains(selectedDay) {
+            if homeTasks.isEmpty, let start = startsLater, child.isBeforeStart(selectedDate) {
+                Text("Learning starts \(start.formatted(.dateTime.weekday(.wide).day().month(.wide))). Nothing to do before then.")
+                    .bodyText().foregroundStyle(Theme.secondary)
+                    .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(HomePalette.taskSurface, in: .rect(cornerRadius: 22))
+            } else if homeTasks.isEmpty, plan.offDays.contains(selectedDay) {
                 // "Today is a day off. Rest well!" already says it above.
                 EmptyView()
             } else if homeTasks.isEmpty {
@@ -547,9 +570,18 @@ struct HomeView: View {
         }
     }
 
-    /// "Take today off": moves today's tasks on and offers an undo.
-    private func takeDayOff() {
-        guard let (result, before) = state.takeDayOff(for: child.id, today: .now) else { return }
+    /// "Take today off": fits today's tasks into the coming days, or moves the whole day to `moveTo`, and offers an
+    /// undo.
+    private func takeDayOff(moveTo: String?) {
+        guard let (result, before) = state.takeDayOff(for: child.id, today: .now, moveTo: moveTo) else { return }
+        if let moveTo {
+            let name = WeeklyPlan.fullDayNames[WeeklyPlan.dayNames.firstIndex(of: moveTo) ?? 0]
+            withAnimation(motion) {
+                feedbackPrompt = nil
+                dayOffUndo = (before, "Today’s \(result.moved.count == 1 ? "task" : "tasks") moved to \(name).")
+            }
+            return
+        }
         let moved = result.moved.count, dropped = result.dropped.count
         var message = moved == 1 ? "1 task moved to the coming days." : "\(moved) tasks moved to the coming days."
         if moved == 0 { message = "" }
@@ -603,6 +635,12 @@ struct HomeView: View {
         state.prepareHomeWeek(for: child.id, today: newToday)
         state.prepareTopicGuides(for: child.id, today: newToday)
         state.syncInsightNotifications(today: .now)
+    }
+
+    /// The child's chosen start, while it is still ahead.
+    private var startsLater: Date? {
+        guard let start = child.startDate, Calendar.current.startOfDay(for: start) > today else { return nil }
+        return start
     }
 
     /// The weekly look back (weekend and Monday).

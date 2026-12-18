@@ -29,6 +29,9 @@ struct WeekActivity: Identifiable, Codable, Equatable {
     var isPlannedByModel: Bool? = nil
     /// New learning, revision or past-paper practice. Nil in older plans, which means new learning.
     var taskType: TaskType? = nil
+    /// The family moved this task to its day on purpose (a whole day moved with "Take today off"), so planners
+    /// keep it where it is.
+    var isPinned: Bool? = nil
 
     /// A planned revision of a topic the child has already finished.
     var isRevision: Bool { taskType == .revision }
@@ -49,7 +52,7 @@ struct WeekActivity: Identifiable, Codable, Equatable {
     /// A pending task the planner generated and the family has not customised. These follow the child's profile;
     /// completed and hand-made tasks never do.
     var isAutoPlanned: Bool {
-        !isDone && time == nil && smallSteps.isEmpty && notes.isEmpty && !reminder
+        !isDone && time == nil && smallSteps.isEmpty && notes.isEmpty && !reminder && isPinned != true
             && (isSyllabusGenerated == true
                 || (syllabusTopicID == nil && TaskIdeas.isStock(title: title, subject: subject))
                 || (isSyllabusGenerated == nil && syllabusTopicID == nil
@@ -191,7 +194,9 @@ struct WeeklyPlan: Codable, Equatable {
         let today = calendar.startOfDay(for: now)
         let mondayOffset = (calendar.component(.weekday, from: today) + 5) % 7
         let start = calendar.date(byAdding: .day, value: -mondayOffset, to: today)!
+        // Days before the family's chosen start get nothing.
         let days = dayNames.filter { child.learningDays.contains($0) }
+            .filter { !child.isBeforeStart(calendar.date(byAdding: .day, value: dayNames.firstIndex(of: $0) ?? 0, to: start)!) }
         var plan = WeeklyPlan(weekStart: start, days: days, hoursPerDay: child.hoursPerDay, activities: [])
         plan.activities = engine.plannedActivities(for: PlanRequest(
             child: child, days: days, week: plan, kept: [], reusing: [], completedTopicIDs: completedTopicIDs))
@@ -205,7 +210,9 @@ struct WeeklyPlan: Codable, Equatable {
                     engine: any PlanEngine = RuleBasedPlanEngine()) -> WeeklyPlan {
         var plan = self
         // A day the family took off gets no planned tasks, but stays in the week.
-        let wanted = Self.dayNames.filter { child.learningDays.contains($0) && !offDays.contains($0) }
+        let wanted = Self.dayNames.filter {
+            child.learningDays.contains($0) && !offDays.contains($0) && !child.isBeforeStart(date(for: $0))
+        }
         let stock = activities.filter(\.isAutoPlanned)
         let kept = activities.filter { !$0.isAutoPlanned }
         plan.hoursPerDay = child.hoursPerDay
