@@ -15,6 +15,7 @@ extension AppState {
         current.mobile = mobile.trimmingCharacters(in: .whitespacesAndNewlines)
         AccountStore.update(current)
         account = current
+        Task { await syncCommunity() }
         return true
     }
 
@@ -25,6 +26,7 @@ extension AppState {
         if let lookingFor { current.lookingFor = lookingFor }
         AccountStore.update(current)
         account = current
+        Task { await syncCommunity() }
     }
 
     /// What is still missing before someone can host: the parent's name and mobile, and each child's name, level and birth date.
@@ -103,6 +105,7 @@ extension AppState {
     /// Called after a successful login. An account that already has family details goes straight to Home.
     func finishLogin(returning: Bool) {
         refreshAccount()
+        defer { Task { await syncCommunity() } }
         restoreEvents()
         let hadFamily = account.map { restoreSnapshot(for: $0.email) } ?? false
         restoreBookings()

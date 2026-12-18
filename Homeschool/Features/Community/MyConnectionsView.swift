@@ -5,7 +5,7 @@ struct MyConnectionsView: View {
     @Environment(AppState.self) private var state
 
     private var connectedParents: [Parent] {
-        MockData.parents.filter {
+        state.communityParents.filter {
             state.connectedParents.contains($0.id)
         }
     }

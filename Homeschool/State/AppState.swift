@@ -100,6 +100,9 @@ final class AppState {
 
     var hidesTabBar: Bool { tabBarHideCount > 0 }
 
+    /// Parents in Community: real profiles from the server once signed in there, else the sample parents.
+    var communityParents: [Parent] = MockData.parents
+
     var requestedParents: Set<Parent.ID> = []
 
     var requestIntroductions: [Parent.ID: String] = [:]

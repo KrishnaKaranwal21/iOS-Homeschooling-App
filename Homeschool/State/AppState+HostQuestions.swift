@@ -61,7 +61,7 @@ extension AppState {
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(15))
             guard let self else { return }
-            let asker = MockData.parents.randomElement()?.firstName ?? "A parent"
+            let asker = communityParents.randomElement()?.firstName ?? "A parent"
             self.receiveQuestion(eventID: eventID, from: asker, text: self.incomingQuestionTexts.randomElement() ?? "Is this open to everyone?")
         }
     }

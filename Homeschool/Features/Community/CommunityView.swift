@@ -33,7 +33,7 @@ struct CommunityView: View {
     }
 
     private var parents: [Parent] {
-        let nearby = MockData.parents
+        let nearby = state.communityParents
             .filter {
                 PlaceCatalog.matchesCommunity(
                     $0,
@@ -171,6 +171,9 @@ struct CommunityView: View {
         }
         .scrollTitleBar("Community")
         .scrollDismissesKeyboard(.interactively)
+        // Real parents and requests from the server (pull down to check for new ones).
+        .task { await state.syncCommunity() }
+        .refreshable { await state.syncCommunity() }
         .background(Theme.background)
         .navigationTitle("Community")
         .toolbarVisibility(.hidden, for: .navigationBar)

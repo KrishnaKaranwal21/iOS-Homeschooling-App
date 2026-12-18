@@ -13,7 +13,8 @@ struct ParentChild: Hashable {
 // MARK: - Parent
 
 struct Parent: Identifiable, Hashable {
-    let id = UUID()
+    /// The parent's profile id on the server; a new id for sample parents.
+    var id = UUID()
     let name: String
     let role: String
     let tags: String

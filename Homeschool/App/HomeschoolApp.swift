@@ -18,6 +18,7 @@ struct HomeschoolApp: App {
             if phase == .active {
                 state.applyWidgetTicks()
                 state.syncWidgets()
+                Task { await state.syncCommunity() }
             }
         }
     }

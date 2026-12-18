@@ -7,7 +7,11 @@ extension AppState {
     func sendRequest(to parent: Parent, note: String = "") -> Bool {
         guard !requestedParents.contains(parent.id), !connectedParents.contains(parent.id) else { return false }
         requestedParents.insert(parent.id)
-        requestIntroductions[parent.id] = String(note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300))
+        let intro = String(note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300))
+        requestIntroductions[parent.id] = intro
+        if AuthService.currentUserID != nil {
+            Task { try? await CommunityService.request(to: parent.id, note: intro) }
+        }
         return true
     }
 
@@ -15,6 +19,9 @@ extension AppState {
     func withdrawRequest(to parent: Parent) {
         requestedParents.remove(parent.id)
         requestIntroductions.removeValue(forKey: parent.id)
+        if AuthService.currentUserID != nil {
+            Task { try? await CommunityService.remove(with: parent.id) }
+        }
     }
 
     /// Notifications that match the family's notification settings.
@@ -46,8 +53,11 @@ extension AppState {
     /// Accepts a connection request. Returns the chat to open.
     @discardableResult
     func acceptRequest(from parentID: Parent.ID) -> ChatThread.ID? {
-        guard let parent = MockData.parents.first(where: { $0.id == parentID }) else { return nil }
+        guard let parent = communityParents.first(where: { $0.id == parentID }) else { return nil }
         connectedParents.insert(parentID)
+        if AuthService.currentUserID != nil {
+            Task { try? await CommunityService.answer(from: parentID, accept: true) }
+        }
         notifications.removeAll { $0.action == .connectionRequest(parentID) }
         addNotification(AppNotification(symbol: "bubble.left", title: "You and \(parent.firstName) are connected",
                                         detail: "Say hello.", time: "Just now", isNew: false,
@@ -58,6 +68,9 @@ extension AppState {
     /// Removes the matching connection-request notification from the local list.
     func declineRequest(from parentID: Parent.ID) {
         notifications.removeAll { $0.action == .connectionRequest(parentID) }
+        if AuthService.currentUserID != nil {
+            Task { try? await CommunityService.answer(from: parentID, accept: false) }
+        }
     }
 
     /// Does what a notification or pop-up points to: open an event, its questions or a chat.
@@ -70,7 +83,7 @@ extension AppState {
         case .openEventQuestions(let id):
             showEvent(id, questions: true, openTab: openTab)
         case .openChat(let parentID):
-            guard let parent = MockData.parents.first(where: { $0.id == parentID }) else { return }
+            guard let parent = communityParents.first(where: { $0.id == parentID }) else { return }
             chats.pendingOpenID = chats.startChat(with: parent)
             openTab(.chats)
         }
