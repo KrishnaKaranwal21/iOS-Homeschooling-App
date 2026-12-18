@@ -128,6 +128,7 @@ extension AppState {
         saveSnapshot()
         clearFamily()
         AccountStore.signOut()
+        Task { await AuthService.signOut() }
         account = nil
         storedStage = nil
         stage = .login
@@ -135,6 +136,8 @@ extension AppState {
 
     /// Removes the account and everything saved on this device, then starts again from onboarding.
     func deleteAccount() {
+        // The account on the server goes too (profile, social rows, any cloud backup).
+        Task { try? await AuthService.deleteAccount() }
         let childKeys = Set(children.map { $0.id.uuidString })
         // Everything learned about the children goes too: the learning log, pilot membership, alert history and
         // any alerts or exam reminders still waiting to be shown.

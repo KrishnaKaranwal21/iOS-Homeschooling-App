@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		B20C0DE0000000000000B001 /* LearnookWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B20C0DE0000000000000B004 /* LearnookWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C30C0DE0000000000000C003 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = C30C0DE0000000000000C002 /* Supabase */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -85,6 +86,7 @@
 		17D9F556308A12D1001C4F10 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				C30C0DE0000000000000C003 /* Supabase in Frameworks */,
 			);
 		};
 		A10C0DE0000000000000A005 /* Frameworks */ = {
@@ -143,6 +145,9 @@
 				B20C0DE0000000000000B007 /* Shared */,
 			);
 			name = Homeschool;
+			packageProductDependencies = (
+				C30C0DE0000000000000C002 /* Supabase */,
+			);
 			productName = Homeschool;
 			productReference = 17D9F559308A12D1001C4F10 /* Homeschool.app */;
 			productType = "com.apple.product-type.application";
@@ -220,6 +225,9 @@
 			);
 			mainGroup = 17D9F550308A12D1001C4F10;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C30C0DE0000000000000C001 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 17D9F55A308A12D1001C4F10 /* Products */;
 			projectDirPath = "";
@@ -637,6 +645,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C30C0DE0000000000000C001 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.55.9;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C30C0DE0000000000000C002 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C30C0DE0000000000000C001 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 17D9F551308A12D1001C4F10 /* Project object */;
 	validationLevel = 1;

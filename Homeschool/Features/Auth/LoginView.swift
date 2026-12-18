@@ -17,6 +17,9 @@ struct LoginView: View {
     @State private var attempted = false
     @State private var loadingProvider: SocialProvider?
     @State private var socialError: String?
+    /// Sending the email code (real sign-in only).
+    @State private var sendingCode = false
+    @State private var sendError: String?
     @FocusState private var emailFocused: Bool
 
     private var cleanEmail: String { email.trimmingCharacters(in: .whitespaces) }
@@ -218,7 +221,12 @@ struct LoginView: View {
                             .focused($emailFocused)
                     }
 
-                    if emailError == nil {
+                    if let sendError {
+                        Label(sendError, systemImage: "exclamationmark.circle.fill")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Color.red)
+                            .padding(.horizontal, 4)
+                    } else if emailError == nil {
                         Text("We’ll email you a one-time code.")
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)
@@ -242,8 +250,9 @@ struct LoginView: View {
 
     private var sendSection: some View {
         VStack(spacing: 14) {
-            Button("Send code", action: sendCode)
+            Button(sendingCode ? "Sending…" : "Send code", action: sendCode)
                 .buttonStyle(.primaryHomeschool)
+                .disabled(sendingCode)
 
             Text("By continuing, you agree to our [Terms of Service](https://example.com/terms) and [Privacy Policy](https://example.com/privacy).")
                 .font(.footnote)
@@ -262,8 +271,20 @@ struct LoginView: View {
 
     private func sendCode() {
         attempted = true
-        guard emailIsValid else { return }
-        go(.verify)
+        sendError = nil
+        guard emailIsValid, !sendingCode else { return }
+        // Until the Supabase key is added, the on-device prototype takes the demo code.
+        guard Backend.isConfigured else { go(.verify); return }
+        sendingCode = true
+        Task {
+            do {
+                try await AuthService.sendCode(to: cleanEmail)
+                go(.verify)
+            } catch {
+                sendError = error.localizedDescription
+            }
+            sendingCode = false
+        }
     }
 
     private func signIn(with provider: SocialProvider) {

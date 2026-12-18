@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Second step of login: shows the email the code was sent to and takes the 6-digit code.
 struct VerifyCodeView: View {
-    /// Temporary key accepted for every account until real email codes exist.
+    /// Accepted for every account only while the app has no Supabase key (`Backend.isConfigured`).
     static let demoCode = "000000"
     private static let length = 6
     private static let resendSeconds = 30
@@ -16,6 +16,7 @@ struct VerifyCodeView: View {
     @State private var shakes: CGFloat = 0
     @State private var errorCount = 0
     @State private var verified = false
+    @State private var checking = false
     @State private var secondsLeft = VerifyCodeView.resendSeconds
     @State private var resendToken = 0
     @FocusState private var focused: Bool
@@ -150,18 +151,35 @@ struct VerifyCodeView: View {
     }
 
     private func verify() {
-        // TODO: Replace with a server check once real codes are emailed.
-        guard code == Self.demoCode else {
-            showError = true
-            errorCount += 1
-            withAnimation(.linear(duration: 0.4)) { shakes += 1 }
-            Task {
-                try? await Task.sleep(for: .milliseconds(450))
-                code = ""
-                focused = true
-            }
+        guard !checking else { return }
+        guard Backend.isConfigured else {
+            code == Self.demoCode ? accept() : reject()
             return
         }
+        checking = true
+        Task {
+            do {
+                try await AuthService.verify(email: email, code: code)
+                accept()
+            } catch {
+                reject()
+            }
+            checking = false
+        }
+    }
+
+    private func reject() {
+        showError = true
+        errorCount += 1
+        withAnimation(.linear(duration: 0.4)) { shakes += 1 }
+        Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            code = ""
+            focused = true
+        }
+    }
+
+    private func accept() {
         focused = false
         verified = true
         Task {
@@ -175,6 +193,9 @@ struct VerifyCodeView: View {
         showError = false
         resendToken += 1
         focused = true
+        if Backend.isConfigured {
+            Task { try? await AuthService.sendCode(to: email) }
+        }
     }
 }
 
