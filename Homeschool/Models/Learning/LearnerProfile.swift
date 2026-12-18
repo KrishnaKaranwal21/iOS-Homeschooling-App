@@ -28,6 +28,22 @@ struct LearnerProfile: Equatable {
         var days = 0.0
     }
 
+    /// Weighted rewards for one kind of task at one length, for `TaskBandit`: 1 when finished, less when it felt
+    /// hard (`PlanningConfig.hardReward`), 0 when left undone.
+    struct ArmStats: Equatable {
+        var reward = 0.0
+        var weight = 0.0
+    }
+
+    /// When a finished topic was last done and how often, for spaced revision.
+    struct TopicReview: Equatable {
+        var subject: String
+        /// Start of the day the topic was last finished (first time or as revision).
+        var lastDone: Date
+        /// Finished tasks for this topic: 1 after the first time, then one more per revision.
+        var completions: Int
+    }
+
     private(set) var subjects: [String: SubjectStats] = [:]
     private(set) var weekdays: [String: WeekdayStats] = [:]
     private(set) var completionHours: [Int: Double] = [:]
@@ -40,6 +56,10 @@ struct LearnerProfile: Equatable {
     /// Unweighted outcomes of tasks whose day was in the last `PlanningConfig.recentDays` days.
     private(set) var recentSuccesses = 0
     private(set) var recentFailures = 0
+    /// Outcomes by task type and length bucket (`TaskArm`).
+    private(set) var arms: [TaskArm: ArmStats] = [:]
+    /// Finished topics by topic id.
+    private(set) var topicReviews: [String: TopicReview] = [:]
 
     /// Before this, the planner keeps to the rule-based plan (cold start).
     var hasEnoughHistory: Bool {
@@ -110,6 +130,7 @@ struct LearnerProfile: Equatable {
         var withdrawn = false
         var timeTaken: TimeTaken?
         var difficulty: TaskDifficulty?
+        var taskType: TaskType = .new
         /// Days the planner moved the task away from after they had passed undone.
         var missedDays: [String] = []
     }
@@ -129,6 +150,7 @@ struct LearnerProfile: Equatable {
                     task.scheduledDay = event.scheduledDate ?? task.scheduledDay
                     task.minutes = event.plannedMinutes ?? task.minutes
                     task.topicID = event.topicID
+                    task.taskType = event.taskType ?? task.taskType
                     task.withdrawn = false
                     if event.kind == .restored { task.removed = false }
                 case .completed: task.completedAt = event.occurredAt
@@ -146,7 +168,7 @@ struct LearnerProfile: Equatable {
                 tasks[event.taskID] = task
             } else if let day = event.scheduledDate {
                 var task = TaskState(subject: event.subject ?? "", topicID: event.topicID, scheduledDay: day,
-                                     minutes: event.plannedMinutes ?? 0)
+                                     minutes: event.plannedMinutes ?? 0, taskType: event.taskType ?? .new)
                 if event.kind == .completed { task.completedAt = event.occurredAt }
                 if event.kind == .removed { task.removed = true }
                 if event.kind == .withdrawn { task.withdrawn = true }
@@ -170,9 +192,16 @@ struct LearnerProfile: Equatable {
             if finished { recentSuccesses += 1 } else { recentFailures += 1 }
         }
 
+        func reward(_ task: TaskState, _ value: Double, on day: String) {
+            let arm = TaskArm(type: task.taskType, minutes: task.minutes)
+            arms[arm, default: ArmStats()].reward += weight(day) * value
+            arms[arm, default: ArmStats()].weight += weight(day)
+        }
+
         for task in tasks.values {
             let key = LearningProgress.subjectKey(task.subject)
             for missed in task.missedDays {
+                reward(task, 0, on: missed)
                 subjects[key, default: SubjectStats()].failures += weight(missed)
                 byDate[missed, default: (0, 0)].planned += Double(task.minutes)
                 resolvedTasks += 1
@@ -195,11 +224,20 @@ struct LearnerProfile: Equatable {
                 byDate[task.scheduledDay, default: (0, 0)].finished += Double(task.minutes)
                 completionHours[calendar.component(.hour, from: completedAt), default: 0] += w
                 if task.difficulty == .hard, let topic = task.topicID { hardTopicIDs.insert(topic) }
+                reward(task, task.difficulty == .hard ? PlanningConfig.hardReward : 1, on: task.scheduledDay)
+                if let topic = task.topicID {
+                    let day = calendar.startOfDay(for: completedAt)
+                    var review = topicReviews[topic] ?? TopicReview(subject: task.subject, lastDone: day, completions: 0)
+                    review.lastDone = max(review.lastDone, day)
+                    review.completions += 1
+                    topicReviews[topic] = review
+                }
                 resolvedTasks += 1
                 noteRecent(task.scheduledDay, finished: true)
                 note(task.scheduledDay)
             } else if task.removed || task.scheduledDay < today {
                 subjects[key, default: SubjectStats()].failures += weight(task.scheduledDay)
+                reward(task, 0, on: task.scheduledDay)
                 byDate[task.scheduledDay, default: (0, 0)].planned += Double(task.minutes)
                 resolvedTasks += 1
                 noteRecent(task.scheduledDay, finished: false)

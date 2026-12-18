@@ -55,6 +55,7 @@ final class AdaptivePlannerTests: XCTestCase {
         var finalLoad: [Simulation.Archetype: [Double]] = [:]
         var taskLength: [Simulation.Archetype: [Double]] = [:]
         var fridayRatio: [Double] = []
+        var revisionShare: [Simulation.Archetype: [Double]] = [:]
         for archetype in Simulation.Archetype.allCases {
             for index in 0..<50 {
                 let child = Simulation.child(variant: index)
@@ -68,6 +69,8 @@ final class AdaptivePlannerTests: XCTestCase {
                 finalLoad[archetype, default: []].append(average / Double(child.hoursPerDay * 60))
                 taskLength[archetype, default: []] += monday.activities.filter { $0.isPlannedByModel == true }
                     .map { Double($0.minutes) / Double(child.hoursPerDay * 60) }
+                let all = run.finishedWeeks.flatMap(\.activities)
+                revisionShare[archetype, default: []].append(Double(all.filter(\.isRevision).count) / Double(max(1, all.count)))
                 if archetype == .skipsFridays, days.contains("Fri"), days.contains("Mon") {
                     fridayRatio.append(Double(monday.minutes(on: "Fri")) / Double(max(1, monday.minutes(on: "Mon"))))
                 }
@@ -83,6 +86,14 @@ final class AdaptivePlannerTests: XCTestCase {
         // Fast children finish quicker, so each task is planned shorter (the realistic time for them).
         let fastTask = mean(taskLength[.fast] ?? []), steadyTask = mean(taskLength[.steady] ?? [])
         expect(fastTask < steadyTask * 0.9, "Fast children get shorter tasks (\(fastTask) vs \(steadyTask) of their hours)")
+        // Without an exam date, revision only fills spare time, and only for children who finish their days.
+        // Slow children get revision only for a subject whose topics have all been used (Painting has 9).
+        expect(mean(revisionShare[.slow] ?? []) < 0.02,
+               "Slow children get no spare-time revision (\(mean(revisionShare[.slow] ?? [])) of their tasks)")
+        expect(mean(revisionShare[.fast] ?? []) > 0.05,
+               "Fast children's spare time gets revision (\(mean(revisionShare[.fast] ?? [])) of their tasks)")
+        print("Week 5 Monday load:", finalLoad.mapValues { String(format: "%.2f", mean($0)) },
+              "revision share:", revisionShare.mapValues { String(format: "%.2f", mean($0)) })
         expect(!fridayRatio.isEmpty && mean(fridayRatio) < 0.6,
                "Children who skip Fridays get lighter Fridays (\(mean(fridayRatio)) of Monday)")
     }
@@ -124,6 +135,10 @@ enum Simulation {
         var lastDay = Simulation.start
         /// The last week as planned on its Monday morning, before any task was done.
         var finalWeekAsPlanned = WeeklyPlan(weekStart: Simulation.start, days: [], hoursPerDay: 0, activities: [])
+        /// Every week as it ended, oldest first.
+        var finishedWeeks: [WeeklyPlan] = []
+        /// The week before re-planning and the draft the validator rejected, for diagnosing a failure.
+        var rejectedDrafts: [(before: WeeklyPlan, draft: WeeklyPlan)] = []
     }
 
     /// Monday 4 January 2027.
@@ -160,11 +175,13 @@ enum Simulation {
             var current = WeeklyPlan.homeWeek(for: child, savedPlan: plan, now: today, completedTopicIDs: completed, engine: engine)
             if let plan, !Calendar.current.isDate(plan.weekStart, inSameDayAs: current.weekStart) {
                 archive.append(plan)
+                run.finishedWeeks.append(plan)
                 run.weeks += 1
             }
             if profile.hasEnoughHistory {
-                let issues = PlanValidator().issues(in: draftWeek(current, child: child, completed: completed, engine: engine),
-                                                    for: child, completedTopicIDs: completed)
+                let draft = draftWeek(current, child: child, completed: completed, engine: engine)
+                let issues = PlanValidator().issues(in: draft, for: child, completedTopicIDs: completed)
+                if !issues.isEmpty { run.rejectedDrafts.append((current, draft)) }
                 run.draftIssues += issues.map { "\(today.formatted(date: .numeric, time: .omitted)) \($0)" }
             }
             current = current.reconciled(with: child, completedTopicIDs: completed, engine: engine)
@@ -186,6 +203,7 @@ enum Simulation {
             plan = after
         }
         run.weeks += 1
+        if let plan { run.finishedWeeks.append(plan) }
         run.events = log.events(for: child.id)
         run.completedTopics = Set((archive + (plan.map { [$0] } ?? [])).flatMap(\.activities)
             .filter(\.isDone).compactMap(\.syllabusTopicID))

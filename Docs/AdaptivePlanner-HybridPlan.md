@@ -180,9 +180,47 @@ anything the family edited stay exactly as they are.
 - Simulation (`HomeschoolTests/AdaptivePlannerTests.swift`), week 5 Monday plans: steady children 90 % of their
   hours, slow children 61 %, children who skip Fridays get Fridays at 40 % of Monday, fast children get tasks about
   25 % shorter (72 % of hours, as 5 subjects × 1 task a day caps them).
-- Open: fast children's spare time is not filled yet (more topics or revision, Phase 5); time of day is learned
+- Open: time of day is learned
   but not used for ordering; the rule planner still makes link-less "family-looking" tasks once a subject's topics
   run out (seen with Painting, 9 topics).
+
+**As built (Phase 5, 18 Dec 2026):**
+
+- `WeekActivity.taskType` (`TaskType`: new, revision, practice; nil in older plans means new) is logged on every
+  event as `taskType` (added to `learning_event.schema.json`). Practice (past papers) is defined but never planned
+  until a verified NIOS question bank exists.
+- `LearnerProfile` also keeps, per finished topic, the day it was last done and how often (`topicReviews`), and
+  weighted rewards per task type and length bucket (`arms`): 1 finished, 0.5 finished but hard, 0 undone.
+- `RevisionSchedule`: a finished topic is due 2, 7, then every 21 days after it was last done, half that for topics
+  marked hard. Revision weight `w = 1 / (1 + e^(0.1 × (daysUntilExam − 60)))`, share = min(w, 0.7), none without an
+  exam date or once the exam has started.
+- `AdaptivePlanEngine`, after the usual slots are chosen:
+  - near the exam, each coming day turns `share × its slots` into revision of due topics (hard first, then the
+    longest waiting). Each day gets its own quota; a first version applied the share to all remaining slots from
+    the earliest day, which made each next day almost all revision once re-planned every morning;
+  - children who finish at least 75 % of their tasks get short revision (up to 20 min) in a day's spare time, at most
+    one task over the usual five a day; slow children get none;
+  - a subject whose topics have all been planned or finished still appears each week, as revision (this fixed a
+    `subjectMissing` gap that only showed in runs longer than five weeks);
+  - a missed revision stays on its day (an outcome to learn from); the topic comes back when due again;
+  - revision is never more than 70 % of the week; revision tasks are at most 30 min.
+- `TaskBandit` (stage C): Thompson sampling, Beta(1, 1) per arm, seeded by week, day and subject so re-planning is
+  stable. It answers two small questions: shorten a task by one 15-minute bucket (only when the shorter arm's draw
+  beats the current one by 0.1), and whether the odd revision slot of a day goes to revision.
+- `PlanValidator`: `repeatedTopic` allows revision of a finished topic; new rules `revisionOfUnfinishedTopic` and
+  `tooMuchRevision` (over 70 % for both the whole week and the tasks still to do); `outOfSyllabusOrder` judges new
+  work only.
+- App: a "Revision" label on Home and the week planner, "Subject · Revision" and a one-line revision intro on the task
+  page, and the "why this plan" note says how many revision tasks are coming and why. Checked in the simulator.
+- Simulation (`RevisionPlannerTests`, 4 child types × 6 profiles × 14 weeks, exam 16 weeks after the start): no rule
+  broken, re-planning stable, no week above 70 % revision. Mean revision share by week:
+  0.00 0.00 0.08 0.11 0.17 0.33 0.44 0.57 0.62 0.62 0.60 0.61 0.62 0.58 (weeks 1–2 are cold start). Without an exam
+  (1,000-week run): revision is 15 % of fast children's tasks, 11 % steady, 6 % Friday-skippers, under 1 % slow.
+  Fast children's week-5 Monday rose from 72 % to 75 % of their hours (spare revision is short and capped at one
+  extra task a day).
+- Not done: the Core ML model and `MLBackend/simulate.py` know nothing about revision yet (no simulated revision
+  tasks), so its predictions for revision tasks are those of a new task in the same subject. PYQ practice needs the
+  verified paper bank (open decision 4).
 
 ## 5. Foundation Model part
 
@@ -287,6 +325,7 @@ New UI (small, optional, never blocking):
 Homeschool/
 ├── Models/Learning/
 │   ├── LearningEvent.swift           event log types
+│   ├── TaskType.swift / TaskArm.swift new, revision, practice; bandit arms
 │   └── LearnerProfile.swift          stage A estimators (pure value types, testable)
 ├── Services/Planning/
 │   ├── PlanEngine.swift              protocol: plan coming days for a child
@@ -295,6 +334,8 @@ Homeschool/
 │   ├── PlanValidator.swift           constraint checks shared by both engines
 │   ├── LearnerFeatures.swift         Core ML inputs (same as MLBackend features.py)
 │   ├── LearnerPredictor.swift        Core ML model blended with stage A
+│   ├── RevisionSchedule.swift        spaced revision and the exam-driven revision share
+│   ├── TaskBandit.swift              Thompson sampling over task type and length
 │   └── LearningEventLog.swift        append / read via LocalArchive
 ├── Resources/LearnerOutcomes.mlmodel exported by MLBackend export_coreml.py
 ├── Services/Language/
@@ -316,7 +357,7 @@ MLBackend/                            (repo root, Python, not in the app target;
 | **3. Foundation Model text** 🟡 | `TopicGuide` generation + cache + fallback in `TaskDetailSheet`; parent "why this plan" note. Can run in parallel with phase 2. | Descriptions for all topics of one level reviewed by a teacher; no invented chapters; fallback works on an iOS 18 device. Built 15 Dec 2026; teacher review on a real Apple Intelligence iPhone still to do. |
 | **3b. Storage choice** (requested 15 Dec 2026) | A setting: keep learning data on *this iPhone only* or in *iCloud* (CloudKit private database in the parent's own Apple account, no server of ours). Covers weekly plans, the learning log, feedback and written guides, so a new phone keeps the child's history. Needs the iCloud capability on the Apple developer team. | A child's history appears on a second device signed in to the same Apple account; turning iCloud off keeps a local copy. |
 | **4. Synthetic data + Core ML** 🟡 | `MLBackend/.../simulate.py` child archetypes (pace, weekday habits, time of day, drop-off); train GBDT; ship as `.mlmodel`; blend with stage A. | AUC and duration MAE beat stage A on held-out simulated and pilot data. Built 18 Dec 2026: beats stage A on held-out simulated children (see section 3 notes); pilot data still to come. |
-| **5. Revision + bandit** | Exam-driven `w_revision`, spaced revision, bandit over task types and lengths. PYQ once a verified bank exists. | Revision share rises smoothly toward the exam and stays capped. |
+| **5. Revision + bandit** 🟡 | Exam-driven `w_revision`, spaced revision, bandit over task types and lengths. PYQ once a verified bank exists. | Revision share rises smoothly toward the exam and stays capped. Built 18 Dec 2026 (see section 4 notes): rises 0.08 → 0.62 in simulation, never above 0.70. PYQ waits for a verified bank. |
 | **6. Pilot** | Small group of families, adaptive vs rule-based (A/B by child), retrain. | Decision to adopt based on section 9 metrics. |
 
 ## 9. How we measure it

@@ -54,7 +54,16 @@ struct PlanNoteFacts: Equatable {
         if let shorter = subjects.first(where: { profile.completionProbability(subject: $0) < PlanningConfig.shortTaskBelowCompletion }) {
             sentences.append("\(shorter) tasks are kept short, to make them easier to finish.")
         }
-        if let days = child.daysUntilExam, days > 0 {
+        let revision = plan.activities.filter { $0.isRevision && !$0.isDone && plan.date(for: plan.day(for: $0.date)) >= start }
+        if !revision.isEmpty {
+            let tasks = revision.count == 1 ? "1 revision task" : "\(revision.count) revision tasks"
+            if let days = RevisionSchedule.daysUntilExam(child, from: today), days > 0,
+               RevisionSchedule.share(daysUntilExam: days) >= 0.1 {
+                sentences.append("The coming days include \(tasks) of finished topics, because exams start in \(days) days.")
+            } else {
+                sentences.append("The coming days include \(tasks) of finished topics, so they stay fresh.")
+            }
+        } else if let days = child.daysUntilExam, days > 0 {
             sentences.append("Exams start in \(days) days.")
         }
         if sentences.isEmpty { sentences.append("The coming days follow \(name)'s usual pace.") }

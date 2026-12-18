@@ -23,6 +23,31 @@ enum PlanningConfig {
     static let shortTaskBelowCompletion = 0.5
     static let shortTaskMinutes = 30
 
+    // MARK: Revision (Phase 5)
+
+    /// Revision weight 1 / (1 + e^(k × (daysUntilExam − T0))).
+    static let revisionMidpointDays = 60.0
+    static let revisionSteepness = 0.1
+    /// Revision never takes more than this share of the planned tasks.
+    static let maxRevisionShare = 0.7
+    /// Days after a topic was last done before it is revised: after the first time, the second, then every time.
+    static let revisionIntervalDays = [2, 7, 21]
+    /// Topics marked hard come back sooner.
+    static let hardIntervalFactor = 0.5
+    /// A revision task is never longer than this.
+    static let revisionMaxMinutes = 30
+    /// Spare time on a day is filled with short revision, only for children who finish at least this share.
+    static let spareRevisionMinCompletion = 0.75
+    static let spareRevisionMinutes = 20
+
+    // MARK: Bandit (Phase 5)
+
+    static let lengthBucketMinutes = 15
+    /// Reward for a finished task that felt hard (a finished task that did not counts 1).
+    static let hardReward = 0.5
+    /// A shorter length must look this much better in the draw before a task is shortened.
+    static let banditShortenMargin = 0.1
+
     /// What the family's quick time answer means compared with the planned minutes.
     static func paceRatio(_ timeTaken: TimeTaken) -> Double {
         switch timeTaken {

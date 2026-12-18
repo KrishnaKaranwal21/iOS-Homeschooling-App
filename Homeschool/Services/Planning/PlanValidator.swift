@@ -18,10 +18,15 @@ struct PlanValidator {
         case overSupportTime
         /// A subject the family chose has no task at all this week.
         case subjectMissing
-        /// A subject's auto-planned topics do not follow syllabus order through the week.
+        /// A subject's auto-planned new topics do not follow syllabus order through the week (revision goes back on
+        /// purpose, so it is not judged).
         case outOfSyllabusOrder
-        /// The same topic is auto-planned twice, or again after it was completed.
+        /// The same topic is auto-planned twice, or again as new work after it was completed.
         case repeatedTopic
+        /// A revision task names a topic the child has not finished yet.
+        case revisionOfUnfinishedTopic
+        /// More than `PlanningConfig.maxRevisionShare` of the week's tasks, and of its tasks still to do, are revision.
+        case tooMuchRevision
         /// A completed or family-made task from the earlier version of the week was changed or dropped.
         case familyTaskChanged
     }
@@ -91,7 +96,7 @@ struct PlanValidator {
         }
 
         let calendar = Calendar.current
-        let linked = auto.filter { $0.syllabusTopicID != nil }
+        let linked = auto.filter { $0.syllabusTopicID != nil && !$0.isRevision }
         for (_, tasks) in Dictionary(grouping: linked, by: { LearningProgress.subjectKey($0.subject) }) {
             guard let topics = NIOSSyllabus.subject(named: tasks[0].subject, level: child.level)?.planningTopics else { continue }
             let ordered = tasks.sorted { calendar.startOfDay(for: $0.date) < calendar.startOfDay(for: $1.date) }
@@ -108,9 +113,20 @@ struct PlanValidator {
         var seen: Set<String> = []
         for activity in auto {
             guard let topicID = activity.syllabusTopicID else { continue }
-            if completedTopicIDs.contains(topicID) || !seen.insert(topicID).inserted {
+            if (completedTopicIDs.contains(topicID) && !activity.isRevision) || !seen.insert(topicID).inserted {
                 add(.repeatedTopic, plan.day(for: activity.date), "\(activity.subject): \(activity.title)")
             }
+            if activity.isRevision && !completedTopicIDs.contains(topicID) {
+                add(.revisionOfUnfinishedTopic, plan.day(for: activity.date), "\(activity.subject): \(activity.title)")
+            }
+        }
+        // Over the cap only when both the whole week and the tasks still to plan are: a lone leftover revision on a
+        // weekend is fine, and so is a week whose finished tasks happened to be mostly revision.
+        let revision = plan.activities.filter(\.isRevision).count
+        let pendingRevision = auto.filter(\.isRevision).count
+        if Double(pendingRevision) > PlanningConfig.maxRevisionShare * Double(auto.count),
+           Double(revision) > PlanningConfig.maxRevisionShare * Double(plan.activities.count) {
+            add(.tooMuchRevision, nil, "\(revision) of \(plan.activities.count) tasks this week are revision")
         }
 
         if let previous {

@@ -411,10 +411,17 @@ struct HomeView: View {
             Button {
                 activeSubject = HomeSubjectSelection(activity: task.activity)
             } label: {
-                Text(task.activity.title)
-                    .scaledFont(18, weight: .semibold, maxScale: 1.25)
-                    .foregroundStyle(Theme.ink)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 4) {
+                    if let label = task.activity.taskType?.label {
+                        Label(label, systemImage: "arrow.counterclockwise")
+                            .scaledFont(12, weight: .semibold, maxScale: 1.2)
+                            .foregroundStyle(palette.ink.opacity(0.8))
+                    }
+                    Text(task.activity.title)
+                        .scaledFont(18, weight: .semibold, maxScale: 1.25)
+                        .foregroundStyle(Theme.ink)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 18)
                     .frame(minHeight: 72)
@@ -422,7 +429,8 @@ struct HomeView: View {
             }
             .buttonStyle(HomeSubjectPressStyle(reduceMotion: reduceMotion))
             .disabled(completing)
-            .accessibilityLabel("\(task.activity.title), \(task.subjectName)")
+            .accessibilityLabel([task.activity.title, task.subjectName, task.activity.taskType?.label]
+                .compactMap { $0 }.joined(separator: ", "))
             .accessibilityValue(finished ? "Completed" : "Not complete")
             .accessibilityHint("Open the task description")
             .accessibilityIdentifier("home.activity.\(task.id)")

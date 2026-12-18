@@ -27,7 +27,7 @@ extension WeekPlanPage {
                         .background(isSheet ? palette.paper : (activity.subject.lowercased().contains("math") ? WeekStyle.pink : Theme.field), in: Capsule())
                         .overlay { if isSheet { Capsule().strokeBorder(palette.ink.opacity(0.14), lineWidth: 0.8) } }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(activity.subject.uppercased())
+                        Text([activity.subject, activity.taskType?.label].compactMap { $0 }.joined(separator: " · ").uppercased())
                             .scaledFont(9, weight: .medium, maxScale: 1.3).foregroundStyle(WeekStyle.secondary)
                         Text(activity.title).scaledFont(15, weight: .semibold, maxScale: 1.25)
                             .strikethrough(activity.isDone)

@@ -20,11 +20,18 @@ class GBDTConfig:
 
 @dataclass(frozen=True)
 class BanditConfig:
-    """Thompson sampling over task types and lengths."""
+    """Thompson sampling over task types and length buckets. Mirrors the bandit values in PlanningConfig.swift.
 
-    exploration_rate: float = 0.1  # decays as data grows
+    Reward: 1 for a finished task, hard_reward when it felt hard, 0 when left undone. The app uses it to shorten a
+    task by one bucket only when the shorter arm's draw beats the current one by shorten_margin, and to settle the
+    odd revision slot near the exam.
+    """
+
     prior_alpha: float = 1.0  # Beta(1, 1)
     prior_beta: float = 1.0
+    length_bucket_minutes: int = 15  # arms at 15 / 30 / 45 / 60 minutes
+    hard_reward: float = 0.5
+    shorten_margin: float = 0.1
 
 
 @dataclass(frozen=True)
@@ -37,6 +44,11 @@ class RevisionConfig:
     t0_days: float = 60.0
     k: float = 0.1
     max_revision_share: float = 0.7  # not in the proposal: a starting guess so the plan never becomes all revision
+    interval_days: tuple = (2, 7, 21)  # after the first time, the second, then every time
+    hard_interval_factor: float = 0.5  # topics marked hard come back sooner
+    revision_max_minutes: int = 30
+    spare_revision_min_completion: float = 0.75  # spare time gets revision only for children who finish their days
+    spare_revision_minutes: int = 20
 
 
 @dataclass(frozen=True)

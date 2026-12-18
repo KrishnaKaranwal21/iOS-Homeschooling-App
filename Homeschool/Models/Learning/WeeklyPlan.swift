@@ -27,6 +27,11 @@ struct WeekActivity: Identifiable, Codable, Equatable {
     var difficulty: TaskDifficulty? = nil
     /// Planned by the adaptive planner rather than the rules; logged as `source: adaptive`.
     var isPlannedByModel: Bool? = nil
+    /// New learning, revision or past-paper practice. Nil in older plans, which means new learning.
+    var taskType: TaskType? = nil
+
+    /// A planned revision of a topic the child has already finished.
+    var isRevision: Bool { taskType == .revision }
 
     /// Older saves have no completion timestamp; retain their original scheduled-day credit.
     var creditDate: Date? { isDone ? (completedAt ?? date) : nil }

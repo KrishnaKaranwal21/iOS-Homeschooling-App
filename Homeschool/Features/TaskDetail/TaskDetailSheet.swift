@@ -33,6 +33,8 @@ struct TaskDetailContent {
     /// The family's feedback on a completed task, shown in "How did it go?".
     var timeTaken: TimeTaken? = nil
     var difficulty: TaskDifficulty? = nil
+    /// "Revision" beside the subject for a revision task; nil for new learning.
+    var typeLabel: String? = nil
 }
 
 extension TaskDetailContent {
@@ -58,7 +60,8 @@ extension TaskDetailContent {
         self.init(subject: activity.subject, title: activity.title,
                   statusText: status, statusSymbol: activity.isDone ? "checkmark" : "clock",
                   isDone: activity.isDone, minutes: activity.minutes, helpMinutes: activity.helpMinutes,
-                  overview: guide.overview,
+                  overview: activity.isRevision && savedSteps.isEmpty
+                      ? "Going back over a topic already finished, so it stays fresh. \(guide.overview)" : guide.overview,
                   stepsTitle: savedSteps.isEmpty ? "Try it step by step" : "Your steps",
                   steps: savedSteps.isEmpty ? guide.steps : savedSteps,
                   materialsTitle: hasNotes ? "Your notes" : "What you’ll need",
@@ -70,6 +73,7 @@ extension TaskDetailContent {
                       : isWriting ? "Writing a description on this iPhone…" : nil,
                   timeTaken: activity.timeTaken, difficulty: activity.difficulty)
         if let written, savedSteps.isEmpty { detail = written.childTitle }
+        typeLabel = activity.taskType?.label
     }
 
     /// Saved steps are entered one per line, so each line becomes its own step.
@@ -188,7 +192,7 @@ struct TaskDetailSheet: View {
     /// Same paper, watermark, white ring and soft shadow as the task card on Home, just bigger.
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Label(content.subject, systemImage: symbol)
+            Label([content.subject, content.typeLabel].compactMap { $0 }.joined(separator: " · "), systemImage: symbol)
                 .scaledFont(13, weight: .semibold, maxScale: 1.25)
                 .foregroundStyle(palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.8)

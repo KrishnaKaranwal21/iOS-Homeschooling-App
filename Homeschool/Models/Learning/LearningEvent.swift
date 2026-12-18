@@ -92,6 +92,8 @@ struct LearningEvent: Codable, Equatable, Identifiable {
     var oldMinutes: Int? = nil
     var newMinutes: Int? = nil
     var rating: TaskDifficulty? = nil
+    /// New learning, revision or practice. Absent for tasks without a type (older plans, which are new learning).
+    var taskType: TaskType? = nil
 }
 
 // MARK: - Recording changes
@@ -107,7 +109,7 @@ extension LearningEvent {
         self.init(childID: childID, kind: kind, occurredAt: date, taskID: activity.id,
                   subject: activity.subject, topicID: activity.syllabusTopicID,
                   scheduledDate: Self.day(activity.date), plannedMinutes: activity.minutes,
-                  helpMinutes: activity.helpMinutes)
+                  helpMinutes: activity.helpMinutes, taskType: activity.taskType)
     }
 
     /// Where a newly seen task came from, judged from the task itself.
@@ -140,6 +142,7 @@ extension LearningEvent {
             let moved = !calendar.isDate(previous.date, inSameDayAs: activity.date)
             let resized = previous.minutes != activity.minutes
             let retopiced = previous.syllabusTopicID != activity.syllabusTopicID
+                || (previous.taskType ?? .new) != (activity.taskType ?? .new)
             switch cause {
             case .planner:
                 if moved || resized || retopiced {
