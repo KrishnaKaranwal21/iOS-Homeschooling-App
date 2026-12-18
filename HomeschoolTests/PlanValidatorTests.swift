@@ -18,11 +18,9 @@ final class PlanValidatorTests: XCTestCase {
         plan.activities.firstIndex { plan.day(for: $0.date) == day && $0.subject == subject }!
     }
 
-    /// The rule-based planner is the fallback, so it must pass every rule it is responsible for today.
-    /// It does not limit parent help yet (`helpMinutes` is a fixed 15 per task); the adaptive engine will.
+    /// The rule-based planner is the fallback, so it must pass every rule, parent help included.
     func testRuleBasedScenariosPass() {
-        var validator = PlanValidator()
-        validator.rules.remove(.overSupportTime)
+        let validator = PlanValidator()
         let edited = PlanFixtures.editedLevelCWeek()
         let completed = PlanFixtures.completedTopics(in: edited)
         let cases: [(String, WeeklyPlan, Child, WeeklyPlan?, Set<String>)] = [

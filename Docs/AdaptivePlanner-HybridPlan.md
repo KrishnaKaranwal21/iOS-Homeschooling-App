@@ -180,9 +180,20 @@ anything the family edited stay exactly as they are.
 - Simulation (`HomeschoolTests/AdaptivePlannerTests.swift`), week 5 Monday plans: steady children 90 % of their
   hours, slow children 61 %, children who skip Fridays get Fridays at 40 % of Monday, fast children get tasks about
   25 % shorter (72 % of hours, as 5 subjects × 1 task a day caps them).
-- Open: time of day is learned
-  but not used for ordering; the rule planner still makes link-less "family-looking" tasks once a subject's topics
-  run out (seen with Painting, 9 topics).
+- Fixed 18 Dec 2026 (after Phase 5):
+  - The rule planner no longer makes link-less tasks with topic titles once a subject's topics run out (they looked
+    family-made and were never rebuilt). It revises a finished topic instead (`taskType` revision, one topic once a
+    week), or uses a generic "Review … notes" task when none is finished. Tasks saved that way by older versions are
+    recognised (topic title, no link, `isSyllabusGenerated` unset; family tasks always set it to false) and rebuilt.
+  - The rule planner keeps parent help within the support hours and never plans more tasks than fit a day at 5
+    minutes each, so it now passes every `PlanValidator` rule. The golden Grade 10 week changed on purpose: with one
+    hour of help, the fifth subject of each day gets none.
+  - The adaptive planner covers a subject with no topics left (as revision) before the exam share and spare time
+    fill the days.
+  - Task order: each coming day lists harder new work first (lowest chance of finishing plus share rated hard) and
+    revision last. When the family set a start time for the day, the easiest tasks go first so the hardest starts as
+    near as possible to the hour the child usually finishes tasks. Home now shows tasks in the day's order (each
+    subject keeps its colour). Reminders are unchanged: they only fire for tasks with a time the family set.
 
 **As built (Phase 5, 18 Dec 2026):**
 

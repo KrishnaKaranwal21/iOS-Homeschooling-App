@@ -40,7 +40,10 @@ struct WeekActivity: Identifiable, Codable, Equatable {
     /// completed and hand-made tasks never do.
     var isAutoPlanned: Bool {
         !isDone && time == nil && smallSteps.isEmpty && notes.isEmpty && !reminder
-            && (isSyllabusGenerated == true || (syllabusTopicID == nil && TaskIdeas.isStock(title: title, subject: subject)))
+            && (isSyllabusGenerated == true
+                || (syllabusTopicID == nil && TaskIdeas.isStock(title: title, subject: subject))
+                || (isSyllabusGenerated == nil && syllabusTopicID == nil
+                    && TaskIdeas.isUnlinkedTopicTitle(title, subject: subject)))
     }
 
     mutating func setCompleted(_ completed: Bool, at date: Date = .now) {

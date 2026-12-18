@@ -204,6 +204,24 @@ struct AdaptivePlanEngine: PlanEngine {
             Double(revisions + 1) <= PlanningConfig.maxRevisionShare * Double(total)
         }
 
+        // A subject whose topics are all planned or finished still appears every week, as revision of the finished
+        // topic due soonest. This comes before the exam share and spare time, which could otherwise fill the days.
+        for subject in subjects where hasTopics[key(subject)] == true && (weekCount[key(subject)] ?? 0) == 0
+            && !slots.contains(where: { key($0.subject) == key(subject) }) {
+            guard let index = due[key(subject)]?.indices.min(by: {
+                (due[key(subject)]![$0].date, $0) < (due[key(subject)]![$1].date, $1)
+            }), revisionFits(total: pastAuto + slots.count + 1) else { continue }
+            let options = futureDays.filter { (openSlots[$0] ?? 0) > 0 && (room[$0] ?? 0) >= PlanningConfig.minTaskMinutes }
+            guard let day = options.max(by: { ((budget[$0] ?? 0), -(dayOrder[$0] ?? 0)) < ((budget[$1] ?? 0), -(dayOrder[$1] ?? 0)) })
+            else { continue }
+            let minutes = min(length(subject, on: day, type: .revision), room[day] ?? 0)
+            slots.append(Slot(day: day, subject: subject, minutes: minutes, revision: due[key(subject)]?.remove(at: index).topic))
+            budget[day, default: 0] -= minutes
+            room[day, default: 0] -= minutes
+            openSlots[day, default: 0] -= 1
+            revisions += 1
+        }
+
         // Near the exam, a growing share of each day's slots becomes revision (each day on its own, so re-planning
         // every morning does not pile revision onto the next day). The bandit settles the odd slot.
         let share = RevisionSchedule.share(daysUntilExam: RevisionSchedule.daysUntilExam(child, from: today, calendar: calendar))
@@ -260,24 +278,6 @@ struct AdaptivePlanEngine: PlanEngine {
                     revisions += 1
                 }
             }
-        }
-
-        // A subject whose topics are all planned or finished still appears every week, as revision of the finished
-        // topic due soonest.
-        for subject in subjects where hasTopics[key(subject)] == true && (weekCount[key(subject)] ?? 0) == 0
-            && !slots.contains(where: { key($0.subject) == key(subject) }) {
-            guard let index = due[key(subject)]?.indices.min(by: {
-                (due[key(subject)]![$0].date, $0) < (due[key(subject)]![$1].date, $1)
-            }), revisionFits(total: pastAuto + slots.count + 1) else { continue }
-            let options = futureDays.filter { (openSlots[$0] ?? 0) > 0 && (room[$0] ?? 0) >= PlanningConfig.minTaskMinutes }
-            guard let day = options.max(by: { ((budget[$0] ?? 0), -(dayOrder[$0] ?? 0)) < ((budget[$1] ?? 0), -(dayOrder[$1] ?? 0)) })
-            else { continue }
-            let minutes = min(length(subject, on: day, type: .revision), room[day] ?? 0)
-            slots.append(Slot(day: day, subject: subject, minutes: minutes, revision: due[key(subject)]?.remove(at: index).topic))
-            budget[day, default: 0] -= minutes
-            room[day, default: 0] -= minutes
-            openSlots[day, default: 0] -= 1
-            revisions += 1
         }
 
         // Topics go into each subject's slots in day order, so syllabus order holds through the week.
@@ -338,7 +338,36 @@ struct AdaptivePlanEngine: PlanEngine {
             // Carried tasks that found no slot stay on the day they were missed.
             for case .carried(let task) in queue { result.append(task) }
         }
-        return result
+        let coming = Set(futureDays)
+        let past = result.filter { !coming.contains(week.day(for: $0.date)) || !$0.isAutoPlanned }
+        return past + futureDays.flatMap { day in
+            ordered(result.filter { $0.isAutoPlanned && week.day(for: $0.date) == day && coming.contains(day) },
+                     on: day, week: week, kept: request.kept.filter { onDay($0, day) })
+        }
+    }
+
+    /// The order of a coming day's planned tasks: harder new work first, revision last. When the family set a start
+    /// time for the day, the hardest task is moved to start as near as it can to the hour the child usually finishes
+    /// tasks (`LearnerProfile.preferredHour`), with the easiest tasks before it.
+    func ordered(_ tasks: [WeekActivity], on day: String, week: WeeklyPlan, kept: [WeekActivity]) -> [WeekActivity] {
+        func difficulty(_ task: WeekActivity) -> Double {
+            (1 - profile.completionProbability(subject: task.subject)) + profile.hardShare(subject: task.subject)
+        }
+        var new = tasks.filter { !$0.isRevision }.sorted {
+            (-difficulty($0), $0.subject, $0.title) < (-difficulty($1), $1.subject, $1.title)
+        }
+        let revision = tasks.filter(\.isRevision).sorted { ($0.subject, $0.title) < ($1.subject, $1.title) }
+        guard let hour = profile.preferredHour, let start = week.startTimes[day], new.count > 1 else { return new + revision }
+        let calendar = Calendar.current
+        let startMinute = calendar.component(.hour, from: start) * 60 + calendar.component(.minute, from: start)
+        // Family tasks without a time come first in the day (`WeeklyPlan.activities(on:)`), so they use time first.
+        var gap = hour * 60 - startMinute - kept.filter { $0.time == nil }.reduce(0) { $0 + $1.minutes }
+        var before: [WeekActivity] = []
+        while new.count > 1, let easiest = new.last, easiest.minutes < 2 * gap {
+            before.append(new.removeLast())
+            gap -= easiest.minutes
+        }
+        return before + new + revision
     }
 
     /// A queue entry: a missed task carried forward, or a syllabus topic not yet planned.

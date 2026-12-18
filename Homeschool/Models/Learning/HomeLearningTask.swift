@@ -18,13 +18,15 @@ extension LearningProgress {
         let scheduled = plan.activities(on: plan.day(for: date)).filter {
             Calendar.current.isDate($0.date, inSameDayAs: date)
         }
+        // In the day's own order (the planner puts harder work first), keeping each subject's colour.
+        let position = Dictionary(scheduled.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
         return subjects.enumerated().flatMap { index, subject in
             let activities = scheduled.filter { Self.subjectKey($0.subject) == subject.id }
             return activities.map { activity in
                 HomeLearningTask(activity: activity, subjectName: subject.name,
                                  subjectIndex: index, showsActivityTitle: activities.count > 1)
             }
-        }
+        }.sorted { (position[$0.id] ?? .max) < (position[$1.id] ?? .max) }
     }
 }
 

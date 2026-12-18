@@ -122,6 +122,7 @@ def plan_week(child: Child, week_start: date, rng: random.Random) -> list:
             continue
         base = max(5, (total // len(child.subjects) // 5) * 5)
         remaining = total
+        help_left = child.support_hours * 60  # help stays within the parent's support hours, as in the app
         for index, subject in enumerate(child.subjects):
             minutes = max(5, remaining) if index == len(child.subjects) - 1 else base
             remaining -= minutes
@@ -131,7 +132,8 @@ def plan_week(child: Child, week_start: date, rng: random.Random) -> list:
             if rng.random() < 0.6:
                 minutes = int(round(minutes * rng.choice((0.5, 0.75, 1.25, 1.5)) / 5) * 5)
             minutes = min(90, max(10, minutes))
-            help_minutes = min(15, minutes) if child.support_hours > 0 else 0
+            help_minutes = max(0, min(15, minutes, help_left))
+            help_left -= help_minutes
             tasks.append({"id": make_uuid(rng), "subject": subject, "topicID": topic,
                           "day": week_start + timedelta(days=offset), "minutes": minutes, "help": help_minutes})
     return tasks

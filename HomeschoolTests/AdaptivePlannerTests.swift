@@ -41,7 +41,7 @@ final class AdaptivePlannerTests: XCTestCase {
         let moved = try XCTUnwrap(week.activities.first { $0.id == maths.id }, "The missed task is kept")
         expect(week.day(for: moved.date) != "Mon", "It moved to a coming day")
         expect(moved.syllabusTopicID == maths.syllabusTopicID, "With the same topic")
-        let laterMaths = week.activities.filter { $0.subject == "Mathematics" && $0.id != maths.id }
+        let laterMaths = week.activities.filter { $0.subject == "Mathematics" && $0.id != maths.id && !$0.isRevision }
         expect(laterMaths.allSatisfy { $0.date >= moved.date }, "The next topics come after it")
     }
 

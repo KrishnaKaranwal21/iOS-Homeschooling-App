@@ -3,6 +3,9 @@ import Foundation
 /// What the rule-based planner produced for each `PlanFixtures.scenarios()` entry, recorded from the planner as it
 /// was before it moved behind `PlanEngine` (Phase 0). A change here is a change in planning behaviour: update it only
 /// on purpose, by printing `PlanFixtures.fingerprint` for the scenario.
+///
+/// Changed on purpose (18 Dec 2026): parent help now stays within the support hours, so in the Grade 10 week (one
+/// hour of help) the fifth subject of each day, Social Science, gets no help.
 enum PlannerGolden {
     static let fingerprints: [String: String] = [
         "levelC.firstWeek": """
@@ -34,32 +37,32 @@ enum PlannerGolden {
         Mon | Mathematics | 35 | 15 | Rational numbers on the number line | nios:secondary:211:c2ffd6be:chapter-1:section-1.5 | open | auto
         Mon | Painting | 35 | 15 | History and appreciation of Indian art from 3000 B.C - 600 A.D | nios:secondary:225:551fb39e:chapter-1:lesson | open | auto
         Mon | Science & Technology | 35 | 15 | How did our ancestors make | nios:secondary:212:66e177c9:chapter-1:section-1.2 | open | auto
-        Mon | Social Science | 40 | 15 | Social science as an academic discipline | nios:secondary:213:25822856:chapter-0:section-0.1 | open | auto
+        Mon | Social Science | 40 | 0 | Social science as an academic discipline | nios:secondary:213:25822856:chapter-0:section-0.1 | open | auto
         Tue | English | 35 | 15 | How the Squirrel Got Its Stripes | nios:secondary:202:a8c57ff2:chapter-2:lesson | open | auto
         Tue | Mathematics | 35 | 15 | Comparison of rational numbers | nios:secondary:211:c2ffd6be:chapter-1:section-1.6 | open | auto
         Tue | Painting | 35 | 15 | History and appreciation of art from 7th Century A.D - 12 Century A.D | nios:secondary:225:551fb39e:chapter-2:lesson | open | auto
         Tue | Science & Technology | 35 | 15 | The modern measurement systems | nios:secondary:212:66e177c9:chapter-1:section-1.3 | open | auto
-        Tue | Social Science | 40 | 15 | Study of social science | nios:secondary:213:25822856:chapter-0:section-0.2 | open | auto
+        Tue | Social Science | 40 | 0 | Study of social science | nios:secondary:213:25822856:chapter-0:section-0.2 | open | auto
         Wed | English | 35 | 15 | Kondiba-A Hero | nios:secondary:202:a8c57ff2:chapter-3:lesson | open | auto
         Wed | Mathematics | 35 | 15 | Four fundamental operations on rational numbers | nios:secondary:211:c2ffd6be:chapter-1:section-1.7 | open | auto
         Wed | Painting | 35 | 15 | History and appreciation of art from 13 Century A.D - 18 Century A.D | nios:secondary:225:551fb39e:chapter-3:lesson | open | auto
         Wed | Science & Technology | 35 | 15 | Si units | nios:secondary:212:66e177c9:chapter-1:section-1.4 | open | auto
-        Wed | Social Science | 40 | 15 | Evolution of human beings | nios:secondary:213:25822856:chapter-0:section-0.3 | open | auto
+        Wed | Social Science | 40 | 0 | Evolution of human beings | nios:secondary:213:25822856:chapter-0:section-0.3 | open | auto
         Thu | English | 35 | 15 | Tall Trees | nios:secondary:202:a8c57ff2:chapter-4:lesson | open | auto
         Thu | Mathematics | 35 | 15 | Decimal representation of a rational number | nios:secondary:211:c2ffd6be:chapter-1:section-1.8 | open | auto
         Thu | Painting | 35 | 15 | Introduction to Indian Folk Art | nios:secondary:225:551fb39e:chapter-4:lesson | open | auto
         Thu | Science & Technology | 35 | 15 | Particulate nature of matter | nios:secondary:212:66e177c9:chapter-2:section-2.2 | open | auto
-        Thu | Social Science | 40 | 15 | Different stages of human development | nios:secondary:213:25822856:chapter-0:section-0.4 | open | auto
+        Thu | Social Science | 40 | 0 | Different stages of human development | nios:secondary:213:25822856:chapter-0:section-0.4 | open | auto
         Fri | English | 35 | 15 | A Tiger Comes to Town-I | nios:secondary:202:a8c57ff2:chapter-5:lesson | open | auto
         Fri | Mathematics | 35 | 15 | Rational numbers between two rational numbers | nios:secondary:211:c2ffd6be:chapter-1:section-1.9 | open | auto
         Fri | Painting | 35 | 15 | Renaissance Lesson - 6 Impressionism and Post Impressionism | nios:secondary:225:551fb39e:chapter-5:lesson | open | auto
         Fri | Science & Technology | 35 | 15 | States of matter | nios:secondary:212:66e177c9:chapter-2:section-2.3 | open | auto
-        Fri | Social Science | 40 | 15 | Social science and problems of present day society | nios:secondary:213:25822856:chapter-0:section-0.5 | open | auto
+        Fri | Social Science | 40 | 0 | Social science and problems of present day society | nios:secondary:213:25822856:chapter-0:section-0.5 | open | auto
         Sat | English | 35 | 15 | A Tiger Comes to Town-II | nios:secondary:202:a8c57ff2:chapter-6:lesson | open | auto
         Sat | Mathematics | 35 | 15 | Irrational numbers | nios:secondary:211:c2ffd6be:chapter-1:section-1.10 | open | auto
         Sat | Painting | 35 | 15 | Impressionism | nios:secondary:225:551fb39e:chapter-6:lesson | open | auto
         Sat | Science & Technology | 35 | 15 | Effect of temperature and pressure on states of matter | nios:secondary:212:66e177c9:chapter-2:section-2.4 | open | auto
-        Sat | Social Science | 40 | 15 | The bronze age | nios:secondary:213:25822856:chapter-1:section-1.1 | open | auto
+        Sat | Social Science | 40 | 0 | The bronze age | nios:secondary:213:25822856:chapter-1:section-1.1 | open | auto
         """,
         "levelC.sourceOnly.firstWeek": """
         start=2026-12-14 days=Mon,Wed,Fri hours=2

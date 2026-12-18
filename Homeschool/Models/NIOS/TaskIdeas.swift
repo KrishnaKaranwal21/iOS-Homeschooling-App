@@ -35,6 +35,18 @@ enum TaskIdeas {
         return legacyLevelBank.values.contains { $0[key]?.contains(title) == true }
     }
 
+    /// True for a verified topic's title saved without its topic link. Earlier versions of the rule planner made
+    /// these once a subject's topics ran out; they looked family-made and were never rebuilt. Family tasks are
+    /// always saved with `isSyllabusGenerated == false`, so only tasks without that mark are judged by this.
+    static func isUnlinkedTopicTitle(_ title: String, subject: String) -> Bool {
+        topicTitles.contains("\(NIOSSyllabus.subjectKey(subject))|\(title)")
+    }
+
+    /// "subject key|topic title" for every verified planning topic at every level.
+    private static let topicTitles: Set<String> = Set(NIOSSyllabus.catalogue.subjects.flatMap { subject in
+        subject.planningTopics.map { "\(NIOSSyllabus.subjectKey(subject.name))|\($0.title)" }
+    })
+
     // MARK: - Legacy titles (recognition only)
     // Earlier versions generated these hand-written titles, which did not follow the NIOS syllabus. They are no
     // longer offered; they are kept only so saved weeks containing them are recognised and rebuilt.
