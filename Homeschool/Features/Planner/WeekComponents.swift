@@ -80,3 +80,35 @@ extension View {
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WeekStyle.border, lineWidth: 0.8))
     }
 }
+
+// MARK: - DayOffNotice
+
+/// Shown after "Take today off", with a way to undo it.
+struct DayOffNotice: View {
+    let message: String
+    let onUndo: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "bed.double").scaledFont(19)
+                .foregroundStyle(WeekStyle.purple)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Today is a day off").scaledFont(12, weight: .semibold, maxScale: 1.25)
+                if !message.isEmpty {
+                    Text(message).scaledFont(11, maxScale: 1.25).foregroundStyle(Theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 4)
+            Button("Undo", action: onUndo)
+                .scaledFont(14, weight: .semibold, maxScale: 1.25)
+                .foregroundStyle(WeekStyle.purple).frame(minWidth: 44, minHeight: 44)
+                .accessibilityIdentifier("home.undoDayOff")
+        }
+        .padding(.horizontal, 14).padding(.vertical, 5)
+        .gatherGlass(in: RoundedRectangle(cornerRadius: 20), tint: Theme.lilac.opacity(0.6))
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .accessibilityElement(children: .contain)
+    }
+}

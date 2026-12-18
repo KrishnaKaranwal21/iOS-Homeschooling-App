@@ -22,6 +22,9 @@ struct HomeView: View {
     @State private var removedIndex = 0
     /// The task just ticked, while "How did it go?" is showing.
     @State private var feedbackPrompt: WeekActivity?
+    @State private var confirmDayOff = false
+    /// The week before "Take today off" and what to say about it, while its undo notice shows.
+    @State private var dayOffUndo: (before: WeeklyPlan, message: String)?
 
     private var child: Child { state.child }
     private var plan: WeeklyPlan { state.weeklyPlans[child.id.uuidString] ?? .firstWeek(for: child) }
@@ -81,6 +84,24 @@ struct HomeView: View {
                         .padding(.top, Theme.Spacing.l)
                     }
                     todoHeading.padding(.top, Theme.Spacing.l)
+                    if isToday, plan.offDays.contains(selectedDay) {
+                        Label("Today is a day off. Rest well!", systemImage: "bed.double")
+                            .scaledFont(14, weight: .medium, maxScale: 1.3)
+                            .foregroundStyle(Theme.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, Theme.Spacing.s)
+                    } else if isToday, !day.remaining.isEmpty {
+                        Button { confirmDayOff = true } label: {
+                            Label("Take today off", systemImage: "bed.double")
+                                .scaledFont(14, weight: .semibold, maxScale: 1.25)
+                                .foregroundStyle(Theme.gatherAccent)
+                                .frame(minHeight: 44)
+                        }
+                        .buttonStyle(.plain)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityHint("Moves today's tasks to the coming days")
+                        .accessibilityIdentifier("home.takeDayOff")
+                    }
                     checklist.padding(.top, Theme.Spacing.m)
                 }
                 .padding(.horizontal, TabPageLayout.horizontalInset)
@@ -112,6 +133,15 @@ struct HomeView: View {
                 if let removedActivity {
                     ActivityRemovalNotice(activity: removedActivity, onUndo: undoRemoval)
                         .padding(.horizontal, 18).padding(.vertical, 8)
+                }
+                if let dayOffUndo {
+                    DayOffNotice(message: dayOffUndo.message) {
+                        withAnimation(motion) {
+                            state.undoDayOff(dayOffUndo.before, for: child.id)
+                            self.dayOffUndo = nil
+                        }
+                    }
+                    .padding(.horizontal, 18).padding(.vertical, 8)
                 }
             }
         }
@@ -162,9 +192,16 @@ struct HomeView: View {
             if phase == .active { refreshDay() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in refreshDay() }
+        .confirmationDialog("Take today off?", isPresented: $confirmDayOff, titleVisibility: .visible) {
+            Button("Take today off") { takeDayOff() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("For a sick day or a holiday. Today’s tasks move to the next learning days this week where there’s time; topics that don’t fit come back next week. It won’t count as skipped.")
+        }
         .onChange(of: selectedDate) { _, _ in
             activeSubject = nil
             feedbackPrompt = nil
+            dayOffUndo = nil
             showCompleted = false
             wrapUpRequest = nil
             completingActivities.removeAll()
@@ -503,6 +540,19 @@ struct HomeView: View {
                 undoFeedback += 1
                 if feedbackPrompt?.id == activity.id { feedbackPrompt = nil }
             }
+        }
+    }
+
+    /// "Take today off": moves today's tasks on and offers an undo.
+    private func takeDayOff() {
+        guard let (result, before) = state.takeDayOff(for: child.id, today: .now) else { return }
+        let moved = result.moved.count, dropped = result.dropped.count
+        var message = moved == 1 ? "1 task moved to the coming days." : "\(moved) tasks moved to the coming days."
+        if moved == 0 { message = "" }
+        if dropped > 0 { message += (message.isEmpty ? "" : " ") + "\(dropped) will come back next week." }
+        withAnimation(motion) {
+            feedbackPrompt = nil
+            dayOffUndo = (before, message)
         }
     }
 

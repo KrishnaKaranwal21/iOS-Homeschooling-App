@@ -89,6 +89,8 @@ struct WeeklyPlan: Codable, Equatable {
     var startTimes: [String: Date] = [:]
     /// The day the adaptive planner last re-planned this week's coming days, so it runs once a day.
     var replannedOn: Date? = nil
+    /// Days the family took off (`takingDayOff`); nil in plans saved before 18 Dec 2026. Read through `offDays`.
+    var daysOff: Set<String>? = nil
 
     var weekEnd: Date { Calendar.current.date(byAdding: .day, value: 6, to: weekStart)! }
 
@@ -202,7 +204,8 @@ struct WeeklyPlan: Codable, Equatable {
     func reconciled(with child: Child, completedTopicIDs: Set<String> = [],
                     engine: any PlanEngine = RuleBasedPlanEngine()) -> WeeklyPlan {
         var plan = self
-        let wanted = Self.dayNames.filter { child.learningDays.contains($0) }
+        // A day the family took off gets no planned tasks, but stays in the week.
+        let wanted = Self.dayNames.filter { child.learningDays.contains($0) && !offDays.contains($0) }
         let stock = activities.filter(\.isAutoPlanned)
         let kept = activities.filter { !$0.isAutoPlanned }
         plan.hoursPerDay = child.hoursPerDay
@@ -212,7 +215,8 @@ struct WeeklyPlan: Codable, Equatable {
         plan.activities = kept + generated
         let calendar = Calendar.current
         plan.days = Self.dayNames.filter { name in
-            wanted.contains(name) || plan.activities.contains { calendar.isDate($0.date, inSameDayAs: plan.date(for: name)) }
+            wanted.contains(name) || offDays.contains(name)
+                || plan.activities.contains { calendar.isDate($0.date, inSameDayAs: plan.date(for: name)) }
         }
         return plan
     }
