@@ -164,7 +164,7 @@ quick child's longer planned task is still one topic).
 - `LearningInsights`: subject skipped on its last 3 planned days while other work got done; a weekday finished
   ≤ 25 % over 4 weeks; a week ≥ 30 points below usual; a subject rated hard 3 of the last 5. **Caught on day 4, zero
   false alarms over 20 well-behaved simulated children.** 7 pm notification, at most weekly per alert.
-- `WeeklySummary` (weekend and Monday), day off (spread or move whole day; pinned tasks), start date at setup.
+- `WeeklySummary` (weekend and Monday), day off (shift later days by one, optionally onto a free day; or move whole day; pinned tasks), start date at setup.
 
 ---
 

@@ -25,6 +25,9 @@ struct HomeView: View {
     @State private var confirmDayOff = false
     /// Second step of "Take today off": which day the whole day moves to.
     @State private var chooseMoveDay = false
+    /// Second step of "Shift everything by a day": a free day to catch up on, or (all days are learning days) a confirm.
+    @State private var chooseFreeDay = false
+    @State private var confirmShift = false
     /// The week before "Take today off" and what to say about it, while its undo notice shows.
     @State private var dayOffUndo: (before: WeeklyPlan, message: String)?
 
@@ -190,7 +193,9 @@ struct HomeView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in refreshDay() }
         .confirmationDialog("Take today off?", isPresented: $confirmDayOff, titleVisibility: .visible) {
-            Button("Spread over the coming days") { takeDayOff(moveTo: nil) }
+            Button("Shift everything by a day") {
+                if plan.freeDays(after: selectedDay, child: child).isEmpty { confirmShift = true } else { chooseFreeDay = true }
+            }
             if !plan.daysAfter(selectedDay).isEmpty {
                 Button("Move to another day") { chooseMoveDay = true }
             }
@@ -201,10 +206,29 @@ struct HomeView: View {
         .confirmationDialog("Move today to", isPresented: $chooseMoveDay, titleVisibility: .visible) {
             ForEach(plan.daysAfter(selectedDay), id: \.self) { day in
                 Button(plan.date(for: day).formatted(.dateTime.weekday(.wide).day().month(.abbreviated))) {
-                    takeDayOff(moveTo: day)
+                    takeDayOff(.move(to: day))
                 }
             }
             Button("Cancel", role: .cancel) {}
+        }
+        .confirmationDialog("Add a learning day?", isPresented: $chooseFreeDay, titleVisibility: .visible) {
+            ForEach(plan.freeDays(after: selectedDay, child: child), id: \.self) { day in
+                Button(plan.date(for: day).formatted(.dateTime.weekday(.wide).day().month(.abbreviated))) {
+                    takeDayOff(.shift(freeDay: day))
+                }
+            }
+            Button("No, use next week") { takeDayOff(.shift(freeDay: nil)) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(lastShiftDayName == nil ? "Pick a free day for today’s tasks, or they go to next week."
+                 : "Every day moves one day later. Pick a free day to catch up, or \(lastShiftDayName!)’s tasks go to next week.")
+        }
+        .confirmationDialog("Shift everything by a day?", isPresented: $confirmShift, titleVisibility: .visible) {
+            Button("Shift") { takeDayOff(.shift(freeDay: nil)) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(lastShiftDayName == nil ? "Today’s tasks go to next week."
+                 : "Every day moves one day later. \(lastShiftDayName!)’s tasks go to next week.")
         }
         .onChange(of: selectedDate) { _, _ in
             activeSubject = nil
@@ -562,22 +586,26 @@ struct HomeView: View {
         }
     }
 
-    /// "Take today off": fits today's tasks into the coming days, or moves the whole day to `moveTo`, and offers an
-    /// undo.
-    private func takeDayOff(moveTo: String?) {
-        guard let (result, before) = state.takeDayOff(for: child.id, today: .now, moveTo: moveTo) else { return }
-        if let moveTo {
-            let name = WeeklyPlan.fullDayNames[WeeklyPlan.dayNames.firstIndex(of: moveTo) ?? 0]
-            withAnimation(motion) {
-                feedbackPrompt = nil
-                dayOffUndo = (before, "Moved to \(name)")
-            }
-            return
+    /// The last learning day after today: its tasks have no later day when everything shifts. Nil when today is
+    /// the last one.
+    private var lastShiftDayName: String? {
+        let later = plan.daysAfter(selectedDay).filter { child.learningDays.contains($0) }
+        guard let last = later.last else { return nil }
+        return WeeklyPlan.fullDayNames[WeeklyPlan.dayNames.firstIndex(of: last) ?? 0]
+    }
+
+    /// "Take today off": shifts the week by a day or moves the whole day, and offers an undo.
+    private func takeDayOff(_ choice: AppState.DayOffChoice) {
+        guard let (result, before) = state.takeDayOff(for: child.id, today: .now, choice) else { return }
+        let message: String
+        switch choice {
+        case .move(let target):
+            message = "Moved to \(WeeklyPlan.fullDayNames[WeeklyPlan.dayNames.firstIndex(of: target) ?? 0])"
+        case .shift(let freeDay?):
+            message = "Shifted a day · \(WeeklyPlan.fullDayNames[WeeklyPlan.dayNames.firstIndex(of: freeDay) ?? 0]) added"
+        case .shift(nil):
+            message = result.dropped.isEmpty ? "Shifted a day" : "Shifted a day · \(result.dropped.count) to next week"
         }
-        let moved = result.moved.count, dropped = result.dropped.count
-        // Short: "Tasks moved to next week", or "3 later this week · 2 next week" when split.
-        let message = moved > 0 && dropped > 0 ? "\(moved) later this week · \(dropped) next week"
-            : moved > 0 ? "Tasks moved to later this week" : "Tasks moved to next week"
         withAnimation(motion) {
             feedbackPrompt = nil
             dayOffUndo = (before, message)

@@ -92,7 +92,7 @@ struct WeeklyPlan: Codable, Equatable {
     var startTimes: [String: Date] = [:]
     /// The day the adaptive planner last re-planned this week's coming days, so it runs once a day.
     var replannedOn: Date? = nil
-    /// Days the family took off (`takingDayOff`); nil in plans saved before 18 Dec 2026. Read through `offDays`.
+    /// Days the family took off (`shiftingDays`, `movingDay`); nil in plans saved before 18 Dec 2026. Read through `offDays`.
     var daysOff: Set<String>? = nil
 
     var weekEnd: Date { Calendar.current.date(byAdding: .day, value: 6, to: weekStart)! }

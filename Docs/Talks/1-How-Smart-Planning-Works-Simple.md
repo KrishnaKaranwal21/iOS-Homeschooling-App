@@ -66,8 +66,8 @@ happens until it has seen enough.
   attention: English."*
 - **"Why this plan":** a short line explaining, for example, why Friday is lighter.
 - **"How did it go?":** two quick taps after ticking a task — how long it took and how hard it felt.
-- **"Take today off":** for a sick day or holiday — spread today's work over the coming days, or move the whole day
-  to another day. It does not count as skipping.
+- **"Take today off":** for a sick day or holiday — shift everything by a day, in order (optionally adding a free
+  day such as Saturday), or move the whole day to another day. It does not count as skipping.
 - **Start date:** when a family joins, we ask when they want to start, so nothing looks "missed" before then.
 
 ---
