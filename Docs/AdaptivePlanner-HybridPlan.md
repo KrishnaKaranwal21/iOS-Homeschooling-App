@@ -237,6 +237,16 @@ anything the family edited stay exactly as they are.
   tasks: 6.50 vs 6.75, as before). The model now rates an avoided subject unlikely and revision likelier and quicker
   (`LearnerPredictorTests`). PYQ practice still needs the verified paper bank (open decision 4).
 
+**Task descriptions by age and task (18 Dec 2026 audit).** Tested on this Mac's on-device model, the first
+instructions passed 5 of 7 topics and asked Grade 10–12 students for crayons and drawing, forced the child's interest
+into most guides, and suggested odd activities. Instructions now depend on the age band (`GuideAgeBand`: play for
+Levels A–B, hands-on plus a few written lines for Level C, subject-fitting study methods for Grades 10–12) and on the
+task (new topic: explore, practise, think back; revision: recall without the book, check against the lesson, explain).
+Interests are mentioned only when they fit. Guides for teenagers that mention toys or crayons are rejected. On 26
+random topics across all levels (8 revision) all 26 passed; samples for teacher review are in
+`Docs/TopicGuide-Samples.md`. The "why this plan" note is no longer reworded by the model (it dropped facts, wrote
+numbers as words and guessed the child's pronouns from the name), so the child's name never reaches it.
+
 **Planning for the most learning (18 Dec 2026 audit).** With children who tire on long days and drop long tasks
 (`LearningBenefitTests`, 40 children, weeks 4–6), the smart plan finished more of its tasks (67 % vs 57 %) but 22 %
 less real study time than the usual plan: days were sized to what the child usually finishes × 1.1, so they kept

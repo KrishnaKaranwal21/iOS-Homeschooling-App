@@ -63,6 +63,35 @@ final class LanguageTests: XCTestCase {
         }
     }
 
+    // MARK: - Age and task (18 Dec 2026 audit)
+
+    func testInstructionsFollowAgeAndTask() throws {
+        let levelC = request()
+        XCTAssertEqual(levelC.band, .middle)
+        expect(TopicGuideGenerator.instructions(for: levelC).contains("about 11 to 14"), "Level C gets the middle-years rules")
+
+        let teen = PlanFixtures.grade10
+        var plan = WeeklyPlan.firstWeek(for: teen, now: PlanFixtures.wednesday)
+        let index = try XCTUnwrap(plan.activities.firstIndex { $0.syllabusTopicID != nil })
+        let newTask = try XCTUnwrap(TopicGuideRequest(activity: plan.activities[index], child: teen))
+        XCTAssertEqual(newTask.band, .teen)
+        let teenRules = TopicGuideGenerator.instructions(for: newTask)
+        expect(teenRules.contains("Never suggest toys") && teenRules.contains("This is a new topic"), "Teen rules for a new topic")
+
+        plan.activities[index].taskType = .revision
+        let revision = try XCTUnwrap(TopicGuideRequest(activity: plan.activities[index], child: teen))
+        expect(TopicGuideGenerator.instructions(for: revision).contains("This is revision"), "Revision gets its own steps")
+        expect(TopicGuideGenerator.guidePrompt(revision).contains("revision guide"), "and its own request")
+        expect(revision.cacheKey != newTask.cacheKey && revision.cacheKey.hasPrefix("v2|"), "Written and kept apart")
+
+        let crayons = TopicGuide.checked(childTitle: "Map the chapter", overview: "Study \(newTask.topicTitle) with the lesson.",
+                                         steps: ["Read the first section of the lesson carefully.",
+                                                 "Colour a chart with crayons to show the main ideas.",
+                                                 "Explain the idea aloud in your own words."],
+                                         materials: "Crayons and the NIOS lesson.", for: newTask)
+        expect(crayons == nil, "Crayons are rejected in a guide for a teenager")
+    }
+
     // MARK: - Store
 
     func testStoreWritesOnceAndFallsBackQuietly() async {
@@ -121,6 +150,6 @@ final class LanguageTests: XCTestCase {
         let facts = try XCTUnwrap(PlanNoteFacts.make(child: child, plan: plan, profile: profile, today: monday))
         expect(facts.plainText.contains("planned instead of 4h"), "A lighter day is explained: \(facts.plainText)")
         expect(!facts.plainText.contains(child.name) || facts.plainText.contains("usually"), "Written for the parent")
-        expect(!TopicGuideGenerator.guideInstructions.contains(child.name), "The model's instructions never hold the name")
+        expect(!TopicGuideGenerator.instructions(for: request()).contains(child.name), "The model's instructions never hold the name")
     }
 }

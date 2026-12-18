@@ -28,12 +28,28 @@ struct TopicGuide: Codable, Equatable {
               guide.steps.allSatisfy({ (10...300).contains($0.count) }),
               (3...200).contains(guide.materials.count),
               !all.contains("http"), !all.contains("www.") else { return nil }
+        // Teenagers get study methods, not activities for young children.
+        if request.band == .teen, childishWords.contains(where: { all.contains($0) }) { return nil }
         if request.otherTopicTitles.contains(where: { all.contains($0.lowercased()) }) { return nil }
         // The guide must be about this topic: the overview uses at least one of its main words.
         let words = request.topicTitle.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init).filter { $0.count >= 4 }
         guard words.isEmpty || words.contains(where: { guide.overview.lowercased().contains($0.prefix(5)) }) else { return nil }
         return guide
     }
+}
+
+extension TopicGuide {
+    /// Words that mark an activity for young children; a guide for a teenager that uses one is rejected.
+    static let childishWords = ["crayon", "toy", "sticker", "colouring", "coloring", "play-doh", "playdough", "glitter",
+                                "puppet", "doll"]
+}
+
+// MARK: - GuideAgeBand
+
+/// How a guide is pitched: play for young children, hands-on with writing in the middle years, study methods for
+/// teenagers preparing for exams.
+enum GuideAgeBand: String, Hashable {
+    case young, middle, teen
 }
 
 // MARK: - TopicGuideRequest
@@ -52,10 +68,14 @@ struct TopicGuideRequest: Hashable {
     let minutes: Int
     /// Longer titles of the subject's other topics, which a guide must not mention.
     let otherTopicTitles: [String]
+    let band: GuideAgeBand
+    /// A revision of a finished topic: recall, check against the lesson, explain.
+    let isRevision: Bool
 
-    /// Guides depend on the topic, level and interests, not on the day, so each is written once.
+    /// Guides depend on the topic, level, task type and interests, not on the day, so each is written once. "v2":
+    /// the age-aware instructions of 18 Dec 2026, so guides written before are written again.
     var cacheKey: String {
-        "\(topicID)|\(level)|new|\(interests.sorted().joined(separator: ","))"
+        "v2|\(topicID)|\(level)|\(isRevision ? "revision" : "new")|\(interests.sorted().joined(separator: ","))"
     }
 
     /// Builds the request for a planned task, or nil when the task has no verified topic or the family wrote their
@@ -75,11 +95,26 @@ struct TopicGuideRequest: Hashable {
         chapterTitle = chapter.title == topic.title ? nil : chapter.title
         nextTopics = Array(chapter.topics.dropFirst(index + 1).prefix(2).map(\.title))
         ageBand = Self.ageBand(for: child)
+        band = Self.band(for: child)
+        isRevision = activity.isRevision
         interests = child.interests.sorted()
         minutes = activity.minutes
         let own = Set([topic.title.lowercased(), chapter.title.lowercased()])
         otherTopicTitles = subject.topics.map(\.title)
             .filter { $0.count >= 15 && !own.contains($0.lowercased()) && !topic.title.lowercased().contains($0.lowercased()) }
+    }
+
+    /// From the child's age when known, otherwise from the level.
+    static func band(for child: Child) -> GuideAgeBand {
+        if let birthDate = child.birthDate,
+           let years = Calendar.current.dateComponents([.year], from: birthDate, to: .now).year, years > 3 {
+            return years <= 10 ? .young : years <= 14 ? .middle : .teen
+        }
+        switch NIOSSyllabus.canonicalLevel(child.level) {
+        case "Level A", "Level B": return .young
+        case "Level C": return .middle
+        default: return .teen
+        }
     }
 
     static func ageBand(for child: Child) -> String {

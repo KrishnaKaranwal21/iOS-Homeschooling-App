@@ -17,20 +17,59 @@ enum TopicGuideGenerator {
         return false
     }
 
-    static let guideInstructions = """
-        You write short study guides for one homeschooled child in India who follows the NIOS curriculum. \
-        A parent reads the guide with the child.
+    /// Rules for every guide. The age and task parts follow (`instructions(for:)`). Tested on this Mac's on-device
+    /// model with 7 topics on 18 Dec 2026: the first version asked Grade 10–12 students for crayons and drawing and
+    /// forced the child's interest into every guide, so the rules now depend on age and task.
+    static let baseInstructions = """
+        You write a short study guide for one homeschooled student in India who follows the NIOS curriculum. \
+        A parent reads it with the student.
         Rules:
-        - Name the topic in the overview, and make every step clearly about that topic, \
-        for example: find examples of it, sort or draw them, make a small table, explain it in your own words, \
-        ask a question about it.
+        - Name the topic in the overview, and make every step clearly about that topic.
         - Describe how to study the topic, not the topic itself: do not state facts, definitions, formulas, dates \
-        or answers. The child learns those from the NIOS lesson, so tell them when to read it.
+        or answers. The student learns those from the NIOS lesson, so say when to read it.
         - Talk only about the topic given. Do not name other chapters, books or websites.
-        - Use simple, warm English that suits the child's age. Short sentences.
-        - Exactly three steps: first explore, then practise, then reflect.
-        - Materials: everyday things found at home, and the NIOS lesson.
+        - Exactly three steps. Each step is one or two full sentences with one clear action.
+        - Materials: name the few things needed in plain words, always including the NIOS lesson. Nothing sharp, \
+        hot or unsafe.
         """
+
+    static let youngInstructions = """
+        - The child is young (about 6 to 10). Use playful, hands-on activities with everyday objects at home, and \
+        very short sentences.
+        """
+
+    static let middleInstructions = """
+        - The child is about 11 to 14. Mix one hands-on activity with writing a few lines in a notebook. Short, clear \
+        sentences.
+        """
+
+    static let teenInstructions = """
+        - The student is a teenager preparing for NIOS exams. Use study methods that suit the subject: worked \
+        examples for maths and accounts, a timeline for history, a labelled diagram for science, a short summary or \
+        key lines for a story or poem, a flowchart for a process; and try the lesson's questions. Never suggest toys, \
+        crayons, colouring, stickers or games for young children. Respectful, encouraging tone.
+        """
+
+    static let newTopicInstructions = """
+        - This is a new topic. First explore it, then practise it, then think back on what was learned.
+        """
+
+    static let revisionInstructions = """
+        - This is revision of a topic the student has already studied. First recall what they remember without the \
+        book, then check it against the NIOS lesson and fix any gaps, then explain it or practise it once more. \
+        Say in the overview that this is revision.
+        """
+
+    /// The instructions for one request: base rules, then the age band, then new topic or revision.
+    static func instructions(for request: TopicGuideRequest) -> String {
+        let age: String
+        switch request.band {
+        case .young: age = youngInstructions
+        case .middle: age = middleInstructions
+        case .teen: age = teenInstructions
+        }
+        return [baseInstructions, age, request.isRevision ? revisionInstructions : newTopicInstructions].joined(separator: "\n")
+    }
 
     static func guidePrompt(_ request: TopicGuideRequest) -> String {
         var lines = ["Subject: \(request.subject)", "Level: NIOS \(request.level)"]
@@ -39,12 +78,12 @@ enum TopicGuideGenerator {
         if !request.nextTopics.isEmpty {
             lines.append("Comes before (context only, do not cover): \(request.nextTopics.joined(separator: "; "))")
         }
-        lines.append("Child: \(request.ageBand)")
+        lines.append("Student: \(request.ageBand)")
         if !request.interests.isEmpty {
-            lines.append("Child's interests: \(request.interests.joined(separator: ", ")) (use one to make it fun, only if it fits)")
+            lines.append("Interests: \(request.interests.joined(separator: ", ")) (mention one only if it fits the topic naturally; otherwise leave them out)")
         }
         lines.append("Time for this task: \(request.minutes) minutes")
-        lines.append("Write the study guide for this topic.")
+        lines.append(request.isRevision ? "Write the revision guide for this topic." : "Write the study guide for this topic.")
         return lines.joined(separator: "\n")
     }
 
@@ -53,7 +92,7 @@ enum TopicGuideGenerator {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), SystemLanguageModel.default.isAvailable {
             do {
-                let session = LanguageModelSession(instructions: guideInstructions)
+                let session = LanguageModelSession(instructions: instructions(for: request))
                 let response = try await session.respond(to: guidePrompt(request), generating: GeneratedTopicGuide.self,
                                                          options: GenerationOptions(samplingMode: .greedy,
                                                                                     maximumResponseTokens: 500))
@@ -78,9 +117,9 @@ nonisolated struct GeneratedTopicGuide {
     var childTitle: String
     @Guide(description: "Two sentences about what the child will do. The first sentence uses the exact topic name")
     var overview: String
-    @Guide(description: "Exactly three steps: explore, practise, reflect. One or two sentences each, each about the topic", .count(3))
+    @Guide(description: "Exactly three steps in the order the instructions give. One or two sentences each, each about the topic", .count(3))
     var steps: [String]
-    @Guide(description: "Everyday things needed, in one short sentence")
+    @Guide(description: "Things needed, in one short sentence")
     var materials: String
 }
 

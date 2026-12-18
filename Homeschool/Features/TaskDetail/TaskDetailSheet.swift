@@ -60,7 +60,8 @@ extension TaskDetailContent {
         self.init(subject: activity.subject, title: activity.title,
                   statusText: status, statusSymbol: activity.isDone ? "checkmark" : "clock",
                   isDone: activity.isDone, minutes: activity.minutes, helpMinutes: activity.helpMinutes,
-                  overview: activity.isRevision && savedSteps.isEmpty
+                  // A written revision guide says it is revision itself; the built-in text needs the line.
+                  overview: activity.isRevision && savedSteps.isEmpty && written == nil
                       ? "Going back over a topic already finished, so it stays fresh. \(guide.overview)" : guide.overview,
                   stepsTitle: savedSteps.isEmpty ? "Try it step by step" : "Your steps",
                   steps: savedSteps.isEmpty ? guide.steps : savedSteps,
