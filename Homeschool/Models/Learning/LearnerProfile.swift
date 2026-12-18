@@ -44,6 +44,17 @@ struct LearnerProfile: Equatable {
         var completions: Int
     }
 
+    /// One task's known outcome on one day, for spotting habits (`LearningInsights`).
+    struct Outcome: Equatable {
+        /// "yyyy-MM-dd".
+        let day: String
+        let subject: String
+        let finished: Bool
+        /// The family took it off the day.
+        let removed: Bool
+        let difficulty: TaskDifficulty?
+    }
+
     private(set) var subjects: [String: SubjectStats] = [:]
     private(set) var weekdays: [String: WeekdayStats] = [:]
     private(set) var completionHours: [Int: Double] = [:]
@@ -60,6 +71,8 @@ struct LearnerProfile: Equatable {
     private(set) var arms: [TaskArm: ArmStats] = [:]
     /// Finished topics by topic id.
     private(set) var topicReviews: [String: TopicReview] = [:]
+    /// Every known outcome, unweighted, newest day first.
+    private(set) var outcomes: [Outcome] = []
 
     /// Before this, the planner keeps to the rule-based plan (cold start).
     var hasEnoughHistory: Bool {
@@ -80,6 +93,12 @@ struct LearnerProfile: Equatable {
         let stats = subjects[LearningProgress.subjectKey(subject)] ?? SubjectStats()
         let prior = 2.0
         return (prior * overallCompletion + stats.successes) / (prior + stats.successes + stats.failures)
+    }
+
+    /// Weighted outcomes known for this subject (finished plus not finished).
+    func evidence(subject: String) -> Double {
+        let stats = subjects[LearningProgress.subjectKey(subject)] ?? SubjectStats()
+        return stats.successes + stats.failures
     }
 
     /// How long tasks in this subject really take compared with the plan (1 = as planned), shrunk towards 1.
@@ -202,6 +221,7 @@ struct LearnerProfile: Equatable {
             let key = LearningProgress.subjectKey(task.subject)
             for missed in task.missedDays {
                 reward(task, 0, on: missed)
+                outcomes.append(Outcome(day: missed, subject: task.subject, finished: false, removed: false, difficulty: nil))
                 subjects[key, default: SubjectStats()].failures += weight(missed)
                 byDate[missed, default: (0, 0)].planned += Double(task.minutes)
                 resolvedTasks += 1
@@ -225,6 +245,8 @@ struct LearnerProfile: Equatable {
                 completionHours[calendar.component(.hour, from: completedAt), default: 0] += w
                 if task.difficulty == .hard, let topic = task.topicID { hardTopicIDs.insert(topic) }
                 reward(task, task.difficulty == .hard ? PlanningConfig.hardReward : 1, on: task.scheduledDay)
+                outcomes.append(Outcome(day: task.scheduledDay, subject: task.subject, finished: true, removed: false,
+                                        difficulty: task.difficulty))
                 if let topic = task.topicID {
                     let day = calendar.startOfDay(for: completedAt)
                     var review = topicReviews[topic] ?? TopicReview(subject: task.subject, lastDone: day, completions: 0)
@@ -238,6 +260,8 @@ struct LearnerProfile: Equatable {
             } else if task.removed || task.scheduledDay < today {
                 subjects[key, default: SubjectStats()].failures += weight(task.scheduledDay)
                 reward(task, 0, on: task.scheduledDay)
+                outcomes.append(Outcome(day: task.scheduledDay, subject: task.subject, finished: false,
+                                        removed: task.removed, difficulty: nil))
                 byDate[task.scheduledDay, default: (0, 0)].planned += Double(task.minutes)
                 resolvedTasks += 1
                 noteRecent(task.scheduledDay, finished: false)
@@ -254,6 +278,7 @@ struct LearnerProfile: Equatable {
             weekdays[name, default: WeekdayStats()].days += w
         }
 
+        outcomes.sort { ($0.day, $0.subject) > ($1.day, $1.subject) }
         if let earliest, let start = Self.date(earliest, calendar: calendar) {
             historyDays = max(0, calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: now)).day ?? 0)
         }

@@ -65,6 +65,16 @@ struct HomeView: View {
                         weekCard
                     }
                     .padding(.top, 26)
+                    if isToday, !insights.isEmpty {
+                        VStack(spacing: 10) {
+                            ForEach(insights.prefix(2)) { insight in
+                                InsightCard(insight: insight) {
+                                    withAnimation(motion) { state.dismissInsight(insight) }
+                                }
+                            }
+                        }
+                        .padding(.top, Theme.Spacing.l)
+                    }
                     todoHeading.padding(.top, Theme.Spacing.l)
                     checklist.padding(.top, Theme.Spacing.m)
                 }
@@ -531,7 +541,11 @@ struct HomeView: View {
         if today != newToday { today = newToday; selectedDate = newToday }
         state.prepareHomeWeek(for: child.id, today: newToday)
         state.prepareTopicGuides(for: child.id, today: newToday)
+        state.syncInsightNotifications(today: .now)
     }
+
+    /// Habits the parent should hear about, such as a subject skipped day after day.
+    private var insights: [LearningInsight] { state.learningInsights(for: child.id, today: today) }
 
     /// "Why this plan", shown once Smart planning has learned enough about the child.
     private var planNoteFacts: PlanNoteFacts? { state.planNoteFacts(for: child.id, today: today) }

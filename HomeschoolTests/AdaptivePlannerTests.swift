@@ -157,7 +157,11 @@ enum Simulation {
         return child
     }
 
-    static func run(child: Child, archetype: Archetype, weeks: Int, seed: UInt64) -> Run {
+    /// Habits on top of the archetype: per-subject chances of finishing (`subjectChance`, e.g. English 0), a drop to
+    /// 30 % of the usual chance from day `fadeFromDay`, and subjects the family rates hard.
+    static func run(child: Child, archetype: Archetype, weeks: Int, seed: UInt64,
+                    subjectChance: [String: Double] = [:], fadeFromDay: Int? = nil,
+                    hardSubjects: Set<String> = []) -> Run {
         var random = SeededRandom(seed: seed)
         let log = LearningEventLog(persists: false)
         var run = Run()
@@ -193,10 +197,13 @@ enum Simulation {
             var after = current
             let day = current.day(for: today)
             for task in current.activities(on: day) where !task.isDone {
-                guard random.nextUnit() < archetype.completionChance(on: day),
+                var chance = subjectChance[task.subject] ?? archetype.completionChance(on: day)
+                if let fadeFromDay, offset >= fadeFromDay { chance *= 0.3 }
+                guard random.nextUnit() < chance,
                       let index = after.activities.firstIndex(where: { $0.id == task.id }) else { continue }
                 after.activities[index].setCompleted(true, at: today.addingTimeInterval(3600))
                 after.activities[index].timeTaken = archetype.timeTaken
+                if hardSubjects.contains(task.subject) { after.activities[index].difficulty = .hard }
             }
             log.record(LearningEvent.changes(from: current, to: after, childID: child.id, cause: .family,
                                              now: today.addingTimeInterval(3600)), for: child.id)

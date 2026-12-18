@@ -46,7 +46,7 @@ final class LearnerPredictor {
     /// The prediction the planner uses for a task.
     func outcome(for features: LearnerFeatures, profile: LearnerProfile, subject: String) -> Outcome {
         Self.blend(model: modelOutcome(for: features), stageA: Self.stageA(profile: profile, subject: subject),
-                   resolvedTasks: profile.resolvedTasks)
+                   resolvedTasks: profile.resolvedTasks, subjectEvidence: profile.evidence(subject: subject))
     }
 
     /// The learner profile's own estimate for a subject.
@@ -56,8 +56,16 @@ final class LearnerPredictor {
 
     /// Which estimate to trust, from held-out simulated children (`MLBackend/.../evaluate.py`): the model predicts
     /// completion better at every amount of history, but time taken only once the cold start is over.
-    static func blend(model: Outcome?, stageA: Outcome, resolvedTasks: Int) -> Outcome {
+    ///
+    /// Safety net: when the child's own record in the subject is solid (`subjectEvidence` weighted outcomes) and the
+    /// model disagrees with it by more than `PlanningConfig.modelDisagreement`, the child is unlike the children the
+    /// model learned from (for example one who never does English), so the record wins for both answers.
+    static func blend(model: Outcome?, stageA: Outcome, resolvedTasks: Int, subjectEvidence: Double = 0) -> Outcome {
         guard let model else { return stageA }
+        if subjectEvidence >= PlanningConfig.solidSubjectEvidence,
+           abs(model.completion - stageA.completion) > PlanningConfig.modelDisagreement {
+            return stageA
+        }
         let pace = resolvedTasks >= PlanningConfig.minimumResolvedTasks ? model.pace : stageA.pace
         return Outcome(completion: model.completion, pace: pace)
     }

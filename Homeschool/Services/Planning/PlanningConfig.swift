@@ -48,6 +48,11 @@ enum PlanningConfig {
     /// A shorter length must look this much better in the draw before a task is shortened.
     static let banditShortenMargin = 0.1
 
+    /// The child's own record in a subject overrides the Core ML model when it holds at least this many (weighted)
+    /// outcomes and the two disagree on the chance of finishing by more than `modelDisagreement`.
+    static let solidSubjectEvidence = 5.0
+    static let modelDisagreement = 0.25
+
     /// What the family's quick time answer means compared with the planned minutes.
     static func paceRatio(_ timeTaken: TimeTaken) -> Double {
         switch timeTaken {

@@ -233,6 +233,24 @@ anything the family edited stay exactly as they are.
   tasks), so its predictions for revision tasks are those of a new task in the same subject. PYQ practice needs the
   verified paper bank (open decision 4).
 
+**Habit alerts for parents (18 Dec 2026).** The app is used by parents only, so what it learns about a child is also
+told to the parent, with a suggestion:
+
+- `LearningInsights` (from `LearnerProfile.outcomes`, past days only): a subject left undone on its last 3 planned
+  days while other work got done; a weekday whose work is finished at most 25 % of the time over four weeks while
+  other days are at least 60 %; a past week at least 30 points below the child's usual completion (5+ tasks); a
+  subject rated hard 3 of the last 5 times. Messages speak to the parent ("Ask Maya what feels hard about it, and sit
+  together for the next English task") and only mention what Smart planning does once it plans the child.
+- Shown on Home (today, at most two, "Got it" hides one for a week) and sent as a local notification at 7 pm, once a
+  week at most per alert, with Settings → Notifications → "Learning alerts" (on by default) to turn them off.
+- Simulation (`HabitAdaptationTests`): a child who never does English is flagged by the morning after the third
+  skipped day; no other subject is flagged; 20 children who finish 90 % of their work get no alert in 4 weeks;
+  Friday skipping, a slowdown from week 4 and a subject rated hard are each caught.
+- Found and fixed with it: the Core ML model rated the never-done English at 58 % (it was trained on children who
+  never avoid a whole subject), so English stayed long. `LearnerPredictor.blend` now trusts the child's own record
+  when it holds 5+ weighted outcomes in the subject and the model disagrees by more than 0.25. English then drops to
+  15-minute tasks (Mathematics stays 45).
+
 ## 5. Foundation Model part
 
 ### Task description (the main use)
