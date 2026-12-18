@@ -184,7 +184,7 @@ final class AppState {
         }
         weeklyPlans = Self.decode([String: WeeklyPlan].self, from: storedWeeklyPlans) ?? [:]
         savedRegistrant = Self.decode(Registrant.self, from: storedRegistrant)
-        bookmarkedKeys = Set(Self.decode([String].self, from: storedBookmarks) ?? [])
+        bookmarkedKeys = Self.movingSampleKeys(Set(Self.decode([String].self, from: storedBookmarks) ?? []))
 
         restoreEvents()
         restoreBookings()

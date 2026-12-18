@@ -81,7 +81,7 @@ extension AppState {
         children = saved
         let savedID = UUID(uuidString: snapshot.selectedChildID)
         selectedChildID = saved.contains { $0.id == savedID } ? (savedID ?? saved[0].id) : saved[0].id
-        bookmarkedKeys = Set(Self.decode([String].self, from: snapshot.bookmarks) ?? [])
+        bookmarkedKeys = Self.movingSampleKeys(Set(Self.decode([String].self, from: snapshot.bookmarks) ?? []))
         storedBookmarks = Self.encode(bookmarkedKeys.sorted())
         savedRegistrant = Self.decode(Registrant.self, from: snapshot.registrant)
         storedRegistrant = snapshot.registrant

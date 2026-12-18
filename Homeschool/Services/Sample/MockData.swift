@@ -217,9 +217,26 @@ enum MockData {
               ])
     ]
 
+    /// The sample gatherings were first dated October to early December 2026 and had all passed, so on 19 Dec 2026
+    /// they moved exactly ten weeks later (same weekdays): 27 Dec 2026 to 14 Feb 2027.
+    static let sampleMoveDays = 70
+
     private static func date(_ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
-        Calendar.current.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour, minute: minute)) ?? .now
+        let first = Calendar.current.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour,
+                                                               minute: minute)) ?? .now
+        return Calendar.current.date(byAdding: .day, value: sampleMoveDays, to: first) ?? first
     }
+
+    /// Each sample gathering's saved key from before the move (`Event.storageKey` holds the start time), mapped to its
+    /// key now. Bookmarks, bookings and saved copies made before the move follow their gathering with this.
+    static let movedSampleKeys: [String: String] = Dictionary(events.compactMap { event in
+        guard let before = Calendar.current.date(byAdding: .day, value: -sampleMoveDays, to: event.start) else { return nil }
+        return ("\(event.title)|\(Int(before.timeIntervalSince1970))", event.storageKey)
+    }, uniquingKeysWith: { first, _ in first })
+
+    /// The same, from the new key back to the old one.
+    static let previousSampleKeys: [String: String] = Dictionary(movedSampleKeys.map { ($1, $0) },
+                                                                 uniquingKeysWith: { first, _ in first })
     static let parents = [
         Parent(name: "Sara Patel", role: "Mum to Arya, 13", tags: "Space · Creative play", distanceKm: 0.8,
                about: "Finding our rhythm with art and outdoor days.",

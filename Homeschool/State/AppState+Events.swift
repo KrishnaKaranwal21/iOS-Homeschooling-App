@@ -19,7 +19,7 @@ extension AppState {
             account: eventArchiveAccount
         ) ?? mockEvents
 
-        events = savedEvents.map { savedEvent in
+        events = Self.movingPastSamples(savedEvents, catalogue: mockEvents).map { savedEvent in
             var updatedEvent = savedEvent
 
             if savedEvent.title == "Pond Life Walk",
@@ -103,6 +103,24 @@ extension AppState {
         return true
     }
 
+    /// Saved copies of sample gatherings from before they moved (`MockData.sampleMoveDays`) take the new dates.
+    /// Gatherings the family hosted are never changed.
+    static func movingPastSamples(_ saved: [Event], catalogue: [Event]) -> [Event] {
+        saved.map { event in
+            guard !event.isHostedByMe, let key = MockData.movedSampleKeys[event.storageKey],
+                  let moved = catalogue.first(where: { $0.storageKey == key }) else { return event }
+            var updated = event
+            updated.start = moved.start
+            updated.end = moved.end
+            return updated
+        }
+    }
+
+    /// Bookmarks saved before the sample gatherings moved, on the new keys.
+    static func movingSampleKeys(_ keys: Set<String>) -> Set<String> {
+        Set(keys.map { MockData.movedSampleKeys[$0] ?? $0 })
+    }
+
     /// Derives the account namespace used to separate locally stored event bookings.
     var bookingAccountKey: String {
         account.map { AccountStore.normalized($0.email) } ?? "local-family"
@@ -150,7 +168,8 @@ extension AppState {
         )
         for index in events.indices {
             let event = events[index]
-            if var booking = saved[event.storageKey] {
+            // A booking saved before the sample gatherings moved is still under the old date's key.
+            if var booking = saved[event.storageKey] ?? MockData.previousSampleKeys[event.storageKey].flatMap({ saved[$0] }) {
                 booking = booking.forEvent(event.id)
                 registrations[event.id] = booking
                 events[index].updateRegistration(true)
