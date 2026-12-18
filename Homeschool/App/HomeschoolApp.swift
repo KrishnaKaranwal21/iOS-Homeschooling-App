@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct HomeschoolApp: App {
     @State private var state = AppState()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -11,6 +12,13 @@ struct HomeschoolApp: App {
                 .toggleStyle(HomeschoolSwitchStyle())
                 // Deliberately light-only for now; see the note on `Theme`.
                 .preferredColorScheme(.light)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Ticks made in a widget while the app was away.
+            if phase == .active {
+                state.applyWidgetTicks()
+                state.syncWidgets()
+            }
         }
     }
 }

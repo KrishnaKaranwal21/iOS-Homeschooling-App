@@ -51,11 +51,11 @@ final class AppState {
     var account: Account? = AccountStore.current
 
     var children: [Child] = [Child.empty] {
-        didSet { saveChildren() }
+        didSet { saveChildren(); syncWidgets() }
     }
 
     var selectedChildID = UUID() {
-        didSet { storedSelectedChildID = selectedChildID.uuidString }
+        didSet { storedSelectedChildID = selectedChildID.uuidString; syncWidgets() }
     }
 
     var child: Child {
@@ -68,7 +68,7 @@ final class AppState {
     }
 
     var weeklyPlans: [String: WeeklyPlan] = [:] {
-        didSet { storedWeeklyPlans = Self.encode(weeklyPlans) }
+        didSet { storedWeeklyPlans = Self.encode(weeklyPlans); syncWidgets() }
     }
 
     var dailyWrapUp: DayLearningSummary?

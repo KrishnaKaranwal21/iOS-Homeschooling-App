@@ -145,6 +145,12 @@ extension AppState {
         updateLearningActivity(id, for: childID) { $0.setCompleted(!$0.isDone) }
     }
 
+    /// Sets whether a task is done (a tick from a widget, at the time it was made).
+    @discardableResult
+    func setLearningActivity(_ id: WeekActivity.ID, done: Bool, at date: Date, for childID: Child.ID) -> WeeklyPlan? {
+        updateLearningActivity(id, for: childID) { $0.setCompleted(done, at: date) }
+    }
+
     /// Stores how long a completed task took and how hard it felt, in whichever week holds it.
     @discardableResult
     func setFeedback(timeTaken: TimeTaken?, difficulty: TaskDifficulty?,
