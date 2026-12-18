@@ -250,6 +250,11 @@ told to the parent, with a suggestion:
   never avoid a whole subject), so English stayed long. `LearnerPredictor.blend` now trusts the child's own record
   when it holds 5+ weighted outcomes in the subject and the model disagrees by more than 0.25. English then drops to
   15-minute tasks (Mathematics stays 45).
+- Also closed: time learned on Progress, its charts and the day's wrap-up now use the "Time it took" answer
+  (`WeekActivity.learnedMinutes`: planned × 0.75 / 1.0 / 1.4); completion percentages stay on planned minutes.
+  Ratings are logged with `ratedBy: parent` (the app is used by parents only, so no timer or child mode is planned).
+  The "why this plan" note now uses the planner's own blended chance (model and profile) for "kept short", and says
+  harder tasks sit near the usual hour when the family set start times.
 
 ## 5. Foundation Model part
 

@@ -32,6 +32,13 @@ enum TaskDifficulty: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+// MARK: - RatedBy
+
+/// Who answered "How did it go?". The app is used by parents only, so this is always the parent for now.
+enum RatedBy: String, Codable {
+    case parent, child
+}
+
 // MARK: - PlanChangeCause
 
 /// Who changed a week. A task the family removes says "too much" or "not this"; one the planner drops after a
@@ -92,6 +99,8 @@ struct LearningEvent: Codable, Equatable, Identifiable {
     var oldMinutes: Int? = nil
     var newMinutes: Int? = nil
     var rating: TaskDifficulty? = nil
+    /// Who gave the rating (kind = rated).
+    var ratedBy: RatedBy? = nil
     /// New learning, revision or practice. Absent for tasks without a type (older plans, which are new learning).
     var taskType: TaskType? = nil
 }
@@ -182,6 +191,7 @@ extension LearningEvent {
             if let difficulty = activity.difficulty, difficulty != previous.difficulty {
                 var event = LearningEvent(.rated, for: activity, childID: childID, at: now)
                 event.rating = difficulty
+                event.ratedBy = .parent
                 events.append(event)
             }
         }

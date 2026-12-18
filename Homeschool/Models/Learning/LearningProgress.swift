@@ -89,7 +89,8 @@ struct SubjectLearningProgress: Identifiable {
     var plannedMinutes: Int { activities.reduce(0) { $0 + $1.minutes } }
     var loggedMinutes: Int { activities.filter(\.isDone).reduce(0) { $0 + $1.minutes } }
     var fraction: Double { LearningProgress.fraction(loggedMinutes, of: plannedMinutes) }
-    var creditedMinutes: Int { (creditedActivities ?? activities.filter(\.isDone)).reduce(0) { $0 + $1.minutes } }
+    /// Time really learned, from the "Time it took" answers where given (`WeekActivity.learnedMinutes`).
+    var creditedMinutes: Int { (creditedActivities ?? activities.filter(\.isDone)).reduce(0) { $0 + $1.learnedMinutes } }
     var completionPercentage: Int { LearningProgress.completionPercentage(for: activities) }
 }
 
@@ -165,7 +166,8 @@ struct ProgressTimeline {
     }
 
     var plannedMinutes: Int { activities.reduce(0) { $0 + $1.minutes } }
-    var loggedMinutes: Int { creditedActivities.reduce(0) { $0 + $1.minutes } }
+    /// Time really learned (`WeekActivity.learnedMinutes`); `fraction` stays on planned minutes.
+    var loggedMinutes: Int { creditedActivities.reduce(0) { $0 + $1.learnedMinutes } }
     var completedCount: Int { activities.filter(\.isDone).count }
     var completedPlannedMinutes: Int { activities.filter(\.isDone).reduce(0) { $0 + $1.minutes } }
     var fraction: Double { LearningProgress.fraction(completedPlannedMinutes, of: plannedMinutes) }
@@ -182,7 +184,8 @@ struct ProgressChartBucket: Identifiable {
     let activities: [WeekActivity]
     var creditedActivities: [WeekActivity]? = nil
     var plannedMinutes: Int { activities.reduce(0) { $0 + $1.minutes } }
-    var loggedMinutes: Int { (creditedActivities ?? activities.filter(\.isDone)).reduce(0) { $0 + $1.minutes } }
+    /// Time really learned (`WeekActivity.learnedMinutes`).
+    var loggedMinutes: Int { (creditedActivities ?? activities.filter(\.isDone)).reduce(0) { $0 + $1.learnedMinutes } }
     var isComplete: Bool { !activities.isEmpty && activities.allSatisfy(\.isDone) }
 }
 

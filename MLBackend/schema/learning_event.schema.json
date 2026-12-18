@@ -30,7 +30,7 @@
     "newMinutes": { "type": "integer", "minimum": 0, "description": "kind = minutesEdited." },
     "rating": { "enum": ["easy", "okay", "hard"], "description": "kind = rated." },
     "taskType": { "enum": ["new", "revision", "practice"], "description": "What kind of work the task is. Absent means new learning (tasks planned before the type existed)." },
-    "ratedBy": { "enum": ["parent", "child"], "description": "kind = rated. Not recorded yet: the app has no separate child mode." },
+    "ratedBy": { "enum": ["parent", "child"], "description": "kind = rated. Always parent: the app is used by parents only (absent in logs from before 18 Dec 2026)." },
     "questionID": { "type": "string", "description": "kind = pyqAttempt. Verified PYQ bank id." },
     "chapterID": { "type": "string", "description": "kind = pyqAttempt." },
     "correct": { "type": "boolean", "description": "kind = pyqAttempt." }

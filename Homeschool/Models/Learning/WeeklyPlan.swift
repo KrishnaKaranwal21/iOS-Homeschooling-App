@@ -33,6 +33,13 @@ struct WeekActivity: Identifiable, Codable, Equatable {
     /// A planned revision of a topic the child has already finished.
     var isRevision: Bool { taskType == .revision }
 
+    /// Time really spent on a finished task: the planned minutes adjusted by the family's "Time it took" answer
+    /// (`PlanningConfig.paceRatio`), to the nearest 5 minutes; the planned minutes without an answer.
+    var learnedMinutes: Int {
+        guard let timeTaken else { return minutes }
+        return max(5, Int((Double(minutes) * PlanningConfig.paceRatio(timeTaken) / 5).rounded()) * 5)
+    }
+
     /// A finished task still missing one of the "How did it go?" answers.
     var needsFeedback: Bool { isDone && (timeTaken == nil || difficulty == nil) }
 
@@ -120,7 +127,7 @@ struct WeeklyPlan: Codable, Equatable {
     func learningSummary(on day: String, childName: String) -> DayLearningSummary {
         let completed = completedActivities(on: day)
         return DayLearningSummary(day: day, childName: childName,
-                                  minutes: completed.reduce(0) { $0 + $1.minutes },
+                                  minutes: completed.reduce(0) { $0 + $1.learnedMinutes },
                                   activityCount: completed.count)
     }
 

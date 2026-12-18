@@ -34,6 +34,18 @@ extension AppState {
     func planNoteFacts(for childID: Child.ID, today: Date = .now) -> PlanNoteFacts? {
         guard usesAdaptivePlanning(childID), let child = children.first(where: { $0.id == childID }),
               let plan = weeklyPlans[childID.uuidString] else { return nil }
-        return PlanNoteFacts.make(child: child, plan: plan, profile: learnerProfile(for: childID, today: today), today: today)
+        let profile = learnerProfile(for: childID, today: today)
+        // The same blended chance the planner used, so the note explains what it really did.
+        let subjects = max(1, Set(child.subjectNames + NIOSSyllabus.selectedSubjects(for: child).map(\.name)).count)
+        let base = min(PlanningConfig.maxTaskMinutes, max(PlanningConfig.minTaskMinutes, (child.hoursPerDay * 60 / subjects / 5) * 5))
+        let completion: (String) -> Double = { subject in
+            guard let predictor = LearnerPredictor.shared else { return profile.completionProbability(subject: subject) }
+            let features = LearnerFeatures(profile: profile, subject: subject, date: today, plannedMinutes: base,
+                                           helpMinutes: child.supportHours > 0 ? min(15, base) : 0,
+                                           dayTasks: min(PlanningConfig.maxTasksPerDay, subjects),
+                                           dayMinutes: child.hoursPerDay * 60, examDate: child.examDate, calendar: .current)
+            return predictor.outcome(for: features, profile: profile, subject: subject).completion
+        }
+        return PlanNoteFacts.make(child: child, plan: plan, profile: profile, today: today, completion: completion)
     }
 }

@@ -25,7 +25,10 @@ struct PlanNoteFacts: Equatable {
     }
 
     /// Facts for the coming days of `plan`, or nil when there is nothing adaptive to explain.
-    static func make(child: Child, plan: WeeklyPlan, profile: LearnerProfile, today: Date = .now) -> PlanNoteFacts? {
+    /// - Parameter completion: the chance of finishing a usual task in a subject as the planner sees it (the Core ML
+    ///   model blended with the profile, `LearnerPredictor`); the profile's own estimate when nil.
+    static func make(child: Child, plan: WeeklyPlan, profile: LearnerProfile, today: Date = .now,
+                     completion: ((String) -> Double)? = nil) -> PlanNoteFacts? {
         guard profile.hasEnoughHistory else { return nil }
         let calendar = Calendar.current
         let start = calendar.startOfDay(for: today)
@@ -51,8 +54,14 @@ struct PlanNoteFacts: Equatable {
         if let quicker = subjects.first(where: { profile.pace(subject: $0) <= 0.87 }) {
             sentences.append("\(quicker) tasks are shorter, because \(name) usually finishes them quickly.")
         }
-        if let shorter = subjects.first(where: { profile.completionProbability(subject: $0) < PlanningConfig.shortTaskBelowCompletion }) {
+        let chance = completion ?? { profile.completionProbability(subject: $0) }
+        if let shorter = subjects.first(where: { chance($0) < PlanningConfig.shortTaskBelowCompletion }) {
             sentences.append("\(shorter) tasks are kept short, to make them easier to finish.")
+        }
+        if let hour = profile.preferredHour, coming.contains(where: { plan.startTimes[$0] != nil }) {
+            let time = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: start)?
+                .formatted(date: .omitted, time: .shortened) ?? "\(hour):00"
+            sentences.append("Harder tasks are placed near \(time), when \(name) usually gets work done.")
         }
         let revision = plan.activities.filter { $0.isRevision && !$0.isDone && plan.date(for: plan.day(for: $0.date)) >= start }
         if !revision.isEmpty {
