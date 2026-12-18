@@ -52,7 +52,7 @@ enum NIOSSyllabus {
                     // Preserve the name selected in setup, even if NIOS uses a longer official title.
                     return SyllabusSubject(id: source.id, level: source.level, name: option.name, code: source.code,
                         sourceURL: source.sourceURL, sourceTitle: source.sourceTitle, edition: source.edition,
-                        coverage: source.coverage, note: source.note, chapters: source.chapters)
+                        coverage: source.coverage, note: source.note, chapters: source.chapters, papers: source.papers)
                 }
                 return SyllabusSubject(id: "\(level)|\(subjectKey(option.name))", level: level, name: option.name, code: option.code,
                     sourceURL: officialIndex(for: level), sourceTitle: "NIOS course materials", edition: "",

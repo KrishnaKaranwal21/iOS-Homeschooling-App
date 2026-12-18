@@ -139,6 +139,9 @@ struct SyllabusSubjectView: View {
 
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 16) {
+            if let papers = subject.papers, !papers.isEmpty {
+                SyllabusPapersCard(papers: papers, ink: palette.ink)
+            }
             if subject.hasOutline {
                 filterBar
                 let chapters = subject.chapters.filter { !visibleTopics(in: $0).isEmpty }
@@ -310,6 +313,85 @@ struct SyllabusSubjectView: View {
         .sensoryFeedback(.selection, trigger: isOpen)
     }
 
+}
+
+/// Official NIOS question papers for the subject, as links: the sample paper first, then past papers, then the
+/// NIOS page with recent sessions. Folded by default so the chapters stay the main thing on the page.
+struct SyllabusPapersCard: View {
+    let papers: [ExamPaper]
+    let ink: Color
+    @State private var isOpen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var summary: String {
+        let past = papers.filter { $0.kind == "past" }.count
+        let sample = papers.contains { $0.kind == "sample" }
+        return [sample ? "Sample paper" : nil, past > 0 ? "\(past) past paper\(past == 1 ? "" : "s")" : nil,
+                papers.contains { $0.kind == "archive" } ? "recent exams" : nil]
+            .compactMap { $0 }.joined(separator: " · ")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.4, dampingFraction: 0.83)) {
+                    isOpen.toggle()
+                }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "doc.text.magnifyingglass")
+                        .scaledFont(16, weight: .semibold).foregroundStyle(ink)
+                        .frame(width: 36, height: 36)
+                        .background(Theme.surface, in: .rect(cornerRadius: 12))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Question papers").scaledFont(15, weight: .semibold, maxScale: 1.25)
+                        Text(summary).scaledFont(11, maxScale: 1.2).foregroundStyle(Theme.secondary)
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.down")
+                        .scaledFont(14, weight: .semibold).foregroundStyle(ink)
+                        .rotationEffect(.degrees(isOpen ? 180 : 0))
+                }
+                .padding(.horizontal, 14).padding(.vertical, 12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(SyllabusPressStyle(reduceMotion: reduceMotion))
+            .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
+
+            if isOpen {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(papers) { paper in
+                        if let url = URL(string: paper.url) {
+                            Link(destination: url) {
+                                HStack(spacing: 10) {
+                                    Image(systemName: paper.kind == "archive" ? "archivebox" : "doc.text")
+                                        .scaledFont(13, weight: .semibold).foregroundStyle(ink).frame(width: 22)
+                                    Text(paper.title).scaledFont(14, weight: .medium, maxScale: 1.25)
+                                        .multilineTextAlignment(.leading)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    Spacer(minLength: 4)
+                                    Image(systemName: "arrow.up.right").scaledFont(11, weight: .semibold)
+                                        .foregroundStyle(Theme.secondary)
+                                }
+                                .foregroundStyle(Theme.ink)
+                                .padding(.horizontal, 12).padding(.vertical, 10)
+                                .background(Theme.surface, in: .rect(cornerRadius: 14))
+                            }
+                        }
+                    }
+                    if papers.contains(where: { $0.kind == "archive" }) {
+                        Text("Recent exams come as one file for all subjects. Open it on a computer.")
+                            .scaledFont(11, maxScale: 1.2).foregroundStyle(Theme.secondary)
+                            .padding(.horizontal, 4).padding(.top, 2)
+                    }
+                }
+                .padding(.horizontal, 10).padding(.bottom, 10)
+            }
+        }
+        .foregroundStyle(Theme.ink)
+        .background(Theme.field)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+    }
 }
 
 struct SyllabusPressStyle: ButtonStyle {

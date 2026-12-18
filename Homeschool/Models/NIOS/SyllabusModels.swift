@@ -21,6 +21,19 @@ struct SyllabusChapter: Identifiable, Codable, Hashable {
     var isOptional: Bool? = nil
 }
 
+// MARK: - ExamPaper
+
+/// A link to an official NIOS question paper for a subject. Only links are bundled, never the papers.
+struct ExamPaper: Codable, Hashable, Identifiable {
+    /// "sample": the current sample paper with its marking scheme; "past": one subject's paper from a past exam;
+    /// "archive": the NIOS page listing every recent session (one archive per session, for all subjects).
+    let kind: String
+    /// "Sample paper with marking scheme", "April 2015", …
+    let title: String
+    let url: String
+    var id: String { url }
+}
+
 // MARK: - SyllabusSubject
 
 struct SyllabusSubject: Identifiable, Codable, Hashable {
@@ -35,6 +48,8 @@ struct SyllabusSubject: Identifiable, Codable, Hashable {
     let coverage: String
     let note: String?
     let chapters: [SyllabusChapter]
+    /// Official question papers, newest first. Missing for levels without public exams and in older catalogues.
+    var papers: [ExamPaper]? = nil
     var topics: [SyllabusTopic] { chapters.flatMap(\.topics) }
     var hasOutline: Bool { !topics.isEmpty }
     /// Every to-do the planner generates for this subject comes from these topics, in syllabus order.
