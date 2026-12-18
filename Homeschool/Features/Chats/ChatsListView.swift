@@ -401,9 +401,12 @@ struct ChatsListView: View {
                 Spacer(minLength: 6)
 
                 VStack(alignment: .trailing, spacing: 6) {
-                    Text(ChatFormat.listTime(thread.lastDate))
-                        .scaledFont(13, maxScale: 1.2)
-                        .foregroundStyle(thread.hasUnread && !thread.isMuted ? unreadTime : Theme.secondary)
+                    // A new chat has no messages, so no time to show yet.
+                    if !thread.messages.isEmpty {
+                        Text(ChatFormat.listTime(thread.lastDate))
+                            .scaledFont(13, maxScale: 1.2)
+                            .foregroundStyle(thread.hasUnread && !thread.isMuted ? unreadTime : Theme.secondary)
+                    }
                     HStack(spacing: 6) {
                         if thread.isPinned {
                             Image(systemName: "pin.fill")
