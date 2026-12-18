@@ -58,7 +58,7 @@ class PlannerLimits:
     max_tasks_per_day: int = 5
     min_task_minutes: int = 15
     max_task_minutes: int = 60
-    capacity_stretch: float = 1.1  # a day may ask a little more than the child usually finishes
+    capacity_stretch: float = 1.4  # a day asks 40 % more than the child usually finishes (1.1 made days shrink)
     capacity_floor: float = 0.4  # a day never shrinks below this share of the hours per day
     short_task_below_completion: float = 0.5  # subjects finished less often than this get short tasks
     short_task_minutes: int = 30

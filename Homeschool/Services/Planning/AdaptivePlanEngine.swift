@@ -281,6 +281,23 @@ struct AdaptivePlanEngine: PlanEngine {
             }
         }
 
+        // Top-up: a day that still has room lengthens new-learning tasks the child usually finishes, 5 minutes at a
+        // time and never past the usual plan's even split (`base`). Without it, quick children's shorter tasks left
+        // their days short and they learned less than with the usual plan (18 Dec 2026 audit).
+        for day in futureDays {
+            while (budget[day] ?? 0) >= 5, (room[day] ?? 0) >= 5 {
+                let options = slots.indices.filter { index in
+                    let slot = slots[index]
+                    return slot.day == day && slot.revision == nil && slot.minutes + 5 <= max(base, PlanningConfig.minTaskMinutes)
+                        && outcome(slot.subject, on: day).completion >= PlanningConfig.shortTaskBelowCompletion
+                }
+                guard let pick = options.min(by: { (slots[$0].minutes, $0) < (slots[$1].minutes, $1) }) else { break }
+                slots[pick].minutes += 5
+                budget[day, default: 0] -= 5
+                room[day, default: 0] -= 5
+            }
+        }
+
         // Topics go into each subject's slots in day order, so syllabus order holds through the week.
         var helpLeft: [String: Int] = [:]
         for day in futureDays {

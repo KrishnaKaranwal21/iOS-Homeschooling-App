@@ -237,6 +237,14 @@ anything the family edited stay exactly as they are.
   tasks: 6.50 vs 6.75, as before). The model now rates an avoided subject unlikely and revision likelier and quicker
   (`LearnerPredictorTests`). PYQ practice still needs the verified paper bank (open decision 4).
 
+**Planning for the most learning (18 Dec 2026 audit).** With children who tire on long days and drop long tasks
+(`LearningBenefitTests`, 40 children, weeks 4–6), the smart plan finished more of its tasks (67 % vs 57 %) but 22 %
+less real study time than the usual plan: days were sized to what the child usually finishes × 1.1, so they kept
+shrinking. Now a day asks 1.4 × what the child usually finishes, and a top-up lengthens new-learning tasks the child
+usually finishes (5 minutes at a time, never past the usual plan's even split) while the day has room. Result: 94 %
+of the usual plan's study time, 4 % more new topics, 65 % of tasks finished. Fast children's days stay full (95 % of
+their hours on week-5 Mondays; before, 75 %).
+
 **Habit alerts for parents (18 Dec 2026).** The app is used by parents only, so what it learns about a child is also
 told to the parent, with a suggestion:
 

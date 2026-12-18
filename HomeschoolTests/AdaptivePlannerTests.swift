@@ -53,7 +53,6 @@ final class AdaptivePlannerTests: XCTestCase {
         var issues: [String] = []
         var unstable = 0
         var finalLoad: [Simulation.Archetype: [Double]] = [:]
-        var taskLength: [Simulation.Archetype: [Double]] = [:]
         var fridayRatio: [Double] = []
         var revisionShare: [Simulation.Archetype: [Double]] = [:]
         for archetype in Simulation.Archetype.allCases {
@@ -67,8 +66,6 @@ final class AdaptivePlannerTests: XCTestCase {
                 let days = monday.days.filter { child.learningDays.contains($0) }
                 let average = Double(days.reduce(0) { $0 + monday.minutes(on: $1) }) / Double(max(1, days.count))
                 finalLoad[archetype, default: []].append(average / Double(child.hoursPerDay * 60))
-                taskLength[archetype, default: []] += monday.activities.filter { $0.isPlannedByModel == true }
-                    .map { Double($0.minutes) / Double(child.hoursPerDay * 60) }
                 let all = run.finishedWeeks.flatMap(\.activities)
                 revisionShare[archetype, default: []].append(Double(all.filter(\.isRevision).count) / Double(max(1, all.count)))
                 if archetype == .skipsFridays, days.contains("Fri"), days.contains("Mon") {
@@ -83,9 +80,9 @@ final class AdaptivePlannerTests: XCTestCase {
         func mean(_ values: [Double]) -> Double { values.reduce(0, +) / Double(max(1, values.count)) }
         let slow = mean(finalLoad[.slow] ?? []), steady = mean(finalLoad[.steady] ?? [])
         expect(slow < steady * 0.85, "Slow children get lighter days (\(slow) vs \(steady) of their hours)")
-        // Fast children finish quicker, so each task is planned shorter (the realistic time for them).
-        let fastTask = mean(taskLength[.fast] ?? []), steadyTask = mean(taskLength[.steady] ?? [])
-        expect(fastTask < steadyTask * 0.9, "Fast children get shorter tasks (\(fastTask) vs \(steadyTask) of their hours)")
+        // Fast children finish quicker; the time that frees goes into learning (the top-up), so their days stay full.
+        let fast = mean(finalLoad[.fast] ?? [])
+        expect(fast >= 0.85, "Fast children's days stay full (\(fast) of their hours)")
         // Without an exam date, revision only fills spare time, and only for children who finish their days.
         // Slow children get revision only for a subject whose topics have all been used (Painting has 9).
         expect(mean(revisionShare[.slow] ?? []) < 0.02,

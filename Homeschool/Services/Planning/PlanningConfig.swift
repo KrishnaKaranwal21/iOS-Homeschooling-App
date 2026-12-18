@@ -15,8 +15,10 @@ enum PlanningConfig {
     static let minTaskMinutes = 15
     static let maxTaskMinutes = 60
 
-    /// A day may ask a little more than the child usually finishes, so the load can grow.
-    static let capacityStretch = 1.1
+    /// A day asks 40 % more than the child usually finishes. With 1.1 days kept shrinking (plan less, finish less,
+    /// plan less), and children learned 23 % less than with the usual plan; with 1.4 and the top-up of task lengths
+    /// they keep about 93 % of the usual plan's learning while finishing more of their tasks (`LearningBenefitTests`).
+    static let capacityStretch = 1.4
     /// A day never shrinks below this share of the hours per day.
     static let capacityFloor = 0.4
     /// Subjects finished less often than this get short tasks.
