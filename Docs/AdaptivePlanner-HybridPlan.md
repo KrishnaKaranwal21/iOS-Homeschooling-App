@@ -374,9 +374,32 @@ MLBackend/                            (repo root, Python, not in the app target;
 | **3b. Storage choice** (requested 15 Dec 2026) | A setting: keep learning data on *this iPhone only* or in *iCloud* (CloudKit private database in the parent's own Apple account, no server of ours). Covers weekly plans, the learning log, feedback and written guides, so a new phone keeps the child's history. Needs the iCloud capability on the Apple developer team. | A child's history appears on a second device signed in to the same Apple account; turning iCloud off keeps a local copy. |
 | **4. Synthetic data + Core ML** 🟡 | `MLBackend/.../simulate.py` child archetypes (pace, weekday habits, time of day, drop-off); train GBDT; ship as `.mlmodel`; blend with stage A. | AUC and duration MAE beat stage A on held-out simulated and pilot data. Built 18 Dec 2026: beats stage A on held-out simulated children (see section 3 notes); pilot data still to come. |
 | **5. Revision + bandit** 🟡 | Exam-driven `w_revision`, spaced revision, bandit over task types and lengths. PYQ once a verified bank exists. | Revision share rises smoothly toward the exam and stays capped. Built 18 Dec 2026 (see section 4 notes): rises 0.08 → 0.62 in simulation, never above 0.70. PYQ waits for a verified bank. |
-| **6. Pilot** | Small group of families, adaptive vs rule-based (A/B by child), retrain. | Decision to adopt based on section 9 metrics. |
+| **6. Pilot** 🟡 | Small group of families, adaptive vs rule-based (A/B by child), retrain. | Decision to adopt based on section 9 metrics. Tools built 18 Dec 2026 (see section 9 notes); recruiting families and the pilot itself still to do. |
 
 ## 9. How we measure it
+
+**As built (Phase 6 tools, 18 Dec 2026):**
+
+- Settings → Privacy → **Learning pilot** explains what is shared and what never is, the comparison, and how to leave;
+  joining needs the parent's explicit agreement (`PilotEnrollment.currentConsentVersion` = 1).
+- Each child gets a random pilot ID and an arm, smart plan or usual plan, balanced within the family (a coin toss when
+  level). Children added later join too. A child on the usual plan gets the rule-based planner (no daily re-plan,
+  no plan note) even with Smart planning on, and the rest of the current week is re-planned by the rules on joining.
+  "How did it go?" is asked in both arms. The family sees each child's arm.
+- No server and nothing automatic: the family makes a file (`PilotExport`) and sends it themselves through the share
+  sheet, for example by email. It holds per child the pilot ID, arm, level, hours, help hours, learning days,
+  subjects, days to the exam and the learning log with the child ID replaced; never names, dates of birth,
+  interests, account details or anything typed. Leaving resets consent and deletes pilot files left on the phone.
+- `PrivacyInfo.xcprivacy` now declares Product Interaction, not linked to identity, no tracking, for analytics. **The
+  App Store Connect privacy answers must say the same before release.**
+- `MLBackend/src/learnook_ml/pilot.py` reads the files and compares the arms: planned minutes finished, carry-over
+  rate, removals per week, subject coverage, new topics per week, on track for the exam. Children with under 14
+  pilot days or with Smart planning off are left out of the comparison.
+- Checked in the simulator: consent, joining, the file (no name, email or app child ID; read by `pilot.py`) and
+  leaving.
+- Still to decide or do: where families send files (an address the team reads), how many families and for how
+  long (a few dozen children for at least 4–6 weeks before reading anything into the differences), and retraining
+  the outcome model on pilot logs.
 
 - Completion prediction: AUC, F1.
 - Duration prediction: mean absolute error in minutes (needs phase 1 actual time).

@@ -74,7 +74,7 @@ struct LearningEvent: Codable, Equatable, Identifiable {
 
     var schemaVersion = LearningEvent.currentSchemaVersion
     var id = UUID()
-    let childID: UUID
+    var childID: UUID
     var kind: Kind
     let occurredAt: Date
     let taskID: UUID

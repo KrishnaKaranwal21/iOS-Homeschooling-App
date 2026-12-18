@@ -20,6 +20,7 @@ extension AppState {
         let key = id.uuidString
         weeklyPlans = weeklyPlans.filter { k, _ in k != key && !k.hasPrefix("history|\(key)|") }
         learningEvents.removeAll(for: id)
+        pilot.remove(id)
         children.removeAll { $0.id == id }
         if selectedChildID == id, let first = children.first { selectedChildID = first.id }
     }

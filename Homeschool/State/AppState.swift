@@ -37,6 +37,9 @@ final class AppState {
     /// On-device learning events per child, recorded whenever a week is saved (see `saveWeek`).
     let learningEvents = LearningEventLog()
 
+    /// The Smart planning pilot, if the family joined (see `AppState+Pilot`).
+    let pilot = PilotStore()
+
     /// Task guides and plan notes written by the on-device model (see `AppState+Language`).
     let generatedText = GeneratedTextStore()
 

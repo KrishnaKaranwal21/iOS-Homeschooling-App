@@ -32,7 +32,7 @@ extension AppState {
 
     /// "Why this plan" for the coming days, once Smart planning has learned enough about the child.
     func planNoteFacts(for childID: Child.ID, today: Date = .now) -> PlanNoteFacts? {
-        guard preferences.smartPlanning, let child = children.first(where: { $0.id == childID }),
+        guard usesAdaptivePlanning(childID), let child = children.first(where: { $0.id == childID }),
               let plan = weeklyPlans[childID.uuidString] else { return nil }
         return PlanNoteFacts.make(child: child, plan: plan, profile: learnerProfile(for: childID, today: today), today: today)
     }

@@ -148,6 +148,14 @@ struct SettingsTab: View {
                 }
                 ProfileDivider()
                 NavigationLink {
+                    PilotView()
+                } label: {
+                    ProfileInfoRow(symbol: "flask", title: "Learning pilot",
+                                   value: state.pilot.enrollment == nil ? "Not joined" : "Joined")
+                }
+                .buttonStyle(.plain)
+                ProfileDivider()
+                NavigationLink {
                     BlockedChatsView()
                 } label: {
                     ProfileInfoRow(symbol: "nosign", title: "Blocked chats",

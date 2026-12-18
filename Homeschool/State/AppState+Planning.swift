@@ -33,7 +33,7 @@ extension AppState {
     /// The adaptive planner when Smart planning is on (it keeps to the rules until a child has enough history),
     /// otherwise the rule-based planner.
     func planEngine(for child: Child, today: Date = .now) -> any PlanEngine {
-        guard preferences.smartPlanning else { return RuleBasedPlanEngine() }
+        guard usesAdaptivePlanning(child.id) else { return RuleBasedPlanEngine() }
         return AdaptivePlanEngine(profile: learnerProfile(for: child.id, today: today), today: today)
     }
 
@@ -45,13 +45,14 @@ extension AppState {
         let previous = weeklyPlans[key]
         let completedTopics = Set(learningPlans(for: childID).flatMap(\.activities)
             .filter(\.isDone).compactMap(\.syllabusTopicID))
+        pilot.includeNewChildren(children.map(\.id), on: today)
+        let adaptive = usesAdaptivePlanning(childID)
         let profile = learnerProfile(for: childID, today: today)
-        let engine: any PlanEngine = preferences.smartPlanning
-            ? AdaptivePlanEngine(profile: profile, today: today) : RuleBasedPlanEngine()
+        let engine: any PlanEngine = adaptive ? AdaptivePlanEngine(profile: profile, today: today) : RuleBasedPlanEngine()
         var current = WeeklyPlan.homeWeek(for: child, savedPlan: previous, now: today, completedTopicIDs: completedTopics,
                                           engine: engine)
         // Only once the planner has learned enough: during cold start the week behaves exactly as before.
-        if preferences.smartPlanning, profile.hasEnoughHistory {
+        if adaptive, profile.hasEnoughHistory {
             let day = Calendar.current.startOfDay(for: today)
             if !(current.replannedOn.map { Calendar.current.isDate($0, inSameDayAs: day) } ?? false) {
                 current = current.reconciled(with: child, completedTopicIDs: completedTopics, engine: engine)
@@ -68,10 +69,10 @@ extension AppState {
         saveWeek(current, for: childID, cause: .planner)
     }
 
-    /// Whether to ask "How did it go?" right after `activity` is ticked: only with Smart planning and the setting on,
-    /// and only for a finished task without both answers yet.
+    /// Whether to ask "How did it go?" right after `activity` is ticked: only with Smart planning (or in the pilot,
+    /// where both plans need the answers) and the setting on, and only for a finished task without both answers yet.
     func asksFeedbackAfterTicking(_ activity: WeekActivity) -> Bool {
-        preferences.smartPlanning && preferences.askAfterTicking && activity.needsFeedback
+        (preferences.smartPlanning || pilot.enrollment != nil) && preferences.askAfterTicking && activity.needsFeedback
     }
 
     /// Saves a change to an archived week (completing an older task from Progress or the syllabus) and logs it.
