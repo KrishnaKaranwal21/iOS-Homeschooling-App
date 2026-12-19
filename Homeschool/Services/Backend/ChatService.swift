@@ -33,13 +33,57 @@ enum ChatService {
         let senderID: UUID
         let body: String
         let createdAt: Date?
+        /// "text", "photo" or "voice"; photos and voice messages are files in the `chat-media` bucket.
+        var kind = "text"
+        var mediaPath: String? = nil
+        var mediaSeconds: Double? = nil
 
         enum CodingKeys: String, CodingKey {
-            case id, body
+            case id, body, kind
             case threadID = "thread_id"
             case senderID = "sender_id"
             case createdAt = "created_at"
+            case mediaPath = "media_path"
+            case mediaSeconds = "media_seconds"
         }
+
+        init(id: UUID, threadID: UUID, senderID: UUID, body: String, createdAt: Date?, kind: String = "text",
+             mediaPath: String? = nil, mediaSeconds: Double? = nil) {
+            self.id = id
+            self.threadID = threadID
+            self.senderID = senderID
+            self.body = body
+            self.createdAt = createdAt
+            self.kind = kind
+            self.mediaPath = mediaPath
+            self.mediaSeconds = mediaSeconds
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(UUID.self, forKey: .id)
+            threadID = try c.decode(UUID.self, forKey: .threadID)
+            senderID = try c.decode(UUID.self, forKey: .senderID)
+            body = try c.decode(String.self, forKey: .body)
+            createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt)
+            kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? "text"
+            mediaPath = try c.decodeIfPresent(String.self, forKey: .mediaPath)
+            mediaSeconds = try c.decodeIfPresent(Double.self, forKey: .mediaSeconds)
+        }
+    }
+
+    /// Uploads a photo (JPEG) or voice message (M4A) for a message; returns its path in the bucket.
+    static func uploadMedia(_ data: Data, thread: UUID, message: UUID, isVoice: Bool) async throws -> String {
+        guard let client else { throw URLError(.notConnectedToInternet) }
+        let path = "\(thread.uuidString.lowercased())/\(message.uuidString.lowercased()).\(isVoice ? "m4a" : "jpg")"
+        _ = try await client.storage.from("chat-media")
+            .upload(path, data: data, options: FileOptions(contentType: isVoice ? "audio/mp4" : "image/jpeg", upsert: true))
+        return path
+    }
+
+    static func downloadMedia(_ path: String) async throws -> Data {
+        guard let client else { throw URLError(.notConnectedToInternet) }
+        return try await client.storage.from("chat-media").download(path: path)
     }
 
     private struct NameRow: Decodable {

@@ -307,6 +307,19 @@ struct ChatDetailView: View {
                 if message.audioData != nil {
                     VoiceBubble(message: message, player: player)
                 }
+                if let path = message.mediaPath {
+                    // Still downloading from the server.
+                    let isVoice = path.hasSuffix(".m4a")
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text(isVoice ? "Voice message" : "Photo").scaledFont(14, maxScale: 1.2)
+                    }
+                    .foregroundStyle(Theme.secondary)
+                    .frame(width: isVoice ? 200 : 220, height: isVoice ? 44 : 160)
+                    .background(Theme.ink.opacity(0.05), in: .rect(cornerRadius: 16))
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(isVoice ? "Voice message, loading" : "Photo, loading")
+                }
                 if !message.text.isEmpty {
                     Text(message.text)
                         .scaledFont(17, maxScale: 1.3)

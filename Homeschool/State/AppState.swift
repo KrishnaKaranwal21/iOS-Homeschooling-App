@@ -102,6 +102,8 @@ final class AppState {
 
     /// Listens for new chat messages on the server while signed in there.
     @ObservationIgnored var liveChats: Task<Void, Never>?
+    @ObservationIgnored var liveRefreshPending = false
+    @ObservationIgnored var liveRefreshWantsCommunity = false
 
     /// Parents in Community: real profiles from the server once signed in there, else the sample parents.
     var communityParents: [Parent] = MockData.parents

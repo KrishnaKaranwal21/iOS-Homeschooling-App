@@ -11,6 +11,8 @@ struct ChatInfoView: View {
 
     @State private var confirmClear = false
     @State private var confirmExit = false
+    @State private var confirmReport = false
+    @State private var reportSent = false
     @State private var showAddMembers = false
     @State private var showLabels = false
 
@@ -82,6 +84,24 @@ struct ChatInfoView: View {
             }
 
             Button("Cancel", role: .cancel) {}
+        }
+        .confirmationDialog("Why are you reporting \(thread?.title ?? "this parent")?", isPresented: $confirmReport,
+                            titleVisibility: .visible) {
+            ForEach(["Harassment or bullying", "Inappropriate messages", "Spam or scam", "Safety concern about a child",
+                     "Something else"], id: \.self) { reason in
+                Button(reason) { report(reason) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The Learnook team will review this parent’s messages and profile. They won’t know who reported them.")
+        }
+        .alert("Thanks for telling us", isPresented: $reportSent) {
+            Button("Block \(thread?.title ?? "")", role: .destructive) {
+                if thread?.isBlocked == false { state.chats.toggleBlock(threadID) }
+            }
+            Button("Done", role: .cancel) {}
+        } message: {
+            Text("We’ll review your report. You can also block them so they can’t message you.")
         }
         .sheet(isPresented: $showAddMembers) {
             AddMembersSheet(threadID: threadID)
@@ -482,6 +502,16 @@ struct ChatInfoView: View {
                 .buttonStyle(.plain)
 
                 separator
+
+                if thread.partnerID != nil {
+                    Button { confirmReport = true } label: {
+                        row(icon: "exclamationmark.bubble", title: "Report \(thread.title)", trailing: nil,
+                            showsChevron: false, destructive: true)
+                    }
+                    .buttonStyle(.plain)
+
+                    separator
+                }
             }
 
             Button {
@@ -500,6 +530,16 @@ struct ChatInfoView: View {
                 )
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    private func report(_ reason: String) {
+        guard let partner = thread?.partnerID else { return }
+        Task {
+            do {
+                try await SafetyService.report(.profile, id: partner, reason: reason)
+                reportSent = true
+            } catch { print("Learnook safety: report failed: \(error)") }
         }
     }
 

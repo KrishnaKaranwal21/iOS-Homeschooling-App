@@ -357,7 +357,26 @@ final class ChatStore {
 
     func toggleMute(_ id: ChatThread.ID) { update(id) { $0.isMuted.toggle() } }
     func togglePin(_ id: ChatThread.ID) { update(id) { $0.isPinned.toggle() } }
-    func toggleBlock(_ id: ChatThread.ID) { update(id) { $0.isBlocked.toggle() } }
+    func toggleBlock(_ id: ChatThread.ID) {
+        update(id) { $0.isBlocked.toggle() }
+        // A real parent is blocked on the server too: hidden from each other, and no messages either way.
+        guard let thread = threads.first(where: { $0.id == id }), let partner = thread.partnerID,
+              AuthService.currentUserID != nil else { return }
+        let block = thread.isBlocked
+        Task {
+            do { if block { try await SafetyService.block(partner) } else { try await SafetyService.unblock(partner) } }
+            catch { print("Learnook safety: block failed: \(error)") }
+        }
+    }
+
+    /// Server blocks shown on this phone's chats (a block made on another phone, or before reinstalling).
+    func applyBlocks(_ blocked: Set<UUID>) {
+        for index in threads.indices {
+            guard let partner = threads[index].partnerID else { continue }
+            let isBlocked = blocked.contains(partner)
+            if threads[index].isBlocked != isBlocked { threads[index].isBlocked = isBlocked }
+        }
+    }
     func clear(_ id: ChatThread.ID) { update(id) { $0.messages = []; $0.unreadCount = 0; $0.markedUnread = false } }
 
     func delete(_ id: ChatThread.ID) {
@@ -392,8 +411,17 @@ final class ChatStore {
                 let body = message.text.isEmpty
                     ? (message.audioData != nil ? "🎤 Voice message" : "📷 Photo") : message.text
                 do {
+                    // Photos and voice messages: the file goes up first, then the message that points to it.
+                    var kind = "text", path: String? = nil, seconds: Double? = nil
+                    if let audio = message.audioData {
+                        kind = "voice"; seconds = message.audioDuration
+                        path = try await ChatService.uploadMedia(audio, thread: remote, message: message.id, isVoice: true)
+                    } else if let image = message.image {
+                        kind = "photo"
+                        path = try await ChatService.uploadMedia(image.data, thread: remote, message: message.id, isVoice: false)
+                    }
                     try await ChatService.send(.init(id: message.id, threadID: remote, senderID: me, body: body,
-                                                     createdAt: nil))
+                                                     createdAt: nil, kind: kind, mediaPath: path, mediaSeconds: seconds))
                     self.setStatus(.delivered, for: message.id, in: id)
                 } catch {
                     print("Learnook chats: sending failed: \(error)")
@@ -483,9 +511,17 @@ final class ChatStore {
             let messages = snapshot.messages.filter { $0.threadID == remote.id }.map { row -> ChatMessage in
                 let date = row.createdAt ?? .now
                 let mine = row.senderID == me
-                return ChatMessage(id: row.id, text: row.body, date: date, isMine: mine,
-                                   sender: remote.isGroup && !mine ? snapshot.names[row.senderID] : nil,
-                                   status: mine && date <= othersRead ? .read : .delivered, senderID: row.senderID)
+                // A photo or voice message without a caption shows only the photo or player.
+                let placeholder = (row.kind == "photo" && row.body == "📷 Photo")
+                    || (row.kind == "voice" && row.body == "🎤 Voice message")
+                var message = ChatMessage(id: row.id, text: placeholder ? "" : row.body, date: date, isMine: mine,
+                                          sender: remote.isGroup && !mine ? snapshot.names[row.senderID] : nil,
+                                          status: mine && date <= othersRead ? .read : .delivered, senderID: row.senderID)
+                if row.kind != "text", let path = row.mediaPath {
+                    message.mediaPath = path
+                    message.audioDuration = row.mediaSeconds ?? 0
+                }
+                return message
             }
             let partnerName = partner.flatMap { snapshot.names[$0] }
             let index = updated.firstIndex { $0.remoteID == remote.id }
@@ -502,9 +538,18 @@ final class ChatStore {
             chat.partnerID = partner
             chat.title = remote.isGroup ? remote.title : (partnerName ?? chat.title)
             if remote.isGroup { chat.members = others.compactMap { snapshot.names[$0.memberID] } }
+            // Photos and voice messages already on this phone are kept, so each file downloads once.
+            let media = Dictionary(chat.messages.filter { $0.image != nil || $0.audioData != nil }.map { ($0.id, $0) },
+                                   uniquingKeysWith: { first, _ in first })
             chat.messages = (messages + pending).sorted { $0.date < $1.date }.map { message in
                 var copy = message
                 copy.isStarred = starred.contains(message.id)
+                if let local = media[message.id] {
+                    copy.image = local.image
+                    copy.audioData = local.audioData
+                    if local.audioDuration > 0 { copy.audioDuration = local.audioDuration }
+                    copy.mediaPath = nil
+                }
                 return copy
             }
             chat.unreadCount = messages.filter { !$0.isMine && $0.date > myLastRead }.count
@@ -515,6 +560,23 @@ final class ChatStore {
         }
         threads = updated
         return arrived
+    }
+
+    /// Downloads photos and voice messages that are only on the server yet, newest first.
+    func downloadMedia() async {
+        let waiting = threads.flatMap { thread in
+            thread.messages.filter { $0.mediaPath != nil }.map { (thread.id, $0) }
+        }.sorted { $0.1.date > $1.1.date }
+        for (threadID, message) in waiting.prefix(40) {
+            guard let path = message.mediaPath,
+                  let data = try? await ChatService.downloadMedia(path) else { continue }
+            update(threadID) { thread in
+                guard let index = thread.messages.firstIndex(where: { $0.id == message.id }) else { return }
+                if path.hasSuffix(".m4a") { thread.messages[index].audioData = data }
+                else { thread.messages[index].image = PickedImage(data: data) }
+                thread.messages[index].mediaPath = nil
+            }
+        }
     }
 
     /// Opens the chat with an event host, creating it the first time.

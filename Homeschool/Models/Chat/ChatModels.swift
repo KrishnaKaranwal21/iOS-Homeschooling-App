@@ -22,6 +22,8 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     var isStarred = false
     /// The sender's id on the server, for chats that live there.
     var senderID: UUID? = nil
+    /// Where a photo or voice message is kept on the server, until it has been downloaded to this phone.
+    var mediaPath: String? = nil
 }
 
 // MARK: - ChatThread

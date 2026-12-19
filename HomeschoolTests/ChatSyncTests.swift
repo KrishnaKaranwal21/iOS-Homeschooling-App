@@ -60,4 +60,48 @@ final class ChatSyncTests: XCTestCase {
         XCTAssertEqual(store.threads[0].unreadCount, 0, "Read up to after Asha's message")
         XCTAssertEqual(again.count, 0)
     }
+
+    func testPhotosWaitForDownloadAndAreKeptOnceDownloaded() {
+        let account = "unit-test-\(UUID().uuidString)"
+        let store = ChatStore(account: account)
+        defer { LocalArchive.remove("chats", account: account) }
+        let photo = ChatService.MessageRow(id: UUID(), threadID: thread, senderID: asha, body: "📷 Photo",
+                                           createdAt: Date(timeIntervalSince1970: 100), kind: "photo",
+                                           mediaPath: "\(thread)/x.jpg")
+        let voice = ChatService.MessageRow(id: UUID(), threadID: thread, senderID: asha, body: "🎤 Voice message",
+                                           createdAt: Date(timeIntervalSince1970: 200), kind: "voice",
+                                           mediaPath: "\(thread)/y.m4a", mediaSeconds: 4)
+        store.mergeRemote(snapshot([photo, voice]), me: me)
+        var messages = store.threads[0].messages
+        XCTAssertEqual(messages.map(\.text), ["", ""], "No placeholder text under the photo or player")
+        XCTAssertEqual(messages.map(\.mediaPath), ["\(thread)/x.jpg", "\(thread)/y.m4a"])
+        XCTAssertEqual(messages[1].audioDuration, 4)
+
+        // Once downloaded, the next merge keeps the file instead of downloading again.
+        store.threads[0].messages[1].audioData = Data([1, 2, 3])
+        store.threads[0].messages[1].mediaPath = nil
+        store.mergeRemote(snapshot([photo, voice]), me: me)
+        messages = store.threads[0].messages
+        XCTAssertEqual(messages[1].audioData, Data([1, 2, 3]))
+        XCTAssertNil(messages[1].mediaPath)
+        XCTAssertNotNil(messages[0].mediaPath, "The photo still waits")
+    }
+
+    func testServerBlocksShowOnTheChat() {
+        let account = "unit-test-\(UUID().uuidString)"
+        let store = ChatStore(account: account)
+        defer { LocalArchive.remove("chats", account: account) }
+        store.mergeRemote(snapshot([message(from: asha, "Hi", at: 1)]), me: me)
+        store.applyBlocks([asha])
+        XCTAssertTrue(store.threads[0].isBlocked)
+        store.applyBlocks([])
+        XCTAssertFalse(store.threads[0].isBlocked)
+    }
+
+    func testOldServerMessagesWithoutAKindAreText() throws {
+        let json = #"{"id":"\#(UUID())","thread_id":"\#(thread)","sender_id":"\#(asha)","body":"Hi"}"#
+        let row = try JSONDecoder().decode(ChatService.MessageRow.self, from: Data(json.utf8))
+        XCTAssertEqual(row.kind, "text")
+        XCTAssertNil(row.mediaPath)
+    }
 }

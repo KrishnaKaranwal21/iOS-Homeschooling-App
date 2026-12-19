@@ -195,7 +195,9 @@ struct ReportEventSheet: View {
                     TextField("Add details (optional)", text: $details, axis: .vertical)
                         .lineLimit(4...8)
                 } header: { Text("More information") } footer: {
-                    Text("Reports are currently saved on this device. They aren’t sent to an organizer or moderation team.")
+                    Text(AuthService.currentUserID != nil
+                         ? "Reports go to the Learnook team for review. The host won’t know who reported."
+                         : "Reports are currently saved on this device. They aren’t sent to an organizer or moderation team.")
                 }
                 Section {
                     Button("Save report", action: saveReport)
@@ -225,6 +227,11 @@ struct ReportEventSheet: View {
             reports.append(EventReport(eventKey: event.storageKey, eventTitle: event.title,
                 reason: reason, details: details.trimmingCharacters(in: .whitespacesAndNewlines), createdAt: .now))
             storedReports = try JSONEncoder().encode(reports)
+            if AuthService.currentUserID != nil {
+                let text = details.trimmingCharacters(in: .whitespacesAndNewlines)
+                let id = event.id
+                Task { try? await SafetyService.report(.event, id: id, reason: reason.rawValue, details: text) }
+            }
             onSaved()
         } catch { saveError = true }
     }
