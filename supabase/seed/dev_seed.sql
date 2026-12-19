@@ -1,5 +1,5 @@
 -- Learnook DEV sample data. Run on the dev project only (learnook dev), never on production.
--- Safe to run again: everything uses fixed ids and skips rows that already exist.
+-- Safe to run again: everything uses fixed ids; running it again repairs sample text and skips everything else.
 -- Sample parents sign in with no password and are marked as sample accounts (email ends in @sample.learnook.test).
 -- At the end, every real account is connected to a few sample parents, gets past chats with them, and
 -- real accounts already connected to each other get a past chat too.
@@ -318,7 +318,8 @@ SRM Nagar, Potheri', 'India', 'Ages 8–14', 'required',
   'Build small routines that stick. A relaxed, hands-on morning of habit games and a simple plan to try at home.
 
 Explore how everyday routines can support your child’s learning. Through habit games and shared ideas, think about the small steps your family can practise together. Bring your questions and leave with a simple routine to try at home.', '[]'::jsonb, 200, 'book', 'cover-habit')
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('ca85b658-abbc-5565-b3b1-15ace464c5f5', 'cf243320-8a1f-5f03-9dff-5ee02c878ace', 'Curious Minds Club', 'Workshop host', 'Little Scientists'' Lab', 'Study', 'Workshop',
@@ -327,7 +328,8 @@ Potheri', 'India', 'Ages 6–10', 'optional',
   'Big discoveries for little explorers. Join a hands-on science session built around curiosity and simple experiments you can repeat at home.
 
 Encourage your child to ask questions, notice what changes and share what they discover. The focus is on exploring ideas together and making room for the next “why?” rather than rushing to an answer.', '[]'::jsonb, null, 'book', 'cover-science')
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('1e37498e-e0cd-550b-8db3-5664e897f92e', 'f020009d-adde-58d8-a9bd-2260cbe12748', 'Makers Circle', 'Workshop host', 'Clay & create', 'Art', 'Workshop',
@@ -336,7 +338,8 @@ Potheri', 'India', 'Ages 12+', 'dropOffOnly',
   'Shape, press and paint your own clay pieces in a relaxed, hands-on workshop. All materials are provided.
 
 Explore what you can make with your hands, try different shapes and give your creation its own personality. This session is a chance to experiment, enjoy the process and create something that feels like yours.', '[]'::jsonb, 350, 'paintpalette', 'cover-clay')
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('c1dc7fe7-b4d0-5c42-a3e7-16ca71eadce0', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host', 'Nature explorers', 'Nature', 'Gathering',
@@ -345,7 +348,8 @@ Potheri', 'India', 'Family friendly', 'required',
   'Join us for a family-friendly walk and a little time discovering the world outside. Bring along the items your family needs for a comfortable outing.
 
 Slow down, look closely and share what catches your child’s attention along the way. There is room for curious questions, small discoveries and getting to know other families while you explore together.', '[]'::jsonb, null, 'leaf', 'cover-nature')
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('1e7ca1ed-3dfa-5e67-b844-e3eb097ca09f', '5a22376b-4be5-59fc-8e87-bc4a7d9b2382', 'Code Kids Chennai', 'Parent host', 'Little Coders Meetup', 'Study', 'Gathering',
@@ -354,7 +358,8 @@ Guduvanchery', 'India', 'Ages 10+', 'dropOffOnly',
   'Show what you are building, swap ideas and try a new puzzle together at Little Coders Meetup. A gathering for curious learners who enjoy making things with code.
 
 Bring your questions and the ideas you would like to explore. Share your approach, hear how others think through a problem and enjoy the process of building and learning alongside one another.', '[]'::jsonb, null, 'book', 'coder_kids')
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('a54adb4c-3b1a-51a8-95d3-b148f49189ed', 'fa729e5c-985e-53e0-8374-96665f3a71ab', 'Priya Raman', 'Parent host', 'Sketch & Colour Morning', 'Art', 'Gathering',
@@ -363,7 +368,8 @@ Guduvanchery', 'India', 'Ages 5–12', 'optional',
   'Bring a sketchbook and join other families for a relaxed morning of drawing and colouring outdoors. Pencils and paints are shared.
 
 There is no right or wrong here. Children draw what they see, swap ideas and enjoy making something together.', '[]'::jsonb, null, 'paintpalette', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('8f363283-eb9c-5ee5-bd34-e5e0d3d5ddb0', 'f2c3759d-03f8-5712-8365-453c854586db', 'Beat Street Studio', 'Workshop host', 'Rhythm & Drums Workshop', 'Music', 'Workshop',
@@ -372,7 +378,8 @@ Potheri', 'India', 'Ages 7–14', 'dropOffOnly',
   'Learn simple beats, clapping patterns and group rhythms on hand drums. No experience needed, and instruments are provided.
 
 By the end of the session the group plays a short piece together.', '[]'::jsonb, 300, 'music.note', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('2d773f99-521f-5cbb-b4df-476becb881fc', '0f168bcc-6ee6-5436-84c6-bb641e934cb3', 'Rohan Mehta', 'Parent host', 'Sunday Cricket & Games', 'Sports', 'Gathering',
@@ -381,7 +388,8 @@ Potheri', 'India', 'Ages 8–15', 'optional',
   'A friendly morning of cricket and relay games for homeschooled children. Teams are mixed by age so everyone gets a turn.
 
 Bring water and a cap. Parents are welcome to cheer from the side.', '[]'::jsonb, null, 'figure.run', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('011bdf12-9558-5bb3-b562-e116804b561a', '4eb6d140-dfd3-5238-abe5-11d2a055fd64', 'Learn Together Online', 'Parent host', 'Maths Games Club', 'Study', 'Gathering',
@@ -389,7 +397,8 @@ values ('011bdf12-9558-5bb3-b562-e116804b561a', '4eb6d140-dfd3-5238-abe5-11d2a05
   'An online hour of puzzles, number games and friendly challenges. Join from home with a pencil and paper.
 
 Children work in small groups and share how they solved each puzzle.', '[]'::jsonb, null, 'book', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('edb99b6b-295b-5842-a703-9922b7316502', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host', 'Pond Life Walk', 'Nature', 'Gathering',
@@ -398,7 +407,8 @@ Chengalpattu', 'India', 'Family friendly', 'required',
   'A slow walk around the lake to look for frogs, dragonflies and water plants. Bring a notebook to record what you find.
 
 We stop often, so little legs are welcome.', '[]'::jsonb, null, 'leaf', 'PondLifeWalk')
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('1186f28a-fff1-5994-9ae3-0206d87cb693', 'f020009d-adde-58d8-a9bd-2260cbe12748', 'Makers Circle', 'Workshop host', 'Watercolour for Beginners', 'Art', 'Workshop',
@@ -407,7 +417,8 @@ Tambaram', 'India', 'Ages 9+', 'dropOffOnly',
   'Learn wet-on-wet washes, simple blending and how to paint a sky. Paper, paints and brushes are provided.
 
 Everyone takes home a finished painting.', '[]'::jsonb, 400, 'paintpalette', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('753cccb5-c837-522d-9ba9-8266a0e28582', 'cf243320-8a1f-5f03-9dff-5ee02c878ace', 'Curious Minds Club', 'Workshop host', 'Science at Home: Kitchen Chemistry', 'Study', 'Workshop',
@@ -415,7 +426,8 @@ values ('753cccb5-c837-522d-9ba9-8266a0e28582', 'cf243320-8a1f-5f03-9dff-5ee02c8
   'Try safe experiments with things you already have in the kitchen, guided live by a science teacher. A short list of items is shared after you register.
 
 Children predict, test and talk about what they see.', '[]'::jsonb, 150, 'book', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('3006646f-38a6-57b7-b207-5bc93774e022', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'Meera Iyer', 'Parent host', 'Family Singalong', 'Music', 'Gathering',
@@ -424,7 +436,8 @@ Guduvanchery', 'India', 'All ages', 'required',
   'Sing, clap and play along with simple instruments. Bring a favourite song to share if you like.
 
 A gentle evening for families to meet and make music together.', '[]'::jsonb, null, 'music.note', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('02613ed8-4d4e-5c29-902f-696506b20064', '0fd75f89-4563-5b9f-9157-f4e7dc4219dc', 'Smash Academy', 'Workshop host', 'Badminton Skills Camp', 'Sports', 'Workshop',
@@ -433,7 +446,8 @@ Maraimalai Nagar', 'India', 'Ages 8–14', 'dropOffOnly',
   'A coached session on grip, footwork and basic rallies, with short games at the end. Rackets are available to borrow.
 
 Suitable for beginners.', '[]'::jsonb, 250, 'figure.run', 'badminton_skills')
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('b3c6d43b-4c3e-5c30-8589-061cc6ae8a19', 'f9516e30-fee3-5f81-b2e3-80d349e8b2e9', 'Anita Varghese', 'Parent host', 'Reading Circle: Short Stories', 'Study', 'Gathering',
@@ -442,7 +456,8 @@ Potheri', 'India', 'Ages 7–12', 'optional',
   'Each child brings a short story or picks one from the shelf, reads a page aloud and talks about their favourite part.
 
 A calm, friendly hour for readers of every level.', '[]'::jsonb, null, 'book', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('94e47cd6-58f3-58bb-a3d8-c822f9631516', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host', 'Butterfly Garden Visit', 'Nature', 'Gathering',
@@ -451,28 +466,32 @@ Tambaram', 'India', 'Family friendly', 'required',
   'Explore a garden full of butterflies and flowering plants. We learn to tell a few common species apart and sketch our favourites.
 
 Wear a hat and bring water.', '[]'::jsonb, 100, 'leaf', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('c9720f6d-e8fb-5e02-a0bb-825cd0ed09b6', 'cf243320-8a1f-5f03-9dff-5ee02c878ace', 'Curious Minds Club', 'Workshop host', 'Mini Science Fair', 'Study', 'Gathering',
   '2026-12-27T10:00:00+05:30', '2026-12-27T13:00:00+05:30', 'inPerson', 'Potheri', 'Community Hall
 Potheri', 'India', 'Ages 7–13', 'required',
   'A fun science fair where children presented their experiments, explored simple scientific concepts and learned from one another.', '[]'::jsonb, null, 'flask', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('f8ba6ddd-b14e-5336-b280-a3f984dcf56b', 'f020009d-adde-58d8-a9bd-2260cbe12748', 'Makers Circle', 'Workshop host', 'Creative Art & Craft Day', 'Art', 'Workshop',
   '2027-01-03T10:00:00+05:30', '2027-01-03T12:00:00+05:30', 'inPerson', 'Potheri', 'Studio 4
 Potheri', 'India', 'Ages 6–12', 'optional',
   'A creative morning filled with painting, paper crafts and hands-on activities.', '[]'::jsonb, null, 'paintpalette', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('32632cbe-1995-5d1e-bcb3-7eb86257a727', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host', 'Nature Discovery Walk', 'Nature', 'Gathering',
   '2027-01-11T07:00:00+05:30', '2027-01-11T09:00:00+05:30', 'inPerson', 'Potheri', 'Riverside Park
 Potheri', 'India', 'Family friendly', 'required',
   'Families explored local plants, insects and birds during a guided nature walk.', '[]'::jsonb, null, 'leaf', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
   location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
 values ('5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '7b16e01b-b275-54b2-bbde-98fe0864ee9c', 'Asha Patel', 'Parent host', 'Backyard Bird Watch', 'Nature', 'Gathering',
@@ -481,12 +500,13 @@ Potheri', 'India', 'Ages 6–12', 'required',
   'An early-morning walk to spot and sketch local birds. We share binoculars and a simple bird checklist.
 
 Take your time observing the birds around you and recording what you notice in your notebook. Families can compare discoveries, ask questions and enjoy a gentle start to the day outdoors. Check the FAQs below for what to bring and the rainy-day plan.', '[{"question": "What should we bring?", "answer": "Water, a hat and a notebook. Binoculars are shared, but bring your own if you have a pair."}, {"question": "What if it rains?", "answer": "We move to the community hall next door and look at bird photos and nests instead."}]'::jsonb, null, 'leaf', null)
-on conflict (id) do nothing;
+on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
+  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 
 -- 4. Bookings by sample parents (so places show as taken) and questions to hosts
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('1579a488-5b9e-5b43-a7d2-5f93a7d3ef81', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', '{"parentName": "Sara Patel", "email": "", "mobile": "", "childName": "Arya", "childAge": "13", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('1579a488-5b9e-5b43-a7d2-5f93a7d3ef81', '68c5f3e7-b379-5775-9ecb-18a813561771', '{"parentName": "Daniel", "email": "", "mobile": "", "childName": "Leo", "childAge": "11", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
-insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('c3571480-8ae4-5e1a-a05a-c47c1cf73b06', '1579a488-5b9e-5b43-a7d2-5f93a7d3ef81', '4729c7fa-35ff-5641-8360-4e07a47d17fc', 'Rahul Menon', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do nothing;
+insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('c3571480-8ae4-5e1a-a05a-c47c1cf73b06', '1579a488-5b9e-5b43-a7d2-5f93a7d3ef81', '4729c7fa-35ff-5641-8360-4e07a47d17fc', 'Rahul Menon', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do update set question = excluded.question, answer = excluded.answer;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('ca85b658-abbc-5565-b3b1-15ace464c5f5', '6480f61c-d210-5f48-96f4-607ff0a81795', '{"parentName": "Sneha", "email": "", "mobile": "", "childName": "Noah", "childAge": "7", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('ca85b658-abbc-5565-b3b1-15ace464c5f5', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', '{"parentName": "Meera Iyer", "email": "", "mobile": "", "childName": "Kabir", "childAge": "10", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('ca85b658-abbc-5565-b3b1-15ace464c5f5', '4729c7fa-35ff-5641-8360-4e07a47d17fc', '{"parentName": "Rahul Menon", "email": "", "mobile": "", "childName": "Diya", "childAge": "9", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
@@ -499,7 +519,7 @@ insert into public.event_bookings (event_id, parent_id, registrant, places, acco
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('c1dc7fe7-b4d0-5c42-a3e7-16ca71eadce0', '16a60d62-4ca4-5b6a-b3fe-e918f198ef78', '{"parentName": "Amit Deshmukh", "email": "", "mobile": "", "childName": "Veer", "childAge": "9", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('c1dc7fe7-b4d0-5c42-a3e7-16ca71eadce0', 'e1d1a811-f99f-52e0-aaa7-5eae3d60b109', '{"parentName": "Pooja Kulkarni", "email": "", "mobile": "", "childName": "Anvi", "childAge": "8", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('c1dc7fe7-b4d0-5c42-a3e7-16ca71eadce0', '68c74ac3-7b64-5939-821f-3ca1d1b679d6', '{"parentName": "Maria D’Souza", "email": "", "mobile": "", "childName": "Liam", "childAge": "9", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
-insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('8c43e8f1-3053-5e19-8e48-e8e7b53ecfd4', 'c1dc7fe7-b4d0-5c42-a3e7-16ca71eadce0', '8a232bc0-4432-5b24-89d8-4f4efc4bee98', 'Nisha Verma', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do nothing;
+insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('8c43e8f1-3053-5e19-8e48-e8e7b53ecfd4', 'c1dc7fe7-b4d0-5c42-a3e7-16ca71eadce0', '8a232bc0-4432-5b24-89d8-4f4efc4bee98', 'Nisha Verma', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do update set question = excluded.question, answer = excluded.answer;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('1e7ca1ed-3dfa-5e67-b844-e3eb097ca09f', 'e1d1a811-f99f-52e0-aaa7-5eae3d60b109', '{"parentName": "Pooja Kulkarni", "email": "", "mobile": "", "childName": "Anvi", "childAge": "8", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('1e7ca1ed-3dfa-5e67-b844-e3eb097ca09f', '68c74ac3-7b64-5939-821f-3ca1d1b679d6', '{"parentName": "Maria D’Souza", "email": "", "mobile": "", "childName": "Liam", "childAge": "9", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('1e7ca1ed-3dfa-5e67-b844-e3eb097ca09f', '39ce2038-957d-55e9-8f51-fb4e19a8a00a', '{"parentName": "Rohan Naik", "email": "", "mobile": "", "childName": "Siya", "childAge": "7", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
@@ -511,7 +531,7 @@ insert into public.event_bookings (event_id, parent_id, registrant, places, acco
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('8f363283-eb9c-5ee5-bd34-e5e0d3d5ddb0', '952a2cd5-d18c-5c43-bb6b-20d29626f0f1', '{"parentName": "Neha Sharma", "email": "", "mobile": "", "childName": "Ira", "childAge": "11", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('8f363283-eb9c-5ee5-bd34-e5e0d3d5ddb0', '915ef936-ffed-5750-8f8e-ea9b39990702', '{"parentName": "Vikram Singh", "email": "", "mobile": "", "childName": "Kabir", "childAge": "8", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('8f363283-eb9c-5ee5-bd34-e5e0d3d5ddb0', '318eb2bf-f3d8-5a27-beca-574a7c9efa5d', '{"parentName": "Aditi Joshi", "email": "", "mobile": "", "childName": "Myra", "childAge": "9", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
-insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('cd614c5e-3035-516e-8a73-9de809aaa541', '8f363283-eb9c-5ee5-bd34-e5e0d3d5ddb0', '16a60d62-4ca4-5b6a-b3fe-e918f198ef78', 'Amit Deshmukh', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do nothing;
+insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('cd614c5e-3035-516e-8a73-9de809aaa541', '8f363283-eb9c-5ee5-bd34-e5e0d3d5ddb0', '16a60d62-4ca4-5b6a-b3fe-e918f198ef78', 'Amit Deshmukh', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do update set question = excluded.question, answer = excluded.answer;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('2d773f99-521f-5cbb-b4df-476becb881fc', 'fe4090ce-1738-552e-b8b5-220dc6460846', '{"parentName": "Srinivas Reddy", "email": "", "mobile": "", "childName": "Aditya", "childAge": "13", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('2d773f99-521f-5cbb-b4df-476becb881fc', 'b1c59747-9057-5a25-947e-2d8755eccabf', '{"parentName": "Emma Clarke", "email": "", "mobile": "", "childName": "Oliver", "childAge": "8", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('2d773f99-521f-5cbb-b4df-476becb881fc', '524b1322-726d-56ae-91c9-37810d4aeb2c', '{"parentName": "Wei Tan", "email": "", "mobile": "", "childName": "Mei", "childAge": "7", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
@@ -527,7 +547,7 @@ insert into public.event_bookings (event_id, parent_id, registrant, places, acco
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('edb99b6b-295b-5842-a703-9922b7316502', 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9', '{"parentName": "Divya Raman", "email": "", "mobile": "", "childName": "Aarav", "childAge": "12", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('edb99b6b-295b-5842-a703-9922b7316502', '02d3faa9-a9a8-5df2-ba4b-b853ebf492f3', '{"parentName": "Karthik Subramanian", "email": "", "mobile": "", "childName": "Isha", "childAge": "6", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('edb99b6b-295b-5842-a703-9922b7316502', '8a232bc0-4432-5b24-89d8-4f4efc4bee98', '{"parentName": "Nisha Verma", "email": "", "mobile": "", "childName": "Rohan", "childAge": "14", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
-insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('05242156-7f2b-5c98-b02f-0574d69388fb', 'edb99b6b-295b-5842-a703-9922b7316502', '39ce2038-957d-55e9-8f51-fb4e19a8a00a', 'Rohan Naik', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do nothing;
+insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('05242156-7f2b-5c98-b02f-0574d69388fb', 'edb99b6b-295b-5842-a703-9922b7316502', '39ce2038-957d-55e9-8f51-fb4e19a8a00a', 'Rohan Naik', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do update set question = excluded.question, answer = excluded.answer;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('1186f28a-fff1-5994-9ae3-0206d87cb693', 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9', '{"parentName": "Divya Raman", "email": "", "mobile": "", "childName": "Aarav", "childAge": "12", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('1186f28a-fff1-5994-9ae3-0206d87cb693', '02d3faa9-a9a8-5df2-ba4b-b853ebf492f3', '{"parentName": "Karthik Subramanian", "email": "", "mobile": "", "childName": "Isha", "childAge": "6", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('753cccb5-c837-522d-9ba9-8266a0e28582', '408967ee-4d7f-5ffc-9e6d-f0423c582ae0', '{"parentName": "Farah Khan", "email": "", "mobile": "", "childName": "Zaid", "childAge": "7", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
@@ -537,7 +557,7 @@ insert into public.event_bookings (event_id, parent_id, registrant, places, acco
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('3006646f-38a6-57b7-b207-5bc93774e022', '68c74ac3-7b64-5939-821f-3ca1d1b679d6', '{"parentName": "Maria D’Souza", "email": "", "mobile": "", "childName": "Liam", "childAge": "9", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('3006646f-38a6-57b7-b207-5bc93774e022', '39ce2038-957d-55e9-8f51-fb4e19a8a00a', '{"parentName": "Rohan Naik", "email": "", "mobile": "", "childName": "Siya", "childAge": "7", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('3006646f-38a6-57b7-b207-5bc93774e022', 'aac52d44-46c6-5483-8a5f-ac77a5a83a97', '{"parentName": "Anita Fernandes", "email": "", "mobile": "", "childName": "Noel", "childAge": "12", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
-insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('410070ce-a192-5d54-8bed-f8f76846cc4e', '3006646f-38a6-57b7-b207-5bc93774e022', '1d7792c4-c69b-516f-94d3-a1d9770fb28d', 'Lakshmi Rao', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do nothing;
+insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('410070ce-a192-5d54-8bed-f8f76846cc4e', '3006646f-38a6-57b7-b207-5bc93774e022', '1d7792c4-c69b-516f-94d3-a1d9770fb28d', 'Lakshmi Rao', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do update set question = excluded.question, answer = excluded.answer;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('02613ed8-4d4e-5c29-902f-696506b20064', 'aac52d44-46c6-5483-8a5f-ac77a5a83a97', '{"parentName": "Anita Fernandes", "email": "", "mobile": "", "childName": "Noel", "childAge": "12", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('02613ed8-4d4e-5c29-902f-696506b20064', '8bffa290-7c09-5202-9d8d-35cb3e65b2f3', '{"parentName": "Suresh Gowda", "email": "", "mobile": "", "childName": "Anika", "childAge": "10", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('02613ed8-4d4e-5c29-902f-696506b20064', '1d7792c4-c69b-516f-94d3-a1d9770fb28d', '{"parentName": "Lakshmi Rao", "email": "", "mobile": "", "childName": "Vihaan", "childAge": "6", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
@@ -551,7 +571,7 @@ insert into public.event_bookings (event_id, parent_id, registrant, places, acco
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('b3c6d43b-4c3e-5c30-8589-061cc6ae8a19', '524b1322-726d-56ae-91c9-37810d4aeb2c', '{"parentName": "Wei Tan", "email": "", "mobile": "", "childName": "Mei", "childAge": "7", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('94e47cd6-58f3-58bb-a3d8-c822f9631516', 'fe4090ce-1738-552e-b8b5-220dc6460846', '{"parentName": "Srinivas Reddy", "email": "", "mobile": "", "childName": "Aditya", "childAge": "13", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('94e47cd6-58f3-58bb-a3d8-c822f9631516', 'b1c59747-9057-5a25-947e-2d8755eccabf', '{"parentName": "Emma Clarke", "email": "", "mobile": "", "childName": "Oliver", "childAge": "8", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
-insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('492349aa-cde1-5101-9517-b8c2fd357f60', '94e47cd6-58f3-58bb-a3d8-c822f9631516', '318eb2bf-f3d8-5a27-beca-574a7c9efa5d', 'Aditi Joshi', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do nothing;
+insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('492349aa-cde1-5101-9517-b8c2fd357f60', '94e47cd6-58f3-58bb-a3d8-c822f9631516', '318eb2bf-f3d8-5a27-beca-574a7c9efa5d', 'Aditi Joshi', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do update set question = excluded.question, answer = excluded.answer;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('c9720f6d-e8fb-5e02-a0bb-825cd0ed09b6', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', '{"parentName": "Sara Patel", "email": "", "mobile": "", "childName": "Arya", "childAge": "13", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('c9720f6d-e8fb-5e02-a0bb-825cd0ed09b6', '68c5f3e7-b379-5775-9ecb-18a813561771', '{"parentName": "Daniel", "email": "", "mobile": "", "childName": "Leo", "childAge": "11", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('c9720f6d-e8fb-5e02-a0bb-825cd0ed09b6', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', '{"parentName": "Preeti", "email": "", "mobile": "", "childName": "Ananya", "childAge": "8", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
@@ -564,16 +584,16 @@ insert into public.event_bookings (event_id, parent_id, registrant, places, acco
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('32632cbe-1995-5d1e-bcb3-7eb86257a727', '8a232bc0-4432-5b24-89d8-4f4efc4bee98', '{"parentName": "Nisha Verma", "email": "", "mobile": "", "childName": "Rohan", "childAge": "14", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('32632cbe-1995-5d1e-bcb3-7eb86257a727', '408967ee-4d7f-5ffc-9e6d-f0423c582ae0', '{"parentName": "Farah Khan", "email": "", "mobile": "", "childName": "Zaid", "childAge": "7", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('32632cbe-1995-5d1e-bcb3-7eb86257a727', '6575cc14-4f05-5648-be31-26529bbf08d3', '{"parentName": "Priya Nair", "email": "", "mobile": "", "childName": "Tara", "childAge": "11", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
-insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('c561d1ab-5962-5efb-bbe7-9c6abb200780', '32632cbe-1995-5d1e-bcb3-7eb86257a727', '524b1322-726d-56ae-91c9-37810d4aeb2c', 'Wei Tan', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do nothing;
+insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('c561d1ab-5962-5efb-bbe7-9c6abb200780', '32632cbe-1995-5d1e-bcb3-7eb86257a727', '524b1322-726d-56ae-91c9-37810d4aeb2c', 'Wei Tan', 'Can siblings come along?', 'Yes, younger siblings are welcome with a parent.', now() - interval '1 hours', now() - interval '2 days') on conflict (id) do update set question = excluded.question, answer = excluded.answer;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '408967ee-4d7f-5ffc-9e6d-f0423c582ae0', '{"parentName": "Farah Khan", "email": "", "mobile": "", "childName": "Zaid", "childAge": "7", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '6575cc14-4f05-5648-be31-26529bbf08d3', '{"parentName": "Priya Nair", "email": "", "mobile": "", "childName": "Tara", "childAge": "11", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '16a60d62-4ca4-5b6a-b3fe-e918f198ef78', '{"parentName": "Amit Deshmukh", "email": "", "mobile": "", "childName": "Veer", "childAge": "9", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('5b6a23b4-2195-5171-a3a9-d81becbdcc9f', 'e1d1a811-f99f-52e0-aaa7-5eae3d60b109', '{"parentName": "Pooja Kulkarni", "email": "", "mobile": "", "childName": "Anvi", "childAge": "8", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '68c74ac3-7b64-5939-821f-3ca1d1b679d6', '{"parentName": "Maria D’Souza", "email": "", "mobile": "", "childName": "Liam", "childAge": "9", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
 insert into public.event_bookings (event_id, parent_id, registrant, places, accompanying) values ('5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '39ce2038-957d-55e9-8f51-fb4e19a8a00a', '{"parentName": "Rohan Naik", "email": "", "mobile": "", "childName": "Siya", "childAge": "7", "notes": ""}'::jsonb, 1, true) on conflict (event_id, parent_id) do nothing;
-insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('f5614186-3623-54b3-9133-29ed03b8e146', '5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'Sara Patel', 'Is the walk suitable for a 5 year old?', null, null, now() - interval '2 days') on conflict (id) do nothing;
-insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('4f49ce45-7be4-5252-8448-dd5ec0ad171d', '5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '68c5f3e7-b379-5775-9ecb-18a813561771', 'Daniel', 'Is there parking near the park entrance?', null, null, now() - interval '3 days') on conflict (id) do nothing;
-insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('38085620-0900-574a-944a-3050886be98d', '5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Preeti', 'Do we need to register siblings separately?', 'No, one registration covers siblings. Just add their names in the notes.', now() - interval '3 hours', now() - interval '4 days') on conflict (id) do nothing;
+insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('f5614186-3623-54b3-9133-29ed03b8e146', '5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'Sara Patel', 'Is the walk suitable for a 5 year old?', null, null, now() - interval '2 days') on conflict (id) do update set question = excluded.question, answer = excluded.answer;
+insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('4f49ce45-7be4-5252-8448-dd5ec0ad171d', '5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '68c5f3e7-b379-5775-9ecb-18a813561771', 'Daniel', 'Is there parking near the park entrance?', null, null, now() - interval '3 days') on conflict (id) do update set question = excluded.question, answer = excluded.answer;
+insert into public.event_questions (id, event_id, asker_id, asker_name, question, answer, answered_at, created_at) values ('38085620-0900-574a-944a-3050886be98d', '5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Preeti', 'Do we need to register siblings separately?', 'No, one registration covers siblings. Just add their names in the notes.', now() - interval '3 hours', now() - interval '4 days') on conflict (id) do update set question = excluded.question, answer = excluded.answer;
 
 -- 5. Sample parents connected to each other, with past chats
 insert into public.connections (requester_id, addressee_id, status) values ('2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', '68c5f3e7-b379-5775-9ecb-18a813561771', 'accepted') on conflict do nothing;
