@@ -69,6 +69,14 @@ extension EventDetailView {
                         HostQuestionRow(question: question) { answer, publish in
                             state.answerQuestion(question.id, on: current.id, answer: answer, publish: publish)
                         }
+                        .contextMenu {
+                            if AuthService.currentUserID != nil {
+                                Button("Report question", systemImage: "exclamationmark.bubble") {
+                                    reportedQuestionID = question.id
+                                    showReportQuestion = true
+                                }
+                            }
+                        }
                         if index < items.count - 1 {
                             Rectangle().fill(Theme.ink.opacity(0.06)).frame(height: 1)
                         }

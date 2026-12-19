@@ -46,6 +46,18 @@ extension AppState {
     }
 
     /// Prepends a notification so the newest local update appears first.
+    /// Blocks a real parent: hidden from each other on the server, and their chat on this phone is marked blocked.
+    func block(_ parent: Parent) {
+        communityParents.removeAll { $0.id == parent.id }
+        connectedParents.remove(parent.id)
+        requestedParents.remove(parent.id)
+        if let chat = chats.threads.first(where: { $0.partnerID == parent.id }), !chat.isBlocked {
+            chats.toggleBlock(chat.id)       // also blocks on the server
+        } else {
+            Task { try? await SafetyService.block(parent.id) }
+        }
+    }
+
     func addNotification(_ item: AppNotification) {
         notifications.insert(item, at: 0)
     }

@@ -11,6 +11,11 @@ struct ConnectView: View {
     var hidesConnectBar = false
 
     @Environment(\.openTab) private var openTab
+    @Environment(\.dismiss) private var dismiss
+    @State private var showReport = false
+    @State private var confirmBlock = false
+    /// Real parents (on the server) can be reported and blocked; sample parents can't.
+    private var isReal: Bool { AuthService.currentUserID != nil && !isPreview }
     private var requested: Bool { state.requestedParents.contains(parent.id) }
     private var connected: Bool { state.connectedParents.contains(parent.id) }
 
@@ -63,6 +68,28 @@ struct ConnectView: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !isPreview && !hidesConnectBar { connectBar }
+        }
+        .toolbar {
+            if isReal {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Report \(parent.firstName)", systemImage: "exclamationmark.bubble") { showReport = true }
+                        Button("Block \(parent.firstName)", systemImage: "nosign", role: .destructive) { confirmBlock = true }
+                    } label: {
+                        Image(systemName: "ellipsis.circle").accessibilityLabel("More")
+                    }
+                }
+            }
+        }
+        .reportDialog(isPresented: $showReport, subject: parent.firstName, target: .profile, id: parent.id)
+        .confirmationDialog("Block \(parent.firstName)?", isPresented: $confirmBlock, titleVisibility: .visible) {
+            Button("Block", role: .destructive) {
+                state.block(parent)
+                dismiss()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("You won’t see each other in Community or Gather, and neither of you can message the other.")
         }
     }
 

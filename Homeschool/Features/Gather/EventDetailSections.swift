@@ -233,13 +233,10 @@ struct EventPhotosSection: View {
                     return
                 }
 
-                guard !Task.isCancelled,
-                      canAddPhotos,
-                      let index = state.events.firstIndex(where: { $0.id == event.id })
-                else { return }
+                guard !Task.isCancelled, canAddPhotos else { return }
 
                 if let photo = PickedImage(data: image) {
-                    state.events[index].photos.append(photo)
+                    state.addGatherPhoto(photo, to: event.id)
                 }
 
                 errorMessage = nil

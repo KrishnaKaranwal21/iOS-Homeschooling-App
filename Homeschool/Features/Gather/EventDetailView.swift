@@ -7,6 +7,8 @@ struct EventDetailView: View {
     @Environment(\.horizontalSizeClass) var sizeClass
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State var showConfirmation = false
+    @State var showReportQuestion = false
+    @State var reportedQuestionID = UUID()
     @State var showContactHost = false
     @State var showCalendar = false
     @State var calendarSaved = false
@@ -114,6 +116,8 @@ struct EventDetailView: View {
                     proxy.scrollTo(current.isHostedByMe ? "questions" : "myQuestions", anchor: .top)
                 }
             }
+            .reportDialog(isPresented: $showReportQuestion, subject: "this question", target: .question,
+                          id: reportedQuestionID)
         }
     }
 

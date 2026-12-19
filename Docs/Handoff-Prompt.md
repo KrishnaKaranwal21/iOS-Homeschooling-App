@@ -278,7 +278,7 @@ each one; the notes below are a proposal, not decisions, except where marked **D
   - **Applying SQL:** Claude in Chrome could not connect, so the owner runs every SQL file in the dashboard's SQL
     Editor. Copy with `LC_ALL=en_US.UTF-8 pbcopy < file` — plain `pbcopy` reads the file as Mac Roman and scrambles
     ’ and emoji (this happened once; the sample data file now repairs it). Migrations `…000001`–`…000006` are
-    applied; `…000007`–`…000009` were handed to the owner on 19 Dec 2026 (check with the rpc test below). Check a function exists without signing in: POST `/rest/v1/rpc/<name>` with the anon key; "permission
+    applied; `…000007`–`…000011` were handed to the owner on 19 Dec 2026 (check with the rpc test below). Check a function exists without signing in: POST `/rest/v1/rpc/<name>` with the anon key; "permission
     denied" (42501) means it exists, PGRST202 means it is missing.
   - **Sign-in:** email one-time code (6 digits), templates "Confirm signup" and "Magic Link" in the app's colours,
     sender Learnook <learnook.no.reply@gmail.com> via custom SMTP. Without a key the app falls back to the demo code.
@@ -311,10 +311,22 @@ each one; the notes below are a proposal, not decisions, except where marked **D
     and writable only by chat members. Sending uploads the file, then the message (`kind`, `media_path`,
     `media_seconds`); the other phone shows a loading bubble and downloads it after sync (`ChatStore.downloadMedia`,
     40 newest at a time), kept on the phone after that.
-  - **Not done yet:** push notifications (APNs + an Edge Function), so nothing arrives while the app is closed;
-    a Report button on Community profiles and gathering questions; gathering photos (Storage, like chat media);
-    paid cloud backup (StoreKit 2 + Edge Function, tables already there); production project `learnook-prod` and a
-    proper email provider (Gmail SMTP is for testing only).
+  - **Report on profiles and questions:** `Features/Community/ReportDialog.swift` (`.reportDialog`). A parent's
+    profile (`ConnectView`) has a ••• menu with Report and Block (`AppState.block`); the host's question list has
+    "Report question" on long press. Only for real (signed-in) parents.
+  - **Gathering photos (`…000010`):** private bucket `event-media` (`<event>/cover.jpg`, `<event>/photos/<id>.jpg`),
+    readable by every signed-in parent; the host uploads the cover, the host and booked families add gallery photos
+    (`event_photos` table, live). `GatherService.uploadCover/addPhoto/picture`, cached in Caches/server-media
+    (`MediaCache`); `AppState.loadGatherPictures` after each sync.
+  - **Push notifications (`…000011`, `supabase/functions/push`):** the app asks for permission after sign-in, saves
+    its token (`save_device_token`, sandbox or production) and forgets it on sign-out (`PushService`, `AppDelegate`;
+    `aps-environment` in `Homeschool.entitlements`). Triggers on messages, connections, bookings and questions call
+    the Edge Function through `pg_net`, using the address and secret in Vault. While the app is open, server
+    notifications show as banners except chat messages; a tap opens the chat, gathering (with Q&A) or Community.
+    **Needs the one-time setup in `supabase/README.md`** (APNs key, deploy the function, secrets) — not done or
+    tested yet. The TypeScript was not type-checked (no Deno on this Mac): check the function's Logs on first use.
+  - **Not done yet:** paid cloud backup (StoreKit 2 + Edge Function, tables already there); production project
+    `learnook-prod` and a proper email provider (Gmail SMTP is for testing only); the push setup above.
 **Decided by the owner (19 Dec 2026):** use **Supabase on the free plan** for sign-in and the social features
 (Community, Chats, Gather). **Children's learning data stays on the phone by default.** Uploading it to the cloud
 (backup, sync to another phone) is an **optional paid feature for parents**. The app itself stays free.

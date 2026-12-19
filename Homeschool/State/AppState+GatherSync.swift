@@ -17,7 +17,16 @@ extension AppState {
             return
         }
         let before = events
-        let mapped = snapshot.events.map { Self.event(from: $0, me: me, snapshot: snapshot) }
+        // Pictures already on this phone are kept, so they aren't downloaded again.
+        let mapped = snapshot.events.map { row in
+            var event = Self.event(from: row, me: me, snapshot: snapshot)
+            if let old = before.first(where: { $0.id == row.id }) {
+                if row.coverPath != nil || old.isHostedByMe { event.coverImage = old.coverImage }
+                let wanted = Set(snapshot.photos.filter { $0.eventID == row.id }.map(\.id))
+                event.photos = old.photos.filter { wanted.contains($0.id) || (old.isHostedByMe && wanted.isEmpty) }
+            }
+            return event
+        }
         announceChanges(from: before, to: mapped)
         restoringEvents = true      // server data: no need to archive every change on the phone
         events = mapped.sorted { $0.start < $1.start }
@@ -29,6 +38,7 @@ extension AppState {
                                            accompanying: booking.accompanying, places: booking.places))
         }, uniquingKeysWith: { first, _ in first })
         showFriendBookings(snapshot.friendBookings)
+        await loadGatherPictures(snapshot)
         syncGatheringReminders()
         syncWidgets()
     }
@@ -67,6 +77,36 @@ extension AppState {
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
         return date > .now.addingTimeInterval(-60) ? "Just now" : formatter.localizedString(for: date, relativeTo: .now)
+    }
+
+    /// Downloads covers and gallery photos this phone doesn't have yet (from the cache when it can).
+    func loadGatherPictures(_ snapshot: GatherService.Snapshot) async {
+        for row in snapshot.events {
+            if let path = row.coverPath, events.first(where: { $0.id == row.id })?.coverImage == nil,
+               let data = await GatherService.picture(path), let image = PickedImage(data: data),
+               let index = events.firstIndex(where: { $0.id == row.id }) {
+                events[index].coverImage = image
+            }
+            for photo in snapshot.photos where photo.eventID == row.id {
+                guard let event = events.first(where: { $0.id == row.id }),
+                      !event.photos.contains(where: { $0.id == photo.id }),
+                      let data = await GatherService.picture(photo.path), var image = PickedImage(data: data),
+                      let index = events.firstIndex(where: { $0.id == row.id }) else { continue }
+                image.id = photo.id
+                events[index].photos.append(image)
+            }
+        }
+    }
+
+    /// Adds a photo to a gathering's gallery; on the server too when signed in.
+    func addGatherPhoto(_ photo: PickedImage, to eventID: Event.ID) {
+        guard let index = events.firstIndex(where: { $0.id == eventID }) else { return }
+        events[index].photos.append(photo)
+        guard AuthService.currentUserID != nil else { return }
+        Task {
+            do { try await GatherService.addPhoto(photo.data, id: photo.id, to: eventID) }
+            catch { print("Learnook gather: photo upload failed: \(error)") }
+        }
     }
 
     /// A server gathering as the app's `Event`.

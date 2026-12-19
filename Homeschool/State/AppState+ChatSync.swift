@@ -54,6 +54,7 @@ extension AppState {
             let events = social.postgresChange(AnyAction.self, schema: "public", table: "events")
             let questions = social.postgresChange(AnyAction.self, schema: "public", table: "event_questions")
             let connections = social.postgresChange(AnyAction.self, schema: "public", table: "connections")
+            let photos = social.postgresChange(InsertAction.self, schema: "public", table: "event_photos")
             do {
                 try await channel.subscribeWithError()
                 try await social.subscribeWithError()
@@ -67,6 +68,7 @@ extension AppState {
                 group.addTask { for await _ in events { await self?.liveRefresh(community: false) } }
                 group.addTask { for await _ in questions { await self?.liveRefresh(community: false) } }
                 group.addTask { for await _ in connections { await self?.liveRefresh(community: true) } }
+                group.addTask { for await _ in photos { await self?.liveRefresh(community: false) } }
             }
             await client.removeChannel(channel)
             await client.removeChannel(social)

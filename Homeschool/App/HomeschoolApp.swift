@@ -3,6 +3,7 @@ import SwiftUI
 /// App entry point: owns the single `AppState` and applies the app-wide look.
 @main
 struct HomeschoolApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var state = AppState()
     @Environment(\.scenePhase) private var scenePhase
 

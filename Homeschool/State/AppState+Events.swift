@@ -204,7 +204,13 @@ extension AppState {
         events.sort { $0.start < $1.start }
         if let me = AuthService.currentUserID, event.isHostedByMe {
             let row = Self.row(from: event, host: me)
-            Task { do { try await GatherService.host(row) } catch { print("Learnook gather: hosting failed: \(error)") } }
+            let cover = event.coverImage?.data
+            Task {
+                do {
+                    try await GatherService.host(row)
+                    if let cover { try await GatherService.uploadCover(cover, for: row.id) }
+                } catch { print("Learnook gather: hosting failed: \(error)") }
+            }
             return
         }
         // PROTOTYPE ONLY: a family asks the new host a question a little later.

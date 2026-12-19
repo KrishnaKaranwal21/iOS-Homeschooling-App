@@ -16,6 +16,7 @@ extension AppState {
         }
         await syncChats()
         startLiveChats()
+        await PushService.register()
         await syncGather()
     }
 

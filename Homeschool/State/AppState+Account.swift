@@ -132,7 +132,10 @@ extension AppState {
         clearFamily()
         AccountStore.signOut()
         stopLiveChats()
-        Task { await AuthService.signOut() }
+        Task {
+            await PushService.forget()      // before the session ends, while the token can still be removed
+            await AuthService.signOut()
+        }
         account = nil
         storedStage = nil
         stage = .login

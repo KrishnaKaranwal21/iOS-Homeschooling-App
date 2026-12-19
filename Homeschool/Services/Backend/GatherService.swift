@@ -27,6 +27,8 @@ enum GatherService {
         var price: Int?
         var symbol: String
         var coverName: String?
+        /// The host's own cover photo in the `event-media` bucket.
+        var coverPath: String? = nil
 
         enum CodingKeys: String, CodingKey {
             case id, title, category, kind, mode, locality, location, country, latitude, longitude, ages, about, faqs
@@ -38,6 +40,21 @@ enum GatherService {
             case endsAt = "ends_at"
             case parentPresence = "parent_presence"
             case coverName = "cover_name"
+            case coverPath = "cover_path"
+        }
+    }
+
+    struct PhotoRow: Codable, Equatable {
+        var id: UUID
+        var eventID: UUID
+        var uploaderID: UUID
+        var path: String
+        var createdAt: Date?
+        enum CodingKeys: String, CodingKey {
+            case id, path
+            case eventID = "event_id"
+            case uploaderID = "uploader_id"
+            case createdAt = "created_at"
         }
     }
 
@@ -104,6 +121,7 @@ enum GatherService {
         var questions: [QuestionRow] = []
         var counts: [UUID: Int] = [:]
         var friendBookings: [FriendBooking] = []
+        var photos: [PhotoRow] = []
     }
 
     private static var client: SupabaseClient? { Backend.client }
@@ -123,6 +141,8 @@ enum GatherService {
         snapshot.questions = try await client.from("event_questions").select().in("event_id", values: ids)
             .order("created_at").execute().value
         let counts: [CountRow] = try await client.rpc("event_booking_counts", params: ["ids": ids]).execute().value
+        snapshot.photos = (try? await client.from("event_photos").select().in("event_id", values: ids)
+            .order("created_at").execute().value) ?? []
         // Older servers without the function still load the rest.
         snapshot.friendBookings = (try? await client.rpc("connection_bookings").execute().value) ?? []
         snapshot.counts = Dictionary(counts.map { ($0.eventID, $0.places) }, uniquingKeysWith: { first, _ in first })
@@ -160,6 +180,41 @@ enum GatherService {
         guard let client else { return }
         try await client.from("event_questions").update(AnswerUpdate(answer: text, answeredAt: .now))
             .eq("id", value: questionID).execute()
+    }
+
+    private struct CoverUpdate: Encodable {
+        let coverPath: String
+        enum CodingKeys: String, CodingKey { case coverPath = "cover_path" }
+    }
+
+    /// Uploads the host's cover photo and points the gathering at it.
+    static func uploadCover(_ data: Data, for eventID: UUID) async throws {
+        guard let client else { return }
+        let path = "\(eventID.uuidString.lowercased())/cover.jpg"
+        _ = try await client.storage.from("event-media")
+            .upload(path, data: data, options: FileOptions(contentType: "image/jpeg", upsert: true))
+        try await client.from("events").update(CoverUpdate(coverPath: path)).eq("id", value: eventID).execute()
+        MediaCache.store(data, for: "event-media/" + path)
+    }
+
+    /// Adds a photo to a gathering's gallery (host or a family with a place).
+    static func addPhoto(_ data: Data, id: UUID, to eventID: UUID) async throws {
+        guard let client, let me = AuthService.currentUserID else { return }
+        let path = "\(eventID.uuidString.lowercased())/photos/\(id.uuidString.lowercased()).jpg"
+        _ = try await client.storage.from("event-media")
+            .upload(path, data: data, options: FileOptions(contentType: "image/jpeg"))
+        try await client.from("event_photos")
+            .insert(PhotoRow(id: id, eventID: eventID, uploaderID: me, path: path, createdAt: nil)).execute()
+        MediaCache.store(data, for: "event-media/" + path)
+    }
+
+    /// A gathering picture, from this phone's cache or downloaded once.
+    static func picture(_ path: String) async -> Data? {
+        let key = "event-media/" + path
+        if let cached = MediaCache.data(for: key) { return cached }
+        guard let client, let data = try? await client.storage.from("event-media").download(path: path) else { return nil }
+        MediaCache.store(data, for: key)
+        return data
     }
 
     private struct FAQUpdate: Encodable { let faqs: [EventFAQ] }

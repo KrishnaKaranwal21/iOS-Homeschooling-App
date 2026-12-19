@@ -35,16 +35,21 @@ extension AppState {
             }
             openTab(.home)
         case "event":
-            if let event = events.first(where: { $0.storageKey == value }) {
-                showEvent(event.id, questions: false, openTab: openTab)
+            // Widgets link by the saved key; push notifications by the server id (with ?questions=1 for Q&A).
+            let questions = url.query?.contains("questions=1") == true
+            if let event = events.first(where: { $0.storageKey == value || $0.id.uuidString.lowercased() == value.lowercased() }) {
+                showEvent(event.id, questions: questions, openTab: openTab)
             } else {
                 openTab(.gather)
             }
         case "chat":
-            if let id = UUID(uuidString: value), chats.threads.contains(where: { $0.id == id }) {
-                chats.pendingOpenID = id
+            if let id = UUID(uuidString: value),
+               let thread = chats.threads.first(where: { $0.id == id || $0.remoteID == id }) {
+                chats.pendingOpenID = thread.id
             }
             openTab(.chats)
+        case "community":
+            openTab(.community)
         default:
             break
         }
