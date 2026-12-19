@@ -278,7 +278,7 @@ each one; the notes below are a proposal, not decisions, except where marked **D
   - **Applying SQL:** Claude in Chrome could not connect, so the owner runs every SQL file in the dashboard's SQL
     Editor. Copy with `LC_ALL=en_US.UTF-8 pbcopy < file` — plain `pbcopy` reads the file as Mac Roman and scrambles
     ’ and emoji (this happened once; the sample data file now repairs it). Migrations `…000001`–`…000006` are
-    applied; `…000007`–`…000011` were handed to the owner on 19 Dec 2026 (check with the rpc test below). Check a function exists without signing in: POST `/rest/v1/rpc/<name>` with the anon key; "permission
+    applied, and so are `…000007`–`…000011` (checked 19 Dec 2026). Check a function exists without signing in: POST `/rest/v1/rpc/<name>` with the anon key; "permission
     denied" (42501) means it exists, PGRST202 means it is missing.
   - **Sign-in:** email one-time code (6 digits), templates "Confirm signup" and "Magic Link" in the app's colours,
     sender Learnook <learnook.no.reply@gmail.com> via custom SMTP. Without a key the app falls back to the demo code.
@@ -323,8 +323,9 @@ each one; the notes below are a proposal, not decisions, except where marked **D
     `aps-environment` in `Homeschool.entitlements`). Triggers on messages, connections, bookings and questions call
     the Edge Function through `pg_net`, using the address and secret in Vault. While the app is open, server
     notifications show as banners except chat messages; a tap opens the chat, gathering (with Q&A) or Community.
-    **Needs the one-time setup in `supabase/README.md`** (APNs key, deploy the function, secrets) — not done or
-    tested yet. The TypeScript was not type-checked (no Deno on this Mac): check the function's Logs on first use.
+    **Needs the one-time setup in `supabase/README.md`** (APNs key, deploy the function, secrets). **The owner
+    decided (19 Dec 2026) to do this setup at the next review**, so it is not done or tested yet. Updates
+    `…000007`–`…000011` are applied on the dev project (checked). The TypeScript was not type-checked (no Deno on this Mac): check the function's Logs on first use.
   - **Not done yet:** paid cloud backup (StoreKit 2 + Edge Function, tables already there); production project
     `learnook-prod` and a proper email provider (Gmail SMTP is for testing only); the push setup above.
 **Decided by the owner (19 Dec 2026):** use **Supabase on the free plan** for sign-in and the social features
