@@ -84,6 +84,12 @@ extension AppState {
         savedRegistrant = registrant
         storedRegistrant = Self.encode(registrant)
         saveBookings()
+        if let me = AuthService.currentUserID {
+            let booking = GatherService.BookingRow(id: UUID(), eventID: event.id, parentID: me, registrant: registrant,
+                                                   places: places, accompanying: accompanying,
+                                                   amountPaid: event.price.map { $0 * places }, createdAt: nil)
+            Task { do { try await GatherService.book(booking) } catch { print("Learnook gather: booking failed: \(error)") } }
+        }
     }
 
     /// Free registrations can be cancelled at any time. Paid ones cannot, and are not refunded.
@@ -100,6 +106,9 @@ extension AppState {
         events[index].updateRegistration(false)
         registrations[event.id] = nil
         saveBookings()
+        if AuthService.currentUserID != nil {
+            Task { try? await GatherService.cancelBooking(eventID: event.id) }
+        }
         return true
     }
 
@@ -193,6 +202,11 @@ extension AppState {
     func add(_ event: Event) {
         events.append(event)
         events.sort { $0.start < $1.start }
+        if let me = AuthService.currentUserID, event.isHostedByMe {
+            let row = Self.row(from: event, host: me)
+            Task { do { try await GatherService.host(row) } catch { print("Learnook gather: hosting failed: \(error)") } }
+            return
+        }
         // PROTOTYPE ONLY: a family asks the new host a question a little later.
         if event.isHostedByMe { simulateIncomingQuestion(for: event.id) }
     }

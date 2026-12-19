@@ -14,3 +14,10 @@ Apply the files in order, either in the dashboard's SQL editor or with the Supab
 
 The app only ever holds the project URL and the public anon key. The service-role key and the database password
 never go into the repo or the app.
+
+## Sample data (dev project only)
+
+`seed/dev_seed.sql` fills the **dev** project with the app's sample parents, gatherings, bookings, questions and
+past chats, and connects every real account to a few sample parents (with chats and one request to answer).
+Real accounts already connected to each other get a past chat too. Run it in the SQL Editor after the migrations.
+It is safe to run again. Never run it on production. Sample accounts use emails ending in `@sample.learnook.test`.

@@ -79,6 +79,9 @@ struct GatherView: View {
         .scrollDismissesKeyboard(.interactively)
         .scrollTitleBar("Gather")
         .toolbarVisibility(.hidden, for: .navigationBar)
+        // Gatherings, bookings and questions from the server; pull down to check for new ones.
+        .task { await state.syncGather() }
+        .refreshable { await state.syncGather() }
         .navigationDestination(for: Event.self) { EventDetailView(event: $0) }
         .navigationDestination(isPresented: $showHost) { HostEventView() }
         .navigationDestination(isPresented: $showProfile) { ProfileView() }

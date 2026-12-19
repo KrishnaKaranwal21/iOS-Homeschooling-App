@@ -8,6 +8,14 @@ extension AppState {
         guard !trimmed.isEmpty, let index = events.firstIndex(where: { $0.id == eventID }) else { return }
         let question = EventQuestion(asker: account?.name ?? "You", text: trimmed, date: .now, askedByMe: true)
         events[index].questions.append(question)
+        // A real host answers through the server.
+        if let me = AuthService.currentUserID {
+            let row = GatherService.QuestionRow(id: question.id, eventID: eventID, askerID: me,
+                                                askerName: account?.name ?? "", question: trimmed, answer: nil,
+                                                createdAt: nil)
+            Task { try? await GatherService.ask(row) }
+            return
+        }
         // Schedules a canned reply for demonstration because the prototype has no host-messaging backend.
         simulateHostAnswer(eventID: eventID, questionID: question.id)
     }
@@ -75,6 +83,13 @@ extension AppState {
         events[e].questions[q].answer = trimmed
         if publish {
             events[e].faqs.append(EventFAQ(question: events[e].questions[q].text, answer: trimmed))
+        }
+        if AuthService.currentUserID != nil {
+            let faqs = events[e].faqs
+            Task {
+                try? await GatherService.answer(questionID, with: trimmed)
+                if publish { try? await GatherService.updateFAQs(of: eventID, to: faqs) }
+            }
         }
     }
 

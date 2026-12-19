@@ -16,6 +16,7 @@ extension AppState {
         }
         await syncChats()
         startLiveChats()
+        await syncGather()
     }
 
     /// What other parents see: name, area, about, interests. Off in Settings → Privacy hides it from search.
