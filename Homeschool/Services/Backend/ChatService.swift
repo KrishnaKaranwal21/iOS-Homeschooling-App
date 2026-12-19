@@ -2,7 +2,7 @@ import Foundation
 import Supabase
 
 /// Chats on the server (`chat_threads`, `chat_members`, `chat_messages`). Only members can read a chat or post to
-/// it (Row Level Security). Photos and voice notes are not uploaded yet: they travel as a short text note.
+/// it (Row Level Security). Photos and voice messages are files in the private `chat-media` bucket.
 enum ChatService {
     struct MemberRow: Decodable {
         let threadID: UUID
@@ -132,7 +132,7 @@ enum ChatService {
         snapshot.members = try await client.from("chat_members").select("thread_id, member_id, last_read_at")
             .in("thread_id", values: ids).execute().value
         let newest: [MessageRow] = try await client.from("chat_messages")
-            .select("id, thread_id, sender_id, body, created_at")
+            .select("id, thread_id, sender_id, body, created_at, kind, media_path, media_seconds")
             .in("thread_id", values: ids).order("created_at", ascending: false).limit(messageLimit).execute().value
         snapshot.messages = newest.reversed()
         let people = Array(Set(snapshot.members.map(\.memberID)))
