@@ -7,6 +7,16 @@ struct EventFAQ: Identifiable, Hashable, Codable {
     var answer: String
 }
 
+extension EventFAQ {
+    /// FAQs written on the server may have no id: give them one.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        question = try c.decode(String.self, forKey: .question)
+        answer = try c.decode(String.self, forKey: .answer)
+    }
+}
+
 /// A question a family asked the host. The host answers it, and can add it to the event's public FAQs.
 struct EventQuestion: Identifiable, Hashable, Codable {
     var id = UUID()

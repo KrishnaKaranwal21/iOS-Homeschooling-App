@@ -73,4 +73,10 @@ struct GatherSyncTests {
         // Sample notifications about gatherings that aren't on the server are gone.
         #expect(!state.notifications.contains { $0.title.contains("Clay & create") || $0.title == "New gathering near you" })
     }
+
+    @Test func faqsWithoutAnIDStillLoad() throws {
+        let json = Data(#"[{"question":"What to bring?","answer":"Water"}]"#.utf8)
+        let faqs = try JSONDecoder().decode([EventFAQ].self, from: json)
+        #expect(faqs.first?.answer == "Water")
+    }
 }
