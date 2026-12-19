@@ -337,6 +337,14 @@ each one; the notes below are a proposal, not decisions, except where marked **D
     calling the App Store Server API, plus the products in App Store Connect. A unit test with `SKTestSession` could
     not load products from `xcodebuild` here (StoreKit went to the real store), so the purchase was not run end to
     end; try it from Xcode (Cmd+R).
+  - **Voice and photo fix (`02f6a6d`):** the message query now reads `kind, media_path, media_seconds`, so the receiving
+    phone downloads and plays voice messages and shows photos (checked on the simulators).
+  - **Sample data still to re-run:** the past sample chats on the owner's phones still show scrambled emoji (e.g.
+    "üçé"), so `supabase/seed/dev_seed.sql` (which repairs them and switches test purchases on) has not been run
+    since the fix. Run it once more on the dev project before a demo.
+  - **Changes PDF** (`Docs/Talks/Decks/ml-model-vs-main-Changes.pdf`): pages 1–10 are the first edition (its commit
+    list was dropped at the owner's request); section 9 describes every UI change of this update by screen, with
+    screenshots, and no commit lists.
   - **Not done yet:** real App Store purchase checking for cloud backup; production project
     `learnook-prod` and a proper email provider (Gmail SMTP is for testing only); the push setup above.
 **Decided by the owner (19 Dec 2026):** use **Supabase on the free plan** for sign-in and the social features
@@ -483,7 +491,7 @@ Build:
   Smart Planning cloud connection, widgets). iCloud (3b) and the pilot are on hold; ask before starting either.
   Supabase runs on the free plan; cloud backup of learning data is a paid option for parents (Apple In-App Purchase).
 - Explain things simply and briefly: the owner asked plain follow-up questions about iCloud and the pilot.
-- State of git (19 Dec 2026): branch `ml-model`, in sync with `origin/ml-model`, 45+ commits ahead of `main`
+- State of git (19 Dec 2026): branch `ml-model`, in sync with `origin/ml-model`, 57 commits ahead of `main`
   (which already has `app2.0`). A pull request `ml-model` → `main` was prepared for the owner to open; do not
   merge it unless the owner asks. `gh` is not installed on this Mac.
 - Keep a short plan, build in small steps, test in the simulator, and report results plainly, including anything
