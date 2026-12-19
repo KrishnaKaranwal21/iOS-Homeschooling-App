@@ -28,8 +28,45 @@ extension AppState {
                                            registeredAt: booking.createdAt ?? .now, amountPaid: booking.amountPaid,
                                            accompanying: booking.accompanying, places: booking.places))
         }, uniquingKeysWith: { first, _ in first })
+        showFriendBookings(snapshot.friendBookings)
         syncGatheringReminders()
         syncWidgets()
+    }
+
+    /// "Asha joined Clay & create" for each gathering connections booked, newest first. The sample notifications
+    /// about gatherings that aren't on the server are dropped.
+    func showFriendBookings(_ bookings: [GatherService.FriendBooking]) {
+        let ids = Set(events.map(\.id))
+        notifications.removeAll { item in
+            switch item.action {
+            case .openEvent(let id), .openEventQuestions(let id): return !ids.contains(id)
+            default: return false
+            }
+        }
+        notifications.removeAll { $0.symbol == Self.joinedSymbol }
+        let grouped = Dictionary(grouping: bookings.filter { ids.contains($0.eventID) }, by: \.eventID)
+        let items = grouped.compactMap { id, group -> (Date, AppNotification)? in
+            guard let event = events.first(where: { $0.id == id }), !event.isHostedByMe else { return nil }
+            let sorted = group.sorted { $0.bookedAt > $1.bookedAt }
+            let latest = sorted[0]
+            let first = latest.parentName.split(separator: " ").first.map(String.init) ?? "A connection"
+            let who = sorted.count == 1 ? first : "\(first) and \(sorted.count - 1) other\(sorted.count == 2 ? "" : "s")"
+            let detail = event.isRegistered ? "You're going too." : "Families you know are going. You might want to join too."
+            return (latest.bookedAt, AppNotification(
+                symbol: Self.joinedSymbol, title: "\(who) joined \(event.title)", detail: detail,
+                time: Self.relativeTime(latest.bookedAt), isNew: latest.bookedAt > .now.addingTimeInterval(-86_400),
+                action: .openEvent(id)))
+        }
+        // Keep the newest at the top, among the other notifications.
+        for (_, item) in items.sorted(by: { $0.0 < $1.0 }) { addNotification(item) }
+    }
+
+    static let joinedSymbol = "calendar.badge.plus"
+
+    static func relativeTime(_ date: Date) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .full
+        return date > .now.addingTimeInterval(-60) ? "Just now" : formatter.localizedString(for: date, relativeTo: .now)
     }
 
     /// A server gathering as the app's `Event`.

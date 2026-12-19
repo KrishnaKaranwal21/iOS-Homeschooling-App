@@ -53,4 +53,24 @@ struct GatherSyncTests {
         #expect(event.questions[0].askedByMe && event.questions[0].answer == "Yes, at the gate.")
         #expect(event.questions[1].asker == "A parent" && !event.questions[1].askedByMe)
     }
+
+    @Test func connectionsBookingsBecomeJoinedNotificationsAndSamplesGo() {
+        let state = AppState()
+        var event = sample()
+        event.isHostedByMe = false
+        state.events = [event]
+        state.notifications = MockData.notifications
+        let asha = UUID(), ravi = UUID()
+        state.showFriendBookings([
+            .init(eventID: event.id, parentID: asha, parentName: "Asha Rao", bookedAt: .now.addingTimeInterval(-600)),
+            .init(eventID: event.id, parentID: ravi, parentName: "Ravi", bookedAt: .now.addingTimeInterval(-7_200)),
+            .init(eventID: UUID(), parentID: ravi, parentName: "Ravi", bookedAt: .now),
+        ])
+        let joined = state.notifications.filter { $0.symbol == AppState.joinedSymbol }
+        #expect(joined.count == 1)
+        #expect(joined.first?.title == "Asha and 1 other joined \(event.title)")
+        #expect(joined.first?.isNew == true)
+        // Sample notifications about gatherings that aren't on the server are gone.
+        #expect(!state.notifications.contains { $0.title.contains("Clay & create") || $0.title == "New gathering near you" })
+    }
 }

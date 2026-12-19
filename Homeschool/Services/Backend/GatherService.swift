@@ -84,11 +84,26 @@ enum GatherService {
         enum CodingKeys: String, CodingKey { case places; case eventID = "event_id" }
     }
 
+    /// A gathering one of my connections booked.
+    struct FriendBooking: Decodable, Equatable {
+        let eventID: UUID
+        let parentID: UUID
+        let parentName: String
+        let bookedAt: Date
+        enum CodingKeys: String, CodingKey {
+            case eventID = "event_id"
+            case parentID = "parent_id"
+            case parentName = "parent_name"
+            case bookedAt = "booked_at"
+        }
+    }
+
     struct Snapshot {
         var events: [EventRow] = []
         var bookings: [BookingRow] = []
         var questions: [QuestionRow] = []
         var counts: [UUID: Int] = [:]
+        var friendBookings: [FriendBooking] = []
     }
 
     private static var client: SupabaseClient? { Backend.client }
@@ -108,6 +123,8 @@ enum GatherService {
         snapshot.questions = try await client.from("event_questions").select().in("event_id", values: ids)
             .order("created_at").execute().value
         let counts: [CountRow] = try await client.rpc("event_booking_counts", params: ["ids": ids]).execute().value
+        // Older servers without the function still load the rest.
+        snapshot.friendBookings = (try? await client.rpc("connection_bookings").execute().value) ?? []
         snapshot.counts = Dictionary(counts.map { ($0.eventID, $0.places) }, uniquingKeysWith: { first, _ in first })
         return snapshot
     }
