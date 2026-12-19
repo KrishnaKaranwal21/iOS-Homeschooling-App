@@ -154,6 +154,14 @@ struct SettingsTab: View {
                 }
                 ProfileDivider()
                 NavigationLink {
+                    CloudBackupView()
+                } label: {
+                    ProfileInfoRow(symbol: "icloud", title: "Cloud backup",
+                                   value: state.cloudBackup.isSubscribed ? "On" : "Off")
+                }
+                .buttonStyle(.plain)
+                ProfileDivider()
+                NavigationLink {
                     PilotView()
                 } label: {
                     ProfileInfoRow(symbol: "flask", title: "Learning pilot",

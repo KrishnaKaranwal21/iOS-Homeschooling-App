@@ -36,6 +36,8 @@ final class AppState {
 
     /// On-device learning events per child, recorded whenever a week is saved (see `saveWeek`).
     let learningEvents = LearningEventLog()
+    /// The optional paid cloud backup of learning data (Settings → Privacy → Cloud backup).
+    let cloudBackup = CloudBackupStore()
 
     /// The Smart planning pilot, if the family joined (see `AppState+Pilot`).
     let pilot = PilotStore()

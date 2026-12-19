@@ -326,7 +326,18 @@ each one; the notes below are a proposal, not decisions, except where marked **D
     **Needs the one-time setup in `supabase/README.md`** (APNs key, deploy the function, secrets). **The owner
     decided (19 Dec 2026) to do this setup at the next review**, so it is not done or tested yet. Updates
     `…000007`–`…000011` are applied on the dev project (checked). The TypeScript was not type-checked (no Deno on this Mac): check the function's Logs on first use.
-  - **Not done yet:** paid cloud backup (StoreKit 2 + Edge Function, tables already there); production project
+  - **Cloud backup page (`…000012`, test purchases only):** Settings → Privacy → Cloud backup (`CloudBackupView`).
+    Plans in `StoreKit/Learnook.storekit` (yearly ₹399 / monthly ₹49, first month free), linked to the Homeschool
+    scheme, so they load **only when the app is run from Xcode** (installed any other way the button is greyed with a
+    note). `CloudBackupStore` (StoreKit 2: buy, restore purchases, renewals, manage subscription) and
+    `CloudBackupService` / `AppState+CloudBackup` (back up children, current plan and learning log; restore merges,
+    never deletes; automatic backup on app open at most every 12 h). Test purchases are recorded on the server by
+    `record_test_cloud_backup`, which only works where `private.app_settings.test_purchases = 'on'` (set by the dev
+    sample data, never on production). Real App Store purchases are NOT checked yet: that needs an Edge Function
+    calling the App Store Server API, plus the products in App Store Connect. A unit test with `SKTestSession` could
+    not load products from `xcodebuild` here (StoreKit went to the real store), so the purchase was not run end to
+    end; try it from Xcode (Cmd+R).
+  - **Not done yet:** real App Store purchase checking for cloud backup; production project
     `learnook-prod` and a proper email provider (Gmail SMTP is for testing only); the push setup above.
 **Decided by the owner (19 Dec 2026):** use **Supabase on the free plan** for sign-in and the social features
 (Community, Chats, Gather). **Children's learning data stays on the phone by default.** Uploading it to the cloud

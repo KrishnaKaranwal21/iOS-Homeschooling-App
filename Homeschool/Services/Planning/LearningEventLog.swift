@@ -59,6 +59,16 @@ final class LearningEventLog {
         }
     }
 
+    /// Puts back a child's log exactly as it was saved (restoring from the cloud copy).
+    func replace(with saved: [LearningEvent], for childID: UUID) {
+        let merged = Dictionary((events(for: childID) + saved).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            .values.sorted { $0.occurredAt < $1.occurredAt }
+        cache[childID] = merged
+        if persists {
+            LocalArchive.save(merged, category: Self.category(childID), account: Self.account, encoder: Self.encoder)
+        }
+    }
+
     /// Deletes everything logged for a child, used when the child's profile is removed.
     func removeAll(for childID: UUID) {
         cache[childID] = []
