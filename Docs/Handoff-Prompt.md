@@ -277,8 +277,8 @@ each one; the notes below are a proposal, not decisions, except where marked **D
   `wvqgfddrnvocchsrwcig`, Mumbai; anon key in `Services/Backend/Backend.swift`). Commits `f69b0a5`…`0274c80`.
   - **Applying SQL:** Claude in Chrome could not connect, so the owner runs every SQL file in the dashboard's SQL
     Editor. Copy with `LC_ALL=en_US.UTF-8 pbcopy < file` — plain `pbcopy` reads the file as Mac Roman and scrambles
-    ’ and emoji (this happened once; the sample data file now repairs it). Migrations `…000001`–`…000006` are all
-    applied. Check a function exists without signing in: POST `/rest/v1/rpc/<name>` with the anon key; "permission
+    ’ and emoji (this happened once; the sample data file now repairs it). Migrations `…000001`–`…000006` are
+    applied; `…000007`–`…000009` were handed to the owner on 19 Dec 2026 (check with the rpc test below). Check a function exists without signing in: POST `/rest/v1/rpc/<name>` with the anon key; "permission
     denied" (42501) means it exists, PGRST202 means it is missing.
   - **Sign-in:** email one-time code (6 digits), templates "Confirm signup" and "Magic Link" in the app's colours,
     sender Learnook <learnook.no.reply@gmail.com> via custom SMTP. Without a key the app falls back to the demo code.
@@ -299,12 +299,22 @@ each one; the notes below are a proposal, not decisions, except where marked **D
     again. Sample emails end in `@sample.learnook.test`. Never run on production.
   - **Owner's test accounts:** iPhone 18 Pro simulator `50BC0196…` ("KK") and iPhone 18 Pro Max `973499BD…`
     ("Silky Karanwal"), connected to each other. Chats and the "joined" notification were confirmed by the owner.
-  - **Not done yet:** Gather/Community notifications only update on open or refresh (not live); no push
-    notifications (APNs + Edge Function), so nothing arrives while the app is closed; report and block screens exist but
-    stay on the phone; the `reports` and `blocks` tables are not used yet (Apple guideline 1.2 needs them working
-    before release); photos and voice in chats
-    and event photos (Storage); paid cloud backup (StoreKit 2 + Edge Function, tables already there); production
-    project `learnook-prod` and a proper email provider (Gmail SMTP is for testing only).
+  - **Live updates (`…000007`, commit `df75b49`):** Realtime also on `events`, `event_questions` and `connections`;
+    each booking updates `events.booked_places` (trigger) so connections hear about it without bookings being
+    broadcast. `AppState.liveRefresh` waits 0.8 s and runs one `syncGather` (or `syncCommunity` for connections).
+  - **Report and block (`…000008`):** `SafetyService`. Chat info has "Report <name>" (reasons, then an offer to
+    block) and Block/Unblock goes to `blocks`; server blocks show on every phone's chat (`ChatStore.applyBlocks`) and
+    the message policy refuses 1:1 messages between blocked parents. Gather's "Report this event" also files a
+    server report when signed in. Reports are read in the dashboard (Table Editor → reports); there is no in-app
+    moderation screen. Community profiles have no Report button yet.
+  - **Photos and voice (`…000009`):** private bucket `chat-media`, files `<chat id>/<message id>.jpg|m4a`, readable
+    and writable only by chat members. Sending uploads the file, then the message (`kind`, `media_path`,
+    `media_seconds`); the other phone shows a loading bubble and downloads it after sync (`ChatStore.downloadMedia`,
+    40 newest at a time), kept on the phone after that.
+  - **Not done yet:** push notifications (APNs + an Edge Function), so nothing arrives while the app is closed;
+    a Report button on Community profiles and gathering questions; gathering photos (Storage, like chat media);
+    paid cloud backup (StoreKit 2 + Edge Function, tables already there); production project `learnook-prod` and a
+    proper email provider (Gmail SMTP is for testing only).
 **Decided by the owner (19 Dec 2026):** use **Supabase on the free plan** for sign-in and the social features
 (Community, Chats, Gather). **Children's learning data stays on the phone by default.** Uploading it to the cloud
 (backup, sync to another phone) is an **optional paid feature for parents**. The app itself stays free.
@@ -428,7 +438,7 @@ Build:
 - Fixed 18 Dec 2026: "Delete account" now also clears each child's learning log, pilot membership, alert history and
   pending learning/exam notifications; the chat "Prototype: show incoming message" button is removed.
 - Gather: when signed in, gathering photos the host uploads stay on their phone; other parents see the built-in
-  cover. Gather and Community notifications appear only when the app opens or the parent refreshes.
+  cover.
 - Release placeholders still to replace: `AppInfo` in `Features/Profile/SettingsTab.swift` (support email, help,
   terms, privacy and share links all on example.com) and the Terms/Privacy links on the sign-in screen
   (`Features/Auth/LoginView.swift`). The support email subject says "Homeschool support"; the app is Learnook.
