@@ -37,9 +37,6 @@ struct Parent: Identifiable, Hashable {
 
     var firstName: String { name.components(separatedBy: " ")[0] }
 
-    /// Name of an optional photo in the asset catalog. Without it the card shows the initial.
-    var photoName: String { "Parent-\(firstName)" }
-
     var searchText: String {
         ([name, role, tags, about, place, city] + interests + lookingFor).joined(separator: " ")
     }

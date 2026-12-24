@@ -269,7 +269,7 @@ struct ParentCard: View {
     }
 }
 
-/// A parent's photo, or their initials when there is none.
+/// A circle with the first letter of a parent's name.
 struct ParentAvatar: View {
     let parent: Parent
     var size: CGFloat = 88
@@ -277,27 +277,12 @@ struct ParentAvatar: View {
     var onTint = false
 
     var body: some View {
-        ZStack {
-            Circle()
-                .fill(onTint ? Theme.surface : Theme.pink)
-
-            Text(String(parent.name.prefix(1)))
-                .font(
-                    .system(
-                        size: size * 0.4,
-                        weight: .semibold
-                    )
-                )
-                .foregroundStyle(Theme.ink)
-
-            if let photo = UIImage(named: parent.photoName) {
-                Image(uiImage: photo)
-                    .resizable()
-                    .scaledToFill()
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(.circle)
-        .accessibilityHidden(true)
+        Text(String(parent.name.prefix(1)))
+            .font(.system(size: size * 0.4, weight: .semibold))
+            .foregroundStyle(Theme.ink)
+            .frame(width: size, height: size)
+            .background(onTint ? Theme.surface : Theme.pink, in: .circle)
+            .clipShape(.circle)
+            .accessibilityHidden(true)
     }
 }
