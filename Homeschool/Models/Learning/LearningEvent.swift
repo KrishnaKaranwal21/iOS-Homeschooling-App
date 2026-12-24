@@ -129,76 +129,96 @@ extension LearningEvent {
         return .family
     }
 
-    /// The events that turn `old` into `new`. A week for another calendar week counts as no week, so starting a
+    /// The events that turn `old` into `new`. A plan for another calendar week counts as no plan, so starting a
     /// new week logs its tasks as planned and does not log last week's tasks as removed.
     static func changes(from old: WeeklyPlan?, to new: WeeklyPlan, childID: UUID,
                         cause: PlanChangeCause, now: Date = .now) -> [LearningEvent] {
-        let calendar = Calendar.current
-        let sameWeek = old.flatMap { calendar.isDate($0.weekStart, inSameDayAs: new.weekStart) ? $0 : nil }
-        let before = Dictionary((sameWeek?.activities ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var oldActivities: [WeekActivity] = []
+        if let old, Calendar.current.isDate(old.weekStart, inSameDayAs: new.weekStart) {
+            oldActivities = old.activities
+        }
+        let oldByID = Dictionary(oldActivities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var events: [LearningEvent] = []
 
         for activity in new.activities {
-            guard let previous = before[activity.id] else {
-                var planned = LearningEvent(.planned, for: activity, childID: childID, at: now)
-                planned.source = source(of: activity)
-                events.append(planned)
+            if let previous = oldByID[activity.id] {
+                events += planEdits(from: previous, to: activity, childID: childID, cause: cause, now: now)
+                events += outcomeChanges(from: previous, to: activity, childID: childID, now: now)
+            } else {
+                events.append(planned(activity, source: source(of: activity), childID: childID, now: now))
                 if activity.isDone {
                     events.append(LearningEvent(.completed, for: activity, childID: childID, at: activity.completedAt ?? now))
                 }
-                continue
-            }
-            let moved = !calendar.isDate(previous.date, inSameDayAs: activity.date)
-            let resized = previous.minutes != activity.minutes
-            let retopiced = previous.syllabusTopicID != activity.syllabusTopicID
-                || (previous.taskType ?? .new) != (activity.taskType ?? .new)
-            switch cause {
-            case .planner:
-                if moved || resized || retopiced {
-                    var planned = LearningEvent(.planned, for: activity, childID: childID, at: now)
-                    planned.source = source(of: activity)
-                    events.append(planned)
-                }
-            case .family:
-                if retopiced {
-                    var planned = LearningEvent(.planned, for: activity, childID: childID, at: now)
-                    planned.source = .family
-                    events.append(planned)
-                }
-                if moved {
-                    var event = LearningEvent(.moved, for: activity, childID: childID, at: now)
-                    event.fromDate = day(previous.date)
-                    event.toDate = day(activity.date)
-                    events.append(event)
-                }
-                if resized {
-                    var event = LearningEvent(.minutesEdited, for: activity, childID: childID, at: now)
-                    event.oldMinutes = previous.minutes
-                    event.newMinutes = activity.minutes
-                    events.append(event)
-                }
-            }
-            if !previous.isDone && activity.isDone {
-                events.append(LearningEvent(.completed, for: activity, childID: childID, at: activity.completedAt ?? now))
-            } else if previous.isDone && !activity.isDone {
-                events.append(LearningEvent(.uncompleted, for: activity, childID: childID, at: now))
-            }
-            if let timeTaken = activity.timeTaken, timeTaken != previous.timeTaken {
-                var event = LearningEvent(.timeReported, for: activity, childID: childID, at: now)
-                event.actualEstimate = timeTaken
-                events.append(event)
-            }
-            if let difficulty = activity.difficulty, difficulty != previous.difficulty {
-                var event = LearningEvent(.rated, for: activity, childID: childID, at: now)
-                event.rating = difficulty
-                event.ratedBy = .parent
-                events.append(event)
             }
         }
 
-        let remaining = Set(new.activities.map(\.id))
-        for activity in sameWeek?.activities ?? [] where !remaining.contains(activity.id) {
-            events.append(LearningEvent(cause == .family ? .removed : .withdrawn, for: activity, childID: childID, at: now))
+        let newIDs = Set(new.activities.map(\.id))
+        let kind: Kind = cause == .family ? .removed : .withdrawn
+        for activity in oldActivities where !newIDs.contains(activity.id) {
+            events.append(LearningEvent(kind, for: activity, childID: childID, at: now))
+        }
+        return events
+    }
+
+    private static func planned(_ activity: WeekActivity, source: Source, childID: UUID, now: Date) -> LearningEvent {
+        var event = LearningEvent(.planned, for: activity, childID: childID, at: now)
+        event.source = source
+        return event
+    }
+
+    /// Events for a task whose day, length or topic changed. The planner's changes are logged as one new `planned`
+    /// event; the family's are logged one by one, because each says something about the child.
+    private static func planEdits(from previous: WeekActivity, to activity: WeekActivity, childID: UUID,
+                                  cause: PlanChangeCause, now: Date) -> [LearningEvent] {
+        let isMoved = !Calendar.current.isDate(previous.date, inSameDayAs: activity.date)
+        let isResized = previous.minutes != activity.minutes
+        let hasNewTopic = previous.syllabusTopicID != activity.syllabusTopicID
+            || (previous.taskType ?? .new) != (activity.taskType ?? .new)
+
+        if cause == .planner {
+            guard isMoved || isResized || hasNewTopic else { return [] }
+            return [planned(activity, source: source(of: activity), childID: childID, now: now)]
+        }
+
+        var events: [LearningEvent] = []
+        if hasNewTopic {
+            events.append(planned(activity, source: .family, childID: childID, now: now))
+        }
+        if isMoved {
+            var event = LearningEvent(.moved, for: activity, childID: childID, at: now)
+            event.fromDate = day(previous.date)
+            event.toDate = day(activity.date)
+            events.append(event)
+        }
+        if isResized {
+            var event = LearningEvent(.minutesEdited, for: activity, childID: childID, at: now)
+            event.oldMinutes = previous.minutes
+            event.newMinutes = activity.minutes
+            events.append(event)
+        }
+        return events
+    }
+
+    /// Events for a task that was finished or undone, or that got a "How did it go?" answer.
+    private static func outcomeChanges(from previous: WeekActivity, to activity: WeekActivity,
+                                       childID: UUID, now: Date) -> [LearningEvent] {
+        var events: [LearningEvent] = []
+        if activity.isDone && !previous.isDone {
+            events.append(LearningEvent(.completed, for: activity, childID: childID, at: activity.completedAt ?? now))
+        }
+        if previous.isDone && !activity.isDone {
+            events.append(LearningEvent(.uncompleted, for: activity, childID: childID, at: now))
+        }
+        if let timeTaken = activity.timeTaken, timeTaken != previous.timeTaken {
+            var event = LearningEvent(.timeReported, for: activity, childID: childID, at: now)
+            event.actualEstimate = timeTaken
+            events.append(event)
+        }
+        if let difficulty = activity.difficulty, difficulty != previous.difficulty {
+            var event = LearningEvent(.rated, for: activity, childID: childID, at: now)
+            event.rating = difficulty
+            event.ratedBy = .parent
+            events.append(event)
         }
         return events
     }
