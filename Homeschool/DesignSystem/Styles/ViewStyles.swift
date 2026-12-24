@@ -24,6 +24,17 @@ extension View {
         }
     }
 
+    /// An alert with an OK button, shown while `message` has text. Closing it clears the message.
+    func messageAlert(_ title: String, message: Binding<String?>) -> some View {
+        let isShown = Binding(get: { message.wrappedValue != nil },
+                              set: { if !$0 { message.wrappedValue = nil } })
+        return alert(title, isPresented: isShown) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(message.wrappedValue ?? "")
+        }
+    }
+
     /// Liquid Glass on iOS 26 and newer, a frosted material on older versions.
     @ViewBuilder
     func gatherGlass<S: Shape>(in shape: S, tint: Color? = nil) -> some View {

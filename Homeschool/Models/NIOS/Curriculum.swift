@@ -2,6 +2,7 @@ import Foundation
 
 // MARK: - SubjectOption
 
+/// One subject a family can choose, like "Hindi" with its NIOS code "201".
 struct SubjectOption: Identifiable, Hashable {
     let name: String
     var code: String? = nil
@@ -10,42 +11,44 @@ struct SubjectOption: Identifiable, Hashable {
 
 // MARK: - SubjectGroup
 
+/// A list of subjects with a rule for how many to pick, like 1 or 2 languages.
 struct SubjectGroup: Identifiable {
     let id: String
     let title: String
-    var note: String? = nil
-    var unit: String = "subject"
+    /// What one choice is called in messages: "language", "skill" or "subject".
+    var unit = "subject"
     let options: [SubjectOption]
-    var minPick: Int = 0
+    var minPick = 0
+    /// Nil when the group has no limit of its own.
     var maxPick: Int? = nil
     /// Higher limit that is only valid when the learner registers the full subject ceiling.
     var maxPickAtFullLoad: Int? = nil
     /// Minimum depends on how many subjects the other groups already provide.
-    var fillsTotal: Bool = false
-    var locked: Bool = false
-    var preselect: [String] = []
-}
-
-// MARK: - LevelCurriculum
-
-struct LevelCurriculum {
-    let level: String
-    let equivalent: String
-    let summary: String
-    let minSubjects: Int
-    let maxSubjects: Int?
-    let groups: [SubjectGroup]
+    var fillsTotal = false
+    /// Compulsory subjects, which are always selected.
+    var locked = false
 }
 
 // MARK: - SubjectKey
 
+/// How a chosen subject is saved on the child: "groupId|Subject name".
 enum SubjectKey {
     static func make(_ group: SubjectGroup, _ option: SubjectOption) -> String {
         group.id + "|" + option.name
     }
 }
 
-// MARK: - LevelCurriculum extensions
+// MARK: - LevelCurriculum
+
+/// The subjects one NIOS level offers, and the rules for choosing them.
+/// `selected` is always the set of keys saved on the child (see `SubjectKey`).
+struct LevelCurriculum {
+    let minSubjects: Int
+    let maxSubjects: Int
+    let groups: [SubjectGroup]
+}
+
+// MARK: - Counting
 
 extension LevelCurriculum {
     func isSelected(_ group: SubjectGroup, _ option: SubjectOption, in selected: Set<String>) -> Bool {
@@ -67,125 +70,109 @@ extension LevelCurriculum {
         return names.count
     }
 
+    /// The fewest subjects this group needs right now.
     func effectiveMin(_ group: SubjectGroup, selected: Set<String>) -> Int {
         guard group.fillsTotal else { return group.minPick }
         let others = uniqueTotal(selected: selected) - count(in: group, selected: selected)
         return max(group.minPick, minSubjects - others)
     }
 
+    /// The most subjects this group allows right now, or nil when it has no limit.
     func allowedMax(_ group: SubjectGroup, selected: Set<String>) -> Int? {
-        guard let base = group.maxPick else { return nil }
-        if let full = group.maxPickAtFullLoad, let cap = maxSubjects,
-           uniqueTotal(selected: selected) == cap {
-            return full
+        if let fullLoadLimit = group.maxPickAtFullLoad, uniqueTotal(selected: selected) == maxSubjects {
+            return fullLoadLimit
         }
-        return base
+        return group.maxPick
     }
 
     func isGroupSatisfied(_ group: SubjectGroup, selected: Set<String>) -> Bool {
-        let c = count(in: group, selected: selected)
-        if c < effectiveMin(group, selected: selected) { return false }
-        if let m = allowedMax(group, selected: selected), c > m { return false }
+        let chosen = count(in: group, selected: selected)
+        if chosen < effectiveMin(group, selected: selected) { return false }
+        if let most = allowedMax(group, selected: selected), chosen > most { return false }
         return true
     }
 
     func isComplete(selected: Set<String>) -> Bool {
-        let total = uniqueTotal(selected: selected)
-        if total < minSubjects { return false }
-        if let m = maxSubjects, total > m { return false }
-        return groups.allSatisfy { isGroupSatisfied($0, selected: selected) }
-    }
-
-    /// What the learner still has to do, or nil when everything is fine.
-    func hint(selected: Set<String>) -> String? {
-        let total = uniqueTotal(selected: selected)
-        for group in groups where !group.locked {
-            let c = count(in: group, selected: selected)
-            let need = effectiveMin(group, selected: selected)
-            if c < need {
-                return "Pick at least \(need) \(Curriculum.plural(need, group.unit)) in \(group.title)."
-            }
-            if let m = allowedMax(group, selected: selected), c > m {
-                if let cap = maxSubjects, group.maxPickAtFullLoad != nil {
-                    return "\(c) \(Curriculum.plural(c, group.unit)) are only allowed with \(cap) subjects in total. Add subjects or remove one."
-                }
-                return "Remove \(c - m). Only \(m) \(Curriculum.plural(m, group.unit)) allowed in \(group.title)."
-            }
-        }
-        if total < minSubjects {
-            let n = minSubjects - total
-            return "Choose \(n) more subject\(n == 1 ? "" : "s") to continue."
-        }
-        if let m = maxSubjects, total > m {
-            let n = total - m
-            return "Remove \(n) subject\(n == 1 ? "" : "s"). The maximum is \(m)."
-        }
-        return nil
+        (minSubjects...maxSubjects).contains(uniqueTotal(selected: selected))
+            && groups.allSatisfy { isGroupSatisfied($0, selected: selected) }
     }
 }
 
-// MARK: - LevelCurriculum extensions
+// MARK: - Messages
 
 extension LevelCurriculum {
+    /// What the learner still has to do, or nil when everything is fine.
+    func hint(selected: Set<String>) -> String? {
+        for group in groups where !group.locked {
+            if let hint = groupHint(group, selected: selected) { return hint }
+        }
+        let total = uniqueTotal(selected: selected)
+        if total < minSubjects {
+            let missing = minSubjects - total
+            return "Choose \(missing) more \(Curriculum.plural(missing, "subject")) to continue."
+        }
+        return total > maxSubjects ? tooManySubjectsText(total) : nil
+    }
+
+    private func groupHint(_ group: SubjectGroup, selected: Set<String>) -> String? {
+        let chosen = count(in: group, selected: selected)
+        let least = effectiveMin(group, selected: selected)
+        if chosen < least {
+            return "Pick at least \(least) \(Curriculum.plural(least, group.unit)) in \(group.title)."
+        }
+        guard let most = allowedMax(group, selected: selected), chosen > most else { return nil }
+        if group.maxPickAtFullLoad != nil {
+            return "\(chosen) \(Curriculum.plural(chosen, group.unit)) are only allowed with \(maxSubjects) subjects in total. Add subjects or remove one."
+        }
+        return "Remove \(chosen - most). Only \(most) \(Curriculum.plural(most, group.unit)) allowed in \(group.title)."
+    }
+
     /// Shown only when the selection is valid and has more subjects than the minimum.
     /// It informs, it never discourages: choosing more is always fine up to the maximum.
     func extraSubjectsNote(selected: Set<String>) -> String? {
         let total = uniqueTotal(selected: selected)
         guard total > minSubjects, isComplete(selected: selected) else { return nil }
-
-        let extra = total - minSubjects
-        let base = "Minimum is \(minSubjects). You\u{2019}ve chosen \(total), \(extra) more than the minimum."
-        guard let maxValue = maxSubjects else { return base }
-        return total < maxValue
-            ? base + " You can choose up to \(maxValue)."
-            : base + " \(maxValue) is the maximum."
+        let limit = total < maxSubjects ? "You can choose up to \(maxSubjects)." : "\(maxSubjects) is the maximum."
+        return "Minimum is \(minSubjects). You’ve chosen \(total), \(total - minSubjects) more than the minimum. \(limit)"
     }
-}
 
-// MARK: - LevelCurriculum extensions
-
-extension LevelCurriculum {
     /// Short red inline message for a group, or nil when the group is fine.
     func groupIssue(_ group: SubjectGroup, selected: Set<String>) -> String? {
         guard !group.locked else { return nil }
-        let count = self.count(in: group, selected: selected)
-        let need = effectiveMin(group, selected: selected)
-        if count < need {
-            let missing = need - count
-            if count == 0 {
-                return "Select at least \(need) \(Curriculum.plural(need, group.unit))"
-            }
+        let chosen = count(in: group, selected: selected)
+        let least = effectiveMin(group, selected: selected)
+        if chosen < least {
+            if chosen == 0 { return "Select at least \(least) \(Curriculum.plural(least, group.unit))" }
+            let missing = least - chosen
             return "Select \(missing) more \(Curriculum.plural(missing, group.unit))"
         }
-        if let m = allowedMax(group, selected: selected), count > m {
-            let extra = count - m
+        if let most = allowedMax(group, selected: selected), chosen > most {
+            let extra = chosen - most
             return "Remove \(extra) \(Curriculum.plural(extra, group.unit))"
         }
-        if let full = group.maxPickAtFullLoad, let cap = maxSubjects,
-           let base = group.maxPick, count > base, count <= full {
-            return "Add more subjects to reach \(cap), or remove 1 \(group.unit)"
+        if let usualMost = group.maxPick, chosen > usualMost {
+            return "Add more subjects to reach \(maxSubjects), or remove 1 \(group.unit)"
         }
         return nil
     }
 
     /// Full list of problems, shown when the learner taps Continue too early.
     func issues(selected: Set<String>) -> [String] {
-        var list: [String] = []
-        for group in groups {
-            if let text = groupIssue(group, selected: selected) {
-                list.append("\(text) in \(group.title).")
-            }
+        let groupIssues = groups.compactMap { group in
+            groupIssue(group, selected: selected).map { "\($0) in \(group.title)." }
         }
-        if list.isEmpty {
-            let total = uniqueTotal(selected: selected)
-            if total < minSubjects {
-                let n = minSubjects - total
-                list.append("Select \(n) more subject\(n == 1 ? "" : "s") in total.")
-            } else if let m = maxSubjects, total > m {
-                let n = total - m
-                list.append("Remove \(n) subject\(n == 1 ? "" : "s"). The maximum is \(m).")
-            }
+        guard groupIssues.isEmpty else { return groupIssues }
+
+        let total = uniqueTotal(selected: selected)
+        if total < minSubjects {
+            let missing = minSubjects - total
+            return ["Select \(missing) more \(Curriculum.plural(missing, "subject")) in total."]
         }
-        return list
+        return total > maxSubjects ? [tooManySubjectsText(total)] : []
+    }
+
+    private func tooManySubjectsText(_ total: Int) -> String {
+        let extra = total - maxSubjects
+        return "Remove \(extra) \(Curriculum.plural(extra, "subject")). The maximum is \(maxSubjects)."
     }
 }
