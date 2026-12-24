@@ -2,11 +2,13 @@ import SwiftUI
 
 // MARK: - Account
 
+/// The signed-in parent.
 struct Account: Codable, Equatable {
     var email: String
     var name: String
+
+    /// The fields below are optional so accounts saved by earlier versions still load.
     var mobile: String? = nil
-    /// Optional so accounts saved by earlier versions still load.
     /// "A little about us" on the community profile.
     var bio: String? = nil
     /// What the family wants to connect for (see `CommunityOptions.lookingFor`).
@@ -15,6 +17,7 @@ struct Account: Codable, Equatable {
 
 // MARK: - SocialProvider
 
+/// A company the family can sign in with instead of an email code.
 enum SocialProvider {
     case google, apple
 
@@ -28,6 +31,7 @@ enum SocialProvider {
 
 // MARK: - SocialProfile
 
+/// What Apple or Google tells the app about the person who signed in.
 struct SocialProfile {
     let name: String
     let email: String

@@ -27,8 +27,6 @@ struct Parent: Identifiable, Hashable {
     /// Uses the same names as the interests picked in child setup (Space, Art, Reading ...).
     var interests: [String] = []
     var lookingFor: [String] = []
-    /// Not shown any more. Kept so older sample data still builds.
-    var note = "Happy to share."
     /// The area they live in, such as "Potheri". Only the area is ever shown, never a distance.
     var place = ""
     /// The city the area belongs to, such as "Chennai". Used so searching or choosing a city finds people.
