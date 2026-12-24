@@ -1,23 +1,13 @@
 import Foundation
 
-/// Task titles for every subject a family can choose in setup.
-/// To-dos come from the bundled NIOS syllabus (`NIOSSyllabus`), so Home, the week planner, Progress and the
-/// Syllabus tab always name the same topics. Where the catalogue has no verified topics (source-only subjects),
-/// titles stay generic and subject-named rather than inventing chapters.
+/// Task titles for every subject a family can choose in setup. They come from the bundled NIOS syllabus
+/// (`NIOSSyllabus`), so Home, the week planner, Progress and the Syllabus tab always name the same topics. Subjects
+/// without verified topics get general titles instead of invented chapters.
 enum TaskIdeas {
-    /// Titles for a subject, in syllabus order when the child's level has verified topics for it.
-    /// Without a level, or without verified topics, they are generic and subject-named.
-    static func titles(for subject: String, level: String? = nil) -> [String] {
-        if let level, let topics = NIOSSyllabus.subject(named: subject, level: level)?.planningTopics, !topics.isEmpty {
-            return topics.map(\.title)
-        }
-        return genericTitles(for: subject)
-    }
-
-    /// Picks a title by rotating through the subject's list, so a subject does not repeat the same task every day.
-    static func title(for subject: String, level: String? = nil, slot: Int) -> String {
-        let titles = titles(for: subject, level: level)
-        return titles[slot % titles.count]
+    /// The subject's topics in syllabus order, or its general titles when it has no verified topics.
+    static func titles(for subject: String, level: String) -> [String] {
+        let topics = NIOSSyllabus.planningTopics(for: subject, level: level)
+        return topics.isEmpty ? genericTitles(for: subject) : topics.map(\.title)
     }
 
     /// One of the general titles. They take turns, so a subject does not repeat the same task every day.
@@ -26,7 +16,7 @@ enum TaskIdeas {
         return titles[turn % titles.count]
     }
 
-    /// Neutral titles that claim no particular chapter, for subjects without a verified outline.
+    /// Titles that claim no particular chapter.
     static func genericTitles(for subject: String) -> [String] {
         let name = subject.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return ["Explore \(name)", "Practise \(name)", "Review \(name) notes"]

@@ -170,6 +170,11 @@ struct WeekTaskSheet: View {
         }
     }
 
+    /// Shown while the name is empty: the subject's first topic.
+    private var exampleName: String {
+        TaskIdeas.titles(for: activity.subject, level: state.child.level).first ?? ""
+    }
+
     private var activityCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("ACTIVITY")
@@ -177,7 +182,7 @@ struct WeekTaskSheet: View {
                 .foregroundStyle(WeekStyle.secondary).tracking(0.5)
             // A single-line placeholder that grows as the name wraps, so the cursor sits on the same line as the
             // hint.
-            TextField(TaskIdeas.title(for: activity.subject, level: state.child.level, slot: 0), text: $activity.title, axis: .vertical)
+            TextField(exampleName, text: $activity.title, axis: .vertical)
                 .scaledFont(28, weight: .bold, maxScale: 1.2)
                 .lineLimit(1...4)
                 .fixedSize(horizontal: false, vertical: true)
