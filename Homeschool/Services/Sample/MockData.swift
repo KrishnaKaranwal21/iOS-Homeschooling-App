@@ -1,6 +1,6 @@
 import Foundation
 
-/// Sample families, tasks, events and chats so every screen has something to show without a backend.
+/// Sample families, events and notifications so every screen has something to show without a backend.
 // TODO: Prototype only. Replace with data from the real server and delete this file once the app has one.
 enum MockData {
     /// Offline NIOS catalogue; only the active child's registered subjects and level are returned.
@@ -8,14 +8,6 @@ enum MockData {
         NIOSSyllabus.selectedSubjects(for: child)
     }
 
-    static let tasks = [
-        TaskItem(subject: "Maths", title: "Lets learn about Factorization"),
-        TaskItem(subject: "English", title: "Adverbs the essentials"),
-        TaskItem(subject: "Science", title: "Understand forces and motion"),
-        TaskItem(subject: "Art", title: "Different types of artists and their forms", isDone: true),
-        TaskItem(subject: "English", title: "Write a diary entry describing your first day", isDone: true),
-        TaskItem(subject: "Science", title: "Create a food chain using five organisms.", isDone: true)
-    ]
     static let events: [Event] = [
         Event(title: "Habit Training", category: "Study", kind: .workshop,
               start: date(11, 7, 10), end: date(11, 7, 11, 30),

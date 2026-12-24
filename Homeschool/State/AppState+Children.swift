@@ -77,11 +77,4 @@ extension AppState {
         let snapshot = children
         Task { await ExamReminders.sync(children: snapshot) }
     }
-
-    /// Finds and reverses the completion flag of a simple Home TaskItem, independently of weekly learning
-    /// activities.
-    func toggle(_ task: TaskItem) {
-        guard let i = tasks.firstIndex(of: task) else { return }
-        tasks[i].isDone.toggle()
-    }
 }

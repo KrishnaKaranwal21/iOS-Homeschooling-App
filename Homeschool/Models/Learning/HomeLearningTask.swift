@@ -29,12 +29,3 @@ extension LearningProgress {
         }.sorted { (position[$0.id] ?? .max) < (position[$1.id] ?? .max) }
     }
 }
-
-// MARK: - TaskItem
-
-struct TaskItem: Identifiable, Equatable {
-    let id = UUID()
-    let subject: String
-    let title: String
-    var isDone = false
-}

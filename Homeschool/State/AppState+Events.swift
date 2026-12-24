@@ -228,12 +228,6 @@ extension AppState {
         bookmarkedKeys.contains(event.storageKey)
     }
 
-    /// Clears both the observable bookmark set and its locally encoded storage.
-    func clearSavedEvents() {
-        bookmarkedKeys = []
-        storedBookmarks = Self.encode([String]())
-    }
-
     /// Adds or removes the stable event key and saves the sorted bookmark keys for future launches.
     func toggleBookmark(_ event: Event) {
         if !bookmarkedKeys.insert(event.storageKey).inserted {

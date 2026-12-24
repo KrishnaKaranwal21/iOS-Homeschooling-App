@@ -23,11 +23,6 @@ final class AppState {
 
     let eventLocations = EventLocationStore()
 
-    var communityRadiusKm: Int {
-        get { access(keyPath: \.communityRadiusKm); return storedCommunityRadiusKm }
-        set { withMutation(keyPath: \.communityRadiusKm) { storedCommunityRadiusKm = newValue } }
-    }
-
     let chats = ChatStore()
 
     let preferences = AppPreferences()
@@ -74,8 +69,6 @@ final class AppState {
     }
 
     var dailyWrapUp: DayLearningSummary?
-
-    var tasks: [TaskItem] = MockData.tasks
 
     var events: [Event] = MockData.events.sorted { $0.start < $1.start } {
         didSet {
@@ -133,8 +126,6 @@ final class AppState {
     @ObservationIgnored @AppStorage("stage") var storedStage: String?
 
     @ObservationIgnored @AppStorage("usesLiveLocation") var storedUsesLiveLocation = false
-
-    @ObservationIgnored @AppStorage("communityRadiusKm") var storedCommunityRadiusKm = 5
 
     @ObservationIgnored @AppStorage("selectedChildID") var storedSelectedChildID = ""
 
