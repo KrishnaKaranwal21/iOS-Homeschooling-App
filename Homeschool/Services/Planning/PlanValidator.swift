@@ -5,8 +5,6 @@ import Foundation
 ///
 /// Only auto-planned tasks are judged: what the family made or completed is theirs, even when it breaks a rule.
 struct PlanValidator {
-    // MARK: - Rule
-
     enum Rule: String, CaseIterable {
         /// An auto-planned task names a topic that is not in the child's verified syllabus.
         case unknownTopic
@@ -31,111 +29,133 @@ struct PlanValidator {
         case familyTaskChanged
     }
 
-    // MARK: - Issue
-
     struct Issue: Equatable, CustomStringConvertible {
         let rule: Rule
         /// Short day name ("Mon") when the issue belongs to one day.
         let day: String?
         let detail: String
 
-        var description: String { "\(rule.rawValue)\(day.map { " [\($0)]" } ?? ""): \(detail)" }
+        var description: String {
+            let place = day.map { " [\($0)]" } ?? ""
+            return "\(rule.rawValue)\(place): \(detail)"
+        }
     }
 
-    /// The rules to check. All of them by default.
-    var rules: Set<Rule> = Set(Rule.allCases)
-
-    // MARK: - Checking
-
+    /// Every rule the week breaks. Empty when the plan is fine.
     /// - Parameters:
     ///   - previous: the week before planning ran, to confirm the family's tasks came through unchanged.
     ///   - completedTopicIDs: topics completed in any week, which must not be planned again as new work.
     func issues(in plan: WeeklyPlan, for child: Child, previous: WeeklyPlan? = nil,
                 completedTopicIDs: Set<String> = []) -> [Issue] {
-        let auto = plan.activities.filter(\.isAutoPlanned)
-        var found: [Issue] = []
-        func add(_ rule: Rule, _ day: String?, _ detail: String) {
-            if rules.contains(rule) { found.append(Issue(rule: rule, day: day, detail: detail)) }
+        var issues = dayIssues(in: plan, for: child)
+        issues += WeeklyPlan.dayNames.flatMap { timeIssues(on: $0, in: plan, for: child) }
+        issues += missingSubjects(in: plan, for: child)
+        issues += topicIssues(in: plan, for: child, completedTopicIDs: completedTopicIDs)
+        issues += orderIssues(in: plan, for: child)
+        issues += revisionShareIssues(in: plan)
+        if let previous { issues += familyTaskIssues(in: plan, previous: previous) }
+        return issues
+    }
+
+    private func issue(_ rule: Rule, _ task: WeekActivity, in plan: WeeklyPlan) -> Issue {
+        Issue(rule: rule, day: plan.day(for: task.date), detail: "\(task.subject): \(task.title)")
+    }
+
+    // MARK: - Days and time
+
+    private func dayIssues(in plan: WeeklyPlan, for child: Child) -> [Issue] {
+        plan.activities
+            .filter { $0.isAutoPlanned && !child.learningDays.contains(plan.day(for: $0.date)) }
+            .map { issue(.offLearningDay, $0, in: plan) }
+    }
+
+    private func timeIssues(on day: String, in plan: WeeklyPlan, for child: Child) -> [Issue] {
+        let tasks = plan.activities(on: day)
+        let plannedTasks = tasks.filter(\.isAutoPlanned)
+        guard !plannedTasks.isEmpty else { return [] }
+        var issues: [Issue] = []
+
+        let minutes = tasks.totalMinutes
+        let availableMinutes = child.hoursPerDay * 60
+        if minutes > availableMinutes {
+            issues.append(Issue(rule: .overDailyTime, day: day,
+                                detail: "\(minutes) min planned, \(availableMinutes) min available"))
         }
 
-        for activity in auto {
-            let day = plan.day(for: activity.date)
-            if !child.learningDays.contains(day) {
-                add(.offLearningDay, day, "\(activity.subject): \(activity.title)")
-            }
-            if let topicID = activity.syllabusTopicID,
-               NIOSSyllabus.subject(named: activity.subject, level: child.level)?.planningTopics
-                   .contains(where: { $0.id == topicID }) != true {
-                add(.unknownTopic, day, "\(activity.subject): \(topicID)")
-            }
+        // Help the family put on their own tasks is theirs; only help the planner added can break this rule.
+        let help = tasks.totalHelpMinutes
+        let availableHelp = child.supportHours * 60
+        if help > availableHelp, plannedTasks.totalHelpMinutes > 0 {
+            issues.append(Issue(rule: .overSupportTime, day: day,
+                                detail: "\(help) min of help planned, \(availableHelp) min available"))
         }
+        return issues
+    }
 
-        for day in WeeklyPlan.dayNames {
-            let activities = plan.activities(on: day)
-            guard activities.contains(where: \.isAutoPlanned) else { continue }
-            let minutes = activities.reduce(0) { $0 + $1.minutes }
-            if minutes > child.hoursPerDay * 60 {
-                add(.overDailyTime, day, "\(minutes) min planned, \(child.hoursPerDay * 60) min available")
-            }
-            let help = activities.reduce(0) { $0 + $1.helpMinutes }
-            // Help the family put on their own tasks is theirs; only help the planner added can break this rule.
-            let plannedHelp = activities.filter(\.isAutoPlanned).reduce(0) { $0 + $1.helpMinutes }
-            if help > child.supportHours * 60, plannedHelp > 0 {
-                add(.overSupportTime, day, "\(help) min of help planned, \(child.supportHours * 60) min available")
-            }
-        }
+    // MARK: - Subjects and topics
 
-        if !child.learningDays.isEmpty {
-            let planned = Set(plan.activities.map { LearningProgress.subjectKey($0.subject) })
-            let chosen = child.subjectNames + NIOSSyllabus.selectedSubjects(for: child).map(\.name)
-            var reported: Set<String> = []
-            for subject in chosen {
-                let key = LearningProgress.subjectKey(subject)
-                if !planned.contains(key), reported.insert(key).inserted { add(.subjectMissing, nil, subject) }
-            }
-        }
+    private func missingSubjects(in plan: WeeklyPlan, for child: Child) -> [Issue] {
+        guard !child.learningDays.isEmpty else { return [] }
+        let subjectsInWeek = Set(plan.activities.map { LearningProgress.subjectKey($0.subject) })
+        return child.subjectsToPlan
+            .filter { !subjectsInWeek.contains(LearningProgress.subjectKey($0)) }
+            .map { Issue(rule: .subjectMissing, day: nil, detail: $0) }
+    }
 
-        let calendar = Calendar.current
-        let linked = auto.filter { $0.syllabusTopicID != nil && !$0.isRevision }
-        for (_, tasks) in Dictionary(grouping: linked, by: { LearningProgress.subjectKey($0.subject) }) {
-            guard let topics = NIOSSyllabus.subject(named: tasks[0].subject, level: child.level)?.planningTopics else { continue }
-            let ordered = tasks.sorted { calendar.startOfDay(for: $0.date) < calendar.startOfDay(for: $1.date) }
-            var last = -1
-            for task in ordered {
-                guard let index = topics.firstIndex(where: { $0.id == task.syllabusTopicID }) else { continue }
-                if index < last {
-                    add(.outOfSyllabusOrder, plan.day(for: task.date), "\(task.subject): \(task.title)")
-                }
-                last = max(last, index)
-            }
-        }
-
+    private func topicIssues(in plan: WeeklyPlan, for child: Child, completedTopicIDs: Set<String>) -> [Issue] {
+        var issues: [Issue] = []
         var seen: Set<String> = []
-        for activity in auto {
-            guard let topicID = activity.syllabusTopicID else { continue }
-            if (completedTopicIDs.contains(topicID) && !activity.isRevision) || !seen.insert(topicID).inserted {
-                add(.repeatedTopic, plan.day(for: activity.date), "\(activity.subject): \(activity.title)")
+        for task in plan.activities where task.isAutoPlanned {
+            guard let topicID = task.syllabusTopicID else { continue }
+            let subjectTopics = NIOSSyllabus.planningTopics(for: task.subject, level: child.level)
+            if !subjectTopics.contains(where: { $0.id == topicID }) {
+                issues.append(Issue(rule: .unknownTopic, day: plan.day(for: task.date), detail: "\(task.subject): \(topicID)"))
             }
-            if activity.isRevision && !completedTopicIDs.contains(topicID) {
-                add(.revisionOfUnfinishedTopic, plan.day(for: activity.date), "\(activity.subject): \(activity.title)")
-            }
-        }
-        // Over the cap only when both the whole week and the tasks still to plan are: a lone leftover revision on a
-        // weekend is fine, and so is a week whose finished tasks happened to be mostly revision.
-        let revision = plan.activities.filter(\.isRevision).count
-        let pendingRevision = auto.filter(\.isRevision).count
-        if Double(pendingRevision) > PlanningConfig.maxRevisionShare * Double(auto.count),
-           Double(revision) > PlanningConfig.maxRevisionShare * Double(plan.activities.count) {
-            add(.tooMuchRevision, nil, "\(revision) of \(plan.activities.count) tasks this week are revision")
-        }
 
-        if let previous {
-            for activity in previous.activities where !activity.isAutoPlanned {
-                if !plan.activities.contains(activity) {
-                    add(.familyTaskChanged, previous.day(for: activity.date), "\(activity.subject): \(activity.title)")
-                }
+            let isFinished = completedTopicIDs.contains(topicID)
+            let isRepeat = !seen.insert(topicID).inserted
+            if isRepeat || (isFinished && !task.isRevision) { issues.append(issue(.repeatedTopic, task, in: plan)) }
+            if task.isRevision && !isFinished { issues.append(issue(.revisionOfUnfinishedTopic, task, in: plan)) }
+        }
+        return issues
+    }
+
+    private func orderIssues(in plan: WeeklyPlan, for child: Child) -> [Issue] {
+        let newTasks = plan.activities.filter { $0.isAutoPlanned && $0.syllabusTopicID != nil && !$0.isRevision }
+        let tasksBySubject = Dictionary(grouping: newTasks) { LearningProgress.subjectKey($0.subject) }
+        var issues: [Issue] = []
+        for tasks in tasksBySubject.values {
+            let topicIDs = NIOSSyllabus.planningTopics(for: tasks[0].subject, level: child.level).map(\.id)
+            let inDayOrder = tasks.sorted {
+                Calendar.current.startOfDay(for: $0.date) < Calendar.current.startOfDay(for: $1.date)
+            }
+            var furthest = -1
+            for task in inDayOrder {
+                guard let position = topicIDs.firstIndex(where: { $0 == task.syllabusTopicID }) else { continue }
+                if position < furthest { issues.append(issue(.outOfSyllabusOrder, task, in: plan)) }
+                furthest = max(furthest, position)
             }
         }
-        return found
+        return issues
+    }
+
+    // MARK: - Revision and family tasks
+
+    /// Over the cap only when both the whole week and the tasks still to do are: a lone leftover revision on a weekend
+    /// is fine, and so is a week whose finished tasks happened to be mostly revision.
+    private func revisionShareIssues(in plan: WeeklyPlan) -> [Issue] {
+        func isOverShare(_ tasks: [WeekActivity]) -> Bool {
+            Double(tasks.filter(\.isRevision).count) > PlanningConfig.maxRevisionShare * Double(tasks.count)
+        }
+        guard isOverShare(plan.activities), isOverShare(plan.activities.filter(\.isAutoPlanned)) else { return [] }
+        let revisions = plan.activities.filter(\.isRevision).count
+        return [Issue(rule: .tooMuchRevision, day: nil,
+                      detail: "\(revisions) of \(plan.activities.count) tasks this week are revision")]
+    }
+
+    private func familyTaskIssues(in plan: WeeklyPlan, previous: WeeklyPlan) -> [Issue] {
+        previous.activities
+            .filter { !$0.isAutoPlanned && !plan.activities.contains($0) }
+            .map { issue(.familyTaskChanged, $0, in: previous) }
     }
 }
