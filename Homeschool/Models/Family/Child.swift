@@ -33,8 +33,6 @@ struct Child: Equatable, Identifiable, Codable {
         return calendar.startOfDay(for: date) < calendar.startOfDay(for: startDate)
     }
 
-    static let weekdays = ["M", "T", "W", "T", "F", "S", "S"]
-
     /// Blank profile used when onboarding starts: nothing is pre-filled.
     /// A new value every time, so each child gets their own id.
     static var empty: Child {
@@ -42,14 +40,6 @@ struct Child: Equatable, Identifiable, Codable {
               interests: [], learningDays: ["Mon", "Tue", "Thu", "Fri"],
               hoursPerDay: 4, supportHours: 2)
     }
-
-    /// Sample data for previews only.
-    static let sample = Child(name: "Maya", curriculum: "NIOS", level: "Level C",
-                              birthDate: Date(timeIntervalSince1970: 1_368_576_000),
-                              interests: ["Coding", "Art"], learningDays: ["Mon", "Tue", "Thu", "Fri"],
-                              hoursPerDay: 4, supportHours: 2,
-                              selectedSubjects: ["core|Mathematics", "core|Science", "core|Social Science",
-                                                 "lang|English", "skill|Computer Skills"])
 
     var isBasicsComplete: Bool {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -82,18 +72,12 @@ extension Child {
 
     /// Whole days from today to the last date. Negative once it has passed.
     var daysUntilExamDeadline: Int? {
-        guard let window = examWindow else { return nil }
-        let calendar = Calendar.current
-        return calendar.dateComponents([.day], from: calendar.startOfDay(for: .now),
-                                       to: calendar.startOfDay(for: window.lastDate)).day
+        examWindow.map { Calendar.current.wholeDays(from: .now, to: $0.lastDate) }
     }
 
     /// Whole days from today to the first exam day. Negative once it has passed; nil without an exam date.
     var daysUntilExam: Int? {
-        guard let examDate else { return nil }
-        let calendar = Calendar.current
-        return calendar.dateComponents([.day], from: calendar.startOfDay(for: .now),
-                                       to: calendar.startOfDay(for: examDate)).day
+        examDate.map { Calendar.current.wholeDays(from: .now, to: $0) }
     }
 
     /// True when the child isn't registered and the last date is within a month.
@@ -104,9 +88,11 @@ extension Child {
 
     /// Names of the chosen subjects, taken from keys like "groupId|Subject name".
     var subjectNames: [String] {
+        let names = selectedSubjects.compactMap { key in
+            key.split(separator: "|", omittingEmptySubsequences: false).last.map(String.init)
+        }
         // A subject offered in two groups (for example Environmental Science) is one subject.
-        Array(Set(selectedSubjects.compactMap { $0.split(separator: "|", omittingEmptySubsequences: false).last.map(String.init) }))
-            .sorted()
+        return Set(names).sorted()
     }
 
     var displayName: String {

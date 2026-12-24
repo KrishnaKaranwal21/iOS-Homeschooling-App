@@ -5,7 +5,7 @@ struct RhythmStep: View {
     @Binding var child: Child
     /// Asked when a child is first set up or added: families rarely start on the day they join.
     var asksStartDate = false
-    private let days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    /// True once the parent taps "Pick a date".
     @State private var picksDate = false
 
     private var weeklyHours: Int { child.learningDays.count * child.hoursPerDay }
@@ -28,7 +28,7 @@ struct RhythmStep: View {
         }
     }
 
-    // MARK: Start date
+    // MARK: - Start date
 
     private enum StartChoice: String, CaseIterable, Identifiable {
         case today = "Today", tomorrow = "Tomorrow", nextMonday = "Next Monday", other = "Pick a date"
@@ -41,10 +41,8 @@ struct RhythmStep: View {
         let calendar = Calendar.current
         switch choice {
         case .today: return today
-        case .tomorrow: return calendar.date(byAdding: .day, value: 1, to: today)
-        case .nextMonday:
-            let offset = (9 - calendar.component(.weekday, from: today)) % 7
-            return calendar.date(byAdding: .day, value: offset == 0 ? 7 : offset, to: today)
+        case .tomorrow: return calendar.adding(days: 1, to: today)
+        case .nextMonday: return calendar.adding(days: 7, to: calendar.startOfLearningWeek(for: today))
         case .other: return nil
         }
     }
@@ -52,8 +50,11 @@ struct RhythmStep: View {
     private var selectedChoice: StartChoice {
         if picksDate { return .other }
         guard let start = child.startDate else { return .today }
-        return [.today, .tomorrow, .nextMonday].first { date(for: $0).map { Calendar.current.isDate($0, inSameDayAs: start) } ?? false }
-            ?? .other
+        let matching = StartChoice.allCases.first { choice in
+            guard let date = date(for: choice) else { return false }
+            return Calendar.current.isDate(date, inSameDayAs: start)
+        }
+        return matching ?? .other
     }
 
     private var startCard: some View {
@@ -65,27 +66,10 @@ struct RhythmStep: View {
                     .foregroundStyle(Theme.systemGray)
             }
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                ForEach(StartChoice.allCases) { choice in
-                    let isOn = selectedChoice == choice
-                    Button {
-                        picksDate = choice == .other
-                        if let date = date(for: choice) { child.startDate = date }
-                    } label: {
-                        Text(choice.rawValue)
-                            .scaledFont(15, weight: .medium, maxScale: 1.3)
-                            .foregroundStyle(Theme.obsidian)
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(isOn ? Theme.pink : Theme.surface, in: .rect(cornerRadius: 14))
-                            .roundedStroke(isOn ? Color.clear : Theme.cardBorder, cornerRadius: 14, lineWidth: 1)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                }
+                ForEach(StartChoice.allCases) { startButton($0) }
             }
             if selectedChoice == .other {
-                DatePicker("Start on", selection: Binding(get: { child.startDate ?? today },
-                                                          set: { child.startDate = Calendar.current.startOfDay(for: $0) }),
-                           in: today..., displayedComponents: .date)
+                DatePicker("Start on", selection: startDay, in: today..., displayedComponents: .date)
                     .font(.subheadline)
             }
             if let start = child.startDate {
@@ -99,7 +83,29 @@ struct RhythmStep: View {
         .insetCard()
     }
 
-    // MARK: Learning days
+    private func startButton(_ choice: StartChoice) -> some View {
+        let isOn = selectedChoice == choice
+        return Button {
+            picksDate = choice == .other
+            if let date = date(for: choice) { child.startDate = date }
+        } label: {
+            Text(choice.rawValue)
+                .scaledFont(15, weight: .medium, maxScale: 1.3)
+                .foregroundStyle(Theme.obsidian)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(isOn ? Theme.pink : Theme.surface, in: .rect(cornerRadius: 14))
+                .roundedStroke(isOn ? Color.clear : Theme.cardBorder, cornerRadius: 14)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private var startDay: Binding<Date> {
+        Binding(get: { child.startDate ?? today },
+                set: { child.startDate = Calendar.current.startOfDay(for: $0) })
+    }
+
+    // MARK: - Learning days
 
     private var daysCard: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -110,9 +116,7 @@ struct RhythmStep: View {
                     .foregroundStyle(Theme.systemGray)
             }
             HStack(spacing: 8) {
-                ForEach(Array(days.enumerated()), id: \.offset) { i, d in
-                    dayCell(index: i, day: d)
-                }
+                ForEach(WeeklyPlan.dayNames, id: \.self) { dayButton($0) }
             }
             Text("\(child.learningDays.count) \(child.learningDays.count == 1 ? "day" : "days") selected")
                 .font(.footnote)
@@ -123,26 +127,26 @@ struct RhythmStep: View {
         .insetCard()
     }
 
-    private func dayCell(index: Int, day: String) -> some View {
+    private func dayButton(_ day: String) -> some View {
         let isOn = child.learningDays.contains(day)
-        let isWeekend = index >= 5
-        let fill: Color = isOn ? Theme.pink : (isWeekend ? Theme.pillFill : Theme.surface)
+        let isWeekend = day == "Sat" || day == "Sun"
+        let unselectedFill = isWeekend ? Theme.pillFill : Theme.surface
         return Button {
             if isOn { child.learningDays.remove(day) } else { child.learningDays.insert(day) }
         } label: {
-            Text(Child.weekdays[index])
+            Text(day.prefix(1))
                 .scaledFont(17, weight: .medium)
                 .foregroundStyle(Theme.obsidian)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .background(fill, in: .rect(cornerRadius: 16))
-                .roundedStroke(isOn ? Color.clear : Theme.cardBorder, cornerRadius: 16, lineWidth: 1)
+                .background(isOn ? Theme.pink : unselectedFill, in: .rect(cornerRadius: 16))
+                .roundedStroke(isOn ? Color.clear : Theme.cardBorder, cornerRadius: 16)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(day)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
-    // MARK: Weekly total
+    // MARK: - Weekly total
 
     private var weeklySummary: some View {
         HStack(spacing: 12) {
@@ -164,6 +168,8 @@ struct RhythmStep: View {
             .background(Theme.buttonFill, in: .rect(cornerRadius: 6))
     }
 }
+
+// MARK: - StepperCard
 
 /// A large number with plus and minus buttons, used to pick a count within a range.
 struct StepperCard: View {

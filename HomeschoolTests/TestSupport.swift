@@ -23,7 +23,12 @@ enum PlanFixtures {
     static let nextWednesday = date(2026, 12, 23)
 
     /// Level C, four learning days, four hours, five subjects with verified outlines.
-    static var levelC: Child { Child.sample }
+    static let levelC = Child(name: "Maya", curriculum: "NIOS", level: "Level C",
+                              birthDate: Date(timeIntervalSince1970: 1_368_576_000),
+                              interests: ["Coding", "Art"], learningDays: ["Mon", "Tue", "Thu", "Fri"],
+                              hoursPerDay: 4, supportHours: 2,
+                              selectedSubjects: ["core|Mathematics", "core|Science", "core|Social Science",
+                                                 "lang|English", "skill|Computer Skills"])
 
     /// Grade 10, six learning days, three hours, five subjects including a short one (Painting, 9 topics).
     static var grade10: Child {
@@ -41,7 +46,7 @@ enum PlanFixtures {
 
     /// Level C with source-only choices (no verified topics), so the planner must use generic titles.
     static var levelCSourceOnly: Child {
-        var child = Child.sample
+        var child = levelC
         child.name = "Kabir"
         child.learningDays = ["Mon", "Wed", "Fri"]
         child.hoursPerDay = 2
