@@ -1,63 +1,6 @@
 import SwiftUI
 import UserNotifications
 
-/// Switch a child between NIOS levels without going through setup again.
-struct LevelPickerSheet: View {
-    let child: Child
-    /// Called with the updated child when the level really changed, so the subjects page can open next.
-    let onChanged: (Child) -> Void
-
-    @Environment(AppState.self) private var state
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(Curriculum.levels, id: \.self) { level in
-                        Button {
-                            if let changed = state.changeLevel(of: child.id, to: level) {
-                                onChanged(changed)
-                            }
-                            dismiss()
-                        } label: {
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(Curriculum.displayName(for: level))
-                                        .scaledFont(17, weight: .semibold, maxScale: 1.2)
-                                        .foregroundStyle(Theme.ink)
-                                    if let rule = AgeRules.rule(for: level) {
-                                        Text("\(rule.grade) · minimum age \(rule.minimumAge)")
-                                            .scaledFont(14, maxScale: 1.25)
-                                            .foregroundStyle(Theme.secondary)
-                                    }
-                                }
-                                Spacer()
-                                if level == child.level {
-                                    Image(systemName: "checkmark")
-                                        .scaledFont(15, weight: .bold)
-                                        .foregroundStyle(Theme.tabSelected)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .accessibilityAddTraits(level == child.level ? .isSelected : [])
-                    }
-                } footer: {
-                    Text("Subjects depend on the level, so you’ll choose them again next. Everything else stays as it is.")
-                }
-            }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(Theme.background)
-            .navigationTitle("NIOS level for \(child.displayName)")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
-        }
-        .presentationDetents([.medium, .large])
-    }
-}
-
 /// A child's NIOS exams, made to sit inside a card: registered or not, the last date for the level,
 /// and a reminder switch.
 struct ExamRows: View {
