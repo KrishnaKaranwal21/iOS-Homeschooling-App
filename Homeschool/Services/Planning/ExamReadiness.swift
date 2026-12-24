@@ -21,72 +21,81 @@ enum ExamReadiness {
         let topicsPerWeek: Double
         /// New topics that fit before the revision weeks at that pace.
         let topicsThatFit: Int
-        let daysUntilExam: Int
+
         var isTooSoon: Bool {
             topicsLeft >= ExamReadiness.minimumTopicsLeft
                 && Double(topicsLeft) > Double(topicsThatFit) * ExamReadiness.tooFastFactor
         }
     }
 
+    // MARK: - Estimate
+
     /// Nil when there is no exam date, the exam has passed, nothing is left, or the pace can't be told yet.
     static func estimate(child: Child, plans: [WeeklyPlan], currentWeek: WeeklyPlan?, historyDays: Int,
-                         today: Date = .now, calendar: Calendar = .current) -> Estimate? {
-        guard let examDate = child.examDate,
-              let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: today),
-                                                 to: calendar.startOfDay(for: examDate)).day, days > 0
-        else { return nil }
+                         today: Date = .now) -> Estimate? {
+        guard let daysUntilExam = child.daysUntilExam(from: today), daysUntilExam > 0 else { return nil }
         let topics = Set(NIOSSyllabus.selectedSubjects(for: child).flatMap(\.planningTopics).map(\.id))
-        let finished = plans.flatMap(\.activities).filter { $0.isDone && !$0.isRevision }
-        let done = Set(finished.compactMap(\.syllabusTopicID)).intersection(topics)
-        let left = topics.count - done.count
-        guard left > 0 else { return nil }
+        let finishedTasks = plans.flatMap(\.activities).filter { $0.isDone && !$0.isRevision }
+        let topicsLeft = topics.subtracting(finishedTasks.compactMap(\.syllabusTopicID)).count
+        guard topicsLeft > 0 else { return nil }
 
-        // Real pace: topics first finished in the recent window, once there are two weeks of history.
-        var pace = 0.0
-        if historyDays >= PlanningConfig.minimumHistoryDays {
-            let window = min(paceWindowDays, historyDays)
-            let since = calendar.date(byAdding: .day, value: -window, to: calendar.startOfDay(for: today)) ?? today
-            var firstDone: [String: Date] = [:]
-            for task in finished {
-                guard let id = task.syllabusTopicID, topics.contains(id), let date = task.creditDate else { continue }
-                firstDone[id] = min(firstDone[id] ?? date, date)
-            }
-            pace = Double(firstDone.values.filter { $0 >= since }.count) / (Double(window) / 7)
-        }
-        // Planned pace while history is short (or nothing was finished lately): new topics in this week's plan.
-        if pace == 0, let currentWeek {
-            pace = Double(Set(currentWeek.activities.filter { !$0.isRevision && $0.taskType != .practice }
-                .compactMap(\.syllabusTopicID)).intersection(topics).count)
-        }
+        // The plan stands in for the real pace while history is short, or when nothing was finished lately.
+        var pace = finishedTopicsPerWeek(finishedTasks, topics: topics, historyDays: historyDays, today: today)
+        if pace == 0 { pace = plannedTopicsPerWeek(currentWeek, topics: topics) }
         guard pace > 0 else { return nil }
-        let weeks = Double(max(0, days - revisionDays)) / 7
-        return Estimate(topicsLeft: left, topicsPerWeek: pace, topicsThatFit: Int((pace * weeks).rounded(.down)),
-                        daysUntilExam: days)
+        let weeksForNewTopics = Double(max(0, daysUntilExam - revisionDays)) / 7
+        return Estimate(topicsLeft: topicsLeft, topicsPerWeek: pace, topicsThatFit: Int(pace * weeksForNewTopics))
     }
+
+    /// Topics first finished in the recent window. 0 until there are two weeks of history.
+    private static func finishedTopicsPerWeek(_ finishedTasks: [WeekActivity], topics: Set<String>, historyDays: Int,
+                                              today: Date) -> Double {
+        guard historyDays >= PlanningConfig.minimumHistoryDays else { return 0 }
+        var firstFinished: [String: Date] = [:]
+        for task in finishedTasks {
+            guard let topicID = task.syllabusTopicID, topics.contains(topicID), let date = task.creditDate else { continue }
+            firstFinished[topicID] = min(firstFinished[topicID] ?? date, date)
+        }
+        let windowDays = min(paceWindowDays, historyDays)
+        let calendar = Calendar.current
+        let windowStart = calendar.adding(days: -windowDays, to: calendar.startOfDay(for: today))
+        let recentCount = firstFinished.values.filter { $0 >= windowStart }.count
+        return Double(recentCount) / (Double(windowDays) / 7)
+    }
+
+    /// New topics in this week's plan.
+    private static func plannedTopicsPerWeek(_ week: WeeklyPlan?, topics: Set<String>) -> Double {
+        let newTasks = (week?.activities ?? []).filter { !$0.isRevision && $0.taskType != .practice }
+        return Double(topics.intersection(newTasks.compactMap(\.syllabusTopicID)).count)
+    }
+
+    // MARK: - Telling the parent
 
     /// The exam session after the one on `examDate`: NIOS public exams run in April–May and October–November.
-    static func nextSession(after examDate: Date, calendar: Calendar = .current) -> String {
-        let month = calendar.component(.month, from: examDate)
-        let year = calendar.component(.year, from: examDate)
-        return (3...8).contains(month) ? "October–November \(year)" : "April–May \(month >= 9 ? year + 1 : year)"
+    static func nextSession(after examDate: Date) -> String {
+        let month = Calendar.current.component(.month, from: examDate)
+        let year = Calendar.current.component(.year, from: examDate)
+        switch month {
+        case 1...2: return "April–May \(year)"
+        case 3...8: return "October–November \(year)"
+        default: return "April–May \(year + 1)"
+        }
     }
 
-    static func insight(for child: Child, estimate: Estimate, calendar: Calendar = .current) -> LearningInsight? {
+    static func insight(for child: Child, estimate: Estimate) -> LearningInsight? {
         guard estimate.isTooSoon, let examDate = child.examDate else { return nil }
         let name = child.displayName
         let formatter = DateFormatter()
-        formatter.calendar = calendar
         formatter.setLocalizedDateFormatFromTemplate("d MMMM")
         let pace = max(1, Int(estimate.topicsPerWeek.rounded()))
-        let fits = estimate.topicsThatFit == 0 ? "there is no time for new topics"
-            : "about \(estimate.topicsThatFit) fit"
-        let change = ExamCalendar.hasFixedDates(for: child.level)
-            ? "You could move \(name) to the \(nextSession(after: examDate, calendar: calendar)) exams. Check the registration dates on the NIOS site."
+        let fits = estimate.topicsThatFit == 0 ? "there is no time for new topics" : "about \(estimate.topicsThatFit) fit"
+        let suggestion = ExamCalendar.hasFixedDates(for: child.level)
+            ? "You could move \(name) to the \(nextSession(after: examDate)) exams. Check the registration dates on the NIOS site."
             : "You could ask your accredited agency about a later exam round."
         return LearningInsight(
             childID: child.id, kind: .examTooSoon, subject: nil, day: nil,
             title: "The exam may be too soon for \(name)",
             message: "\(name) has \(estimate.topicsLeft) topics left and learns about \(pace) a week. Before the exams on "
-                + "\(formatter.string(from: examDate)), leaving three weeks to revise, \(fits). \(change)")
+                + "\(formatter.string(from: examDate)), leaving three weeks to revise, \(fits). \(suggestion)")
     }
 }
