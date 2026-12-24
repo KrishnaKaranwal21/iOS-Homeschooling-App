@@ -42,7 +42,7 @@ private struct ProgressLearningPage: View {
     }
     private var selectedDay: String { plan.day(for: selectedDate) }
     private var day: DayLearningProgress {
-        DayLearningProgress(name: selectedDay, date: selectedDate,
+        DayLearningProgress(date: selectedDate,
                             activities: timeline.activities.filter { Calendar.current.isDate($0.date, inSameDayAs: selectedDate) })
     }
     private var timeline: ProgressTimeline {
@@ -52,7 +52,7 @@ private struct ProgressLearningPage: View {
     private var selectedBucket: ProgressChartBucket? { timeline.buckets.first { $0.id == selectedBucketID } }
     private var isRangeOverview: Bool { range != .day && selectedBucketID == nil }
     private var detail: DayLearningProgress {
-        DayLearningProgress(name: selectedDay, date: selectedDate,
+        DayLearningProgress(date: selectedDate,
                             activities: isRangeOverview ? timeline.activities : day.activities)
     }
     private var detailCreditedMinutes: Int {

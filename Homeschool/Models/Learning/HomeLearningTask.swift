@@ -6,8 +6,6 @@ struct HomeLearningTask: Identifiable {
     let subjectName: String
     /// The subject's place in the child's list, which picks the card's colour.
     let subjectIndex: Int
-    /// True when the subject has several tasks that day, so the cards need their titles to tell them apart.
-    let showsActivityTitle: Bool
 
     var id: WeekActivity.ID { activity.id }
 }
@@ -20,9 +18,7 @@ extension LearningProgress {
         return dayTasks.compactMap { activity in
             let key = Self.subjectKey(activity.subject)
             guard let index = subjects.firstIndex(where: { $0.id == key }) else { return nil }
-            let sameSubjectCount = dayTasks.filter { Self.subjectKey($0.subject) == key }.count
-            return HomeLearningTask(activity: activity, subjectName: subjects[index].name, subjectIndex: index,
-                                    showsActivityTitle: sameSubjectCount > 1)
+            return HomeLearningTask(activity: activity, subjectName: subjects[index].name, subjectIndex: index)
         }
     }
 }

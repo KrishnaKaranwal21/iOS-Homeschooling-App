@@ -85,7 +85,6 @@ struct SubjectLearningProgress: Identifiable {
 
 /// One day's tasks, split into done and still to do.
 struct DayLearningProgress {
-    let name: String
     let date: Date
     let activities: [WeekActivity]
 

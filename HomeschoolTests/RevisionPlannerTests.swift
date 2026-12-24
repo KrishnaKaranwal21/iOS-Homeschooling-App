@@ -20,7 +20,7 @@ final class RevisionPlannerTests: XCTestCase {
     func testFinishedTopicsComeBackAfterTwoSevenAndTwentyOneDays() {
         let done = PlanFixtures.date(2027, 1, 4)
         func dueIn(_ completions: Int, hard: Bool = false) -> Int {
-            let review = LearnerProfile.TopicReview(subject: "Mathematics", lastDone: done, completions: completions)
+            let review = LearnerProfile.TopicReview(lastDone: done, completions: completions)
             return Calendar.current.dateComponents([.day], from: done,
                                                    to: RevisionSchedule.dueDate(for: review, hard: hard)).day ?? -1
         }

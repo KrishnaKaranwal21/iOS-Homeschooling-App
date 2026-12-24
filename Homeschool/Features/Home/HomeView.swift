@@ -39,7 +39,7 @@ struct HomeView: View {
         plan.activities(on: selectedDay).filter { Calendar.current.isDate($0.date, inSameDayAs: selectedDate) }
     }
     private var day: DayLearningProgress {
-        DayLearningProgress(name: selectedDay, date: selectedDate, activities: activities)
+        DayLearningProgress(date: selectedDate, activities: activities)
     }
     private var homeTasks: [HomeLearningTask] {
         LearningProgress(plan: plan, selectedSubjects: child.subjectNames).homeTasks(on: selectedDate)

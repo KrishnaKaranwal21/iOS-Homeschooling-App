@@ -37,7 +37,6 @@ struct LearnerProfile: Equatable {
 
     /// When a finished topic was last done and how often, for spaced revision.
     struct TopicReview: Equatable {
-        var subject: String
         /// Start of the day the topic was last finished (first time or as revision).
         var lastDone: Date
         /// Finished tasks for this topic: 1 after the first time, then one more per revision.
@@ -50,8 +49,6 @@ struct LearnerProfile: Equatable {
         let day: String
         let subject: String
         let finished: Bool
-        /// The family took it off the day.
-        let removed: Bool
         let difficulty: TaskDifficulty?
     }
 
@@ -221,7 +218,7 @@ struct LearnerProfile: Equatable {
         guard let topic = task.topicID else { return }
         if task.difficulty == .hard { hardTopicIDs.insert(topic) }
         let day = calendar.startOfDay(for: date)
-        var review = topicReviews[topic] ?? TopicReview(subject: task.subject, lastDone: day, completions: 0)
+        var review = topicReviews[topic] ?? TopicReview(lastDone: day, completions: 0)
         review.lastDone = max(review.lastDone, day)
         review.completions += 1
         topicReviews[topic] = review
@@ -347,14 +344,12 @@ struct LearnerProfile: Equatable {
         /// A pending task whose day has not passed has no ending yet.
         func outcomes(before today: String) -> [Outcome] {
             var outcomes = missedDays.map { day in
-                Outcome(day: day, subject: subject, finished: false, removed: false, difficulty: nil)
+                Outcome(day: day, subject: subject, finished: false, difficulty: nil)
             }
             if completedAt != nil {
-                outcomes.append(Outcome(day: scheduledDay, subject: subject, finished: true, removed: false,
-                                        difficulty: difficulty))
+                outcomes.append(Outcome(day: scheduledDay, subject: subject, finished: true, difficulty: difficulty))
             } else if !isWithdrawn && (isRemoved || scheduledDay < today) {
-                outcomes.append(Outcome(day: scheduledDay, subject: subject, finished: false, removed: isRemoved,
-                                        difficulty: nil))
+                outcomes.append(Outcome(day: scheduledDay, subject: subject, finished: false, difficulty: nil))
             }
             return outcomes
         }
