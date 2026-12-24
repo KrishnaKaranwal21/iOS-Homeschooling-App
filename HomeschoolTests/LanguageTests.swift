@@ -138,18 +138,19 @@ final class LanguageTests: XCTestCase {
 
     // MARK: - Plan note
 
-    func testPlanNoteFactsAndNumberCheck() throws {
-        expect(PlanNoteFacts.make(child: child, plan: WeeklyPlan.firstWeek(for: child, now: PlanFixtures.wednesday),
-                                  profile: LearnerProfile(events: [])) == nil, "No note during cold start")
+    func testPlanNoteExplainsALighterDay() throws {
+        let firstWeek = WeeklyPlan.firstWeek(for: child, now: PlanFixtures.wednesday)
+        expect(PlanNote(child: child, plan: firstWeek, profile: LearnerProfile(events: [])).text == nil,
+               "No note during cold start")
 
         let run = Simulation.run(child: child, archetype: .slow, weeks: 3, seed: 5)
         let monday = Simulation.start.addingTimeInterval(21 * 86_400 + 9 * 3600)
         let profile = LearnerProfile(events: run.events, now: monday)
         let plan = WeeklyPlan.firstWeek(for: child, now: monday, completedTopicIDs: run.completedTopics,
                                         engine: AdaptivePlanEngine(profile: profile, today: monday))
-        let facts = try XCTUnwrap(PlanNoteFacts.make(child: child, plan: plan, profile: profile, today: monday))
-        expect(facts.plainText.contains("planned instead of 4h"), "A lighter day is explained: \(facts.plainText)")
-        expect(!facts.plainText.contains(child.name) || facts.plainText.contains("usually"), "Written for the parent")
+        let note = try XCTUnwrap(PlanNote(child: child, plan: plan, profile: profile, today: monday).text)
+        expect(note.contains("planned instead of 4h"), "A lighter day is explained: \(note)")
+        expect(!note.contains(child.name) || note.contains("usually"), "Written for the parent")
         expect(!TopicGuideGenerator.instructions(for: request()).contains(child.name), "The model's instructions never hold the name")
     }
 }

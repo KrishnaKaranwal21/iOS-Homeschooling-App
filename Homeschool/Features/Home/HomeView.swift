@@ -275,15 +275,15 @@ struct HomeView: View {
                 .scaledFont(11, maxScale: 1.25)
                 .foregroundStyle(Theme.warmText)
                 .frame(maxWidth: .infinity, alignment: .leading).frame(minHeight: 32)
-            if let facts = planNoteFacts {
-                Label(facts.plainText, systemImage: "sparkles")
+            if let planNote {
+                Label(planNote, systemImage: "sparkles")
                     .scaledFont(13, maxScale: 1.25)
                     .foregroundStyle(Theme.ink.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Theme.surface.opacity(0.7), in: .rect(cornerRadius: 16))
-                    .accessibilityLabel("Why this plan: \(facts.plainText)")
+                    .accessibilityLabel("Why this plan: \(planNote)")
             }
             if !isToday {
                 Button("Back to today") { withAnimation(motion) { selectedDate = today } }
@@ -667,7 +667,7 @@ struct HomeView: View {
     private var insights: [LearningInsight] { state.learningInsights(for: child.id, today: today) }
 
     /// "Why this plan", shown once Smart planning has learned enough about the child.
-    private var planNoteFacts: PlanNoteFacts? { state.planNoteFacts(for: child.id, today: today) }
+    private var planNote: String? { state.planNote(for: child.id, today: today) }
 }
 
 #Preview("Home") {

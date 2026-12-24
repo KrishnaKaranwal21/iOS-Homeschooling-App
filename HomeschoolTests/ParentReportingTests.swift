@@ -42,15 +42,14 @@ final class ParentReportingTests: XCTestCase {
                                         engine: AdaptivePlanEngine(profile: profile, today: monday))
 
         // The planner's blended chance says English is rarely finished, so the note explains the short tasks.
-        let short = try XCTUnwrap(PlanNoteFacts.make(child: child, plan: plan, profile: profile, today: monday,
-                                                     completion: { $0 == "English" ? 0.2 : 0.9 }))
-        expect(short.plainText.contains("English tasks are kept short"), short.plainText)
+        let short = try XCTUnwrap(PlanNote(child: child, plan: plan, profile: profile, today: monday,
+                                           chanceOfFinishing: { $0 == "English" ? 0.2 : 0.9 }).text)
+        expect(short.contains("English tasks are kept short"), short)
 
         // With a start time set, the note says harder work sits near the usual hour (10 in the simulation).
         plan.startTimes["Tue"] = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: plan.date(for: "Tue"))
-        let timed = try XCTUnwrap(PlanNoteFacts.make(child: child, plan: plan, profile: profile, today: monday))
-        expect(timed.plainText.contains("Harder tasks are placed near"), timed.plainText)
-
+        let timed = try XCTUnwrap(PlanNote(child: child, plan: plan, profile: profile, today: monday).text)
+        expect(timed.contains("Harder tasks are placed near"), timed)
     }
 }
 

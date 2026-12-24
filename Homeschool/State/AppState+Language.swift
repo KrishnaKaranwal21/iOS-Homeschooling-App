@@ -31,21 +31,21 @@ extension AppState {
     }
 
     /// "Why this plan" for the coming days, once Smart planning has learned enough about the child.
-    func planNoteFacts(for childID: Child.ID, today: Date = .now) -> PlanNoteFacts? {
+    func planNote(for childID: Child.ID, today: Date = .now) -> String? {
         guard usesAdaptivePlanning(childID), let child = children.first(where: { $0.id == childID }),
               let plan = weeklyPlans[childID.uuidString] else { return nil }
         let profile = learnerProfile(for: childID, today: today)
-        // The same blended chance the planner used, so the note explains what it really did.
-        let subjects = max(1, Set(child.subjectNames + NIOSSyllabus.selectedSubjects(for: child).map(\.name)).count)
-        let base = min(PlanningConfig.maxTaskMinutes, max(PlanningConfig.minTaskMinutes, (child.hoursPerDay * 60 / subjects / 5) * 5))
-        let completion: (String) -> Double = { subject in
-            guard let predictor = LearnerPredictor.shared else { return profile.completionProbability(subject: subject) }
-            let features = LearnerFeatures(profile: profile, subject: subject, date: today, plannedMinutes: base,
-                                           helpMinutes: child.supportHours > 0 ? min(15, base) : 0,
-                                           dayTasks: min(PlanningConfig.maxTasksPerDay, subjects),
-                                           dayMinutes: child.hoursPerDay * 60, examDate: child.examDate, calendar: .current)
-            return predictor.outcome(for: features, profile: profile, subject: subject).completion
+        var note = PlanNote(child: child, plan: plan, profile: profile, today: today)
+        if let predictor = LearnerPredictor.shared {
+            // The same chance the planner used, so the note explains what it really did.
+            let subjectCount = max(1, child.subjectsToPlan.count)
+            note.chanceOfFinishing = { subject in
+                let features = LearnerFeatures.usualTask(
+                    in: subject, for: child, subjectCount: subjectCount, profile: profile, on: today,
+                    dayMinutes: child.hoursPerDay * 60)
+                return predictor.outcome(for: features, profile: profile, subject: subject).completion
+            }
         }
-        return PlanNoteFacts.make(child: child, plan: plan, profile: profile, today: today, completion: completion)
+        return note.text
     }
 }
