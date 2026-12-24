@@ -41,17 +41,19 @@ struct PilotExport: Encodable {
                      smartPlanning: Bool, askAfterTicking: Bool, appVersion: String, now: Date = .now) -> PilotExport {
         let records = children.compactMap { child -> ChildRecord? in
             guard let member = enrollment.member(for: child.id) else { return nil }
-            let subjects = Array(Set(child.subjectNames + NIOSSyllabus.selectedSubjects(for: child).map(\.name))).sorted()
+            var anonymousEvents = events(child.id)
+            for index in anonymousEvents.indices { anonymousEvents[index].childID = member.pilotID }
             return ChildRecord(
-                pilotID: member.pilotID, arm: member.arm, joinedOn: LearningEvent.day(member.joinedOn),
-                level: NIOSSyllabus.canonicalLevel(child.level) ?? child.level, hoursPerDay: child.hoursPerDay, supportHours: child.supportHours,
-                learningDays: WeeklyPlan.dayNames.filter(child.learningDays.contains), subjects: subjects,
-                daysUntilExam: RevisionSchedule.daysUntilExam(child, from: now),
-                events: events(child.id).map { event in
-                    var copy = event
-                    copy.childID = member.pilotID
-                    return copy
-                })
+                pilotID: member.pilotID,
+                arm: member.arm,
+                joinedOn: LearningEvent.day(member.joinedOn),
+                level: NIOSSyllabus.canonicalLevel(child.level) ?? child.level,
+                hoursPerDay: child.hoursPerDay,
+                supportHours: child.supportHours,
+                learningDays: WeeklyPlan.dayNames.filter(child.learningDays.contains),
+                subjects: child.subjectsToPlan,
+                daysUntilExam: child.daysUntilExam(from: now),
+                events: anonymousEvents)
         }
         return PilotExport(consentVersion: enrollment.consentVersion, appVersion: appVersion,
                            exportedOn: LearningEvent.day(now), smartPlanning: smartPlanning,
@@ -60,10 +62,8 @@ struct PilotExport: Encodable {
 
     /// JSON with the learning log's own date format (RFC 3339 with the local offset).
     func data() throws -> Data {
-        let encoder = LearningEventLog.encoder
-        let previous = encoder.outputFormatting
+        let encoder = LearningEventLog.makeEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        defer { encoder.outputFormatting = previous }
         return try encoder.encode(self)
     }
 }

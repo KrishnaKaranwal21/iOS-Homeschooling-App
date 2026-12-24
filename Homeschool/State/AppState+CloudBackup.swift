@@ -43,7 +43,7 @@ extension AppState {
         for (childID, plan) in backup.plans where weeklyPlans[childID.uuidString] == nil {
             weeklyPlans[childID.uuidString] = plan
         }
-        for (childID, events) in backup.events { learningEvents.replace(with: events, for: childID) }
+        for (childID, events) in backup.events { learningEvents.merge(events, for: childID) }
         if !children.contains(where: { $0.id == selectedChildID }), let first = children.first {
             selectedChildID = first.id
         }
