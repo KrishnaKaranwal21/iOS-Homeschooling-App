@@ -26,8 +26,6 @@ enum HomePalette {
     /// Match the soft lavender surface and deeper purple text used by Progress.
     static let taskSurface = Color(hex: 0xE6DEFF)
     static let taskAccent = Color(hex: 0x4430A5)
-    static let ink = Color(hex: 0x1B1D1C)
-    static let onInk = Color(hex: 0xFFFFFF)
     static let coral = Color(hex: 0xB46759)
     /// Add-activity button: soft lavender disc, white ring, deep navy plus.
     static let plusFill = Color(hex: 0xE6E0FF)

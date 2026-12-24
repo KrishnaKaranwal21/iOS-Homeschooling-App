@@ -65,28 +65,14 @@ extension View {
     }
 }
 
-// MARK: - UIScaleKey
-
-struct UIScaleKey: EnvironmentKey { static let defaultValue: CGFloat = 1 }
-
-// MARK: - IsLandscapeKey
-
-struct IsLandscapeKey: EnvironmentKey { static let defaultValue = false }
-
 // MARK: - EnvironmentValues extensions
 
 extension EnvironmentValues {
     /// 1 on iPhone. A little more on iPad, so text keeps its proportion on a big screen.
-    var uiScale: CGFloat {
-        get { self[UIScaleKey.self] }
-        set { self[UIScaleKey.self] = newValue }
-    }
+    @Entry var uiScale: CGFloat = 1
 
     /// True while the window is wider than it is tall.
-    var isLandscape: Bool {
-        get { self[IsLandscapeKey.self] }
-        set { self[IsLandscapeKey.self] = newValue }
-    }
+    @Entry var isLandscape = false
 }
 
 // MARK: - ScaledFontModifier
@@ -115,8 +101,9 @@ struct ScaledFontModifier: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        let cap = dynamicTypeSize.isAccessibilitySize ? max(maxScale, Self.accessibilityMaxScale) : maxScale
-        return content.font(.system(size: min(scaledSize, size * cap) * uiScale, weight: weight))
+        let largestScale = dynamicTypeSize.isAccessibilitySize ? max(maxScale, Self.accessibilityMaxScale) : maxScale
+        let fontSize = min(scaledSize, size * largestScale) * uiScale
+        return content.font(.system(size: fontSize, weight: weight))
     }
 
     /// Larger design sizes scale like titles, smaller ones like captions.

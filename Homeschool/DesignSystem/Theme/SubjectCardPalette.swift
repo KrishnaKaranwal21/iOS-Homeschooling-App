@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Home tasks and Progress subject cards share the same paper colours and subject symbols.
+/// The paper and text colours of subject cards on Home and Progress, and the symbol of each subject.
 struct SubjectCardPalette {
     let paper: Color
     let ink: Color
@@ -15,12 +15,15 @@ struct SubjectCardPalette {
     /// One symbol per subject, so a card or pill is recognisable before its name is read.
     static func symbol(for subject: String) -> String {
         let key = LearningProgress.subjectKey(subject)
-        if let symbol = exactSymbols[key] { return symbol }
-        for (needle, symbol) in partialSymbols where key.contains(needle) { return symbol }
+        if let symbol = symbols[key] { return symbol }
+        // These also catch older or renamed subjects.
+        if key.contains("plumbing") { return "wrench.and.screwdriver" }
+        if key.contains("tailor") { return "scissors" }
+        if otherLanguages.contains(where: { key.contains($0) }) { return "character.book.closed" }
         return "book.closed"
     }
 
-    private static let exactSymbols: [String: String] = [
+    private static let symbols: [String: String] = [
         // Maths and sciences
         "mathematics": "function",
         "science": "flask",
@@ -73,17 +76,9 @@ struct SubjectCardPalette {
         "solar energy technician": "sun.max"
     ]
 
-    /// Every other language shares the language-book symbol; these also catch older or renamed subjects.
-    private static let partialSymbols: [(String, String)] = [
-        ("plumbing", "wrench.and.screwdriver"),
-        ("tailor", "scissors"),
-        ("hindi", "character.book.closed"), ("urdu", "character.book.closed"),
-        ("sanskrit", "character.book.closed"), ("arabic", "character.book.closed"),
-        ("persian", "character.book.closed"), ("bengali", "character.book.closed"),
-        ("marathi", "character.book.closed"), ("telugu", "character.book.closed"),
-        ("gujarati", "character.book.closed"), ("punjabi", "character.book.closed"),
-        ("assamese", "character.book.closed"), ("nepali", "character.book.closed"),
-        ("odia", "character.book.closed"), ("malayalam", "character.book.closed"),
-        ("kannada", "character.book.closed"), ("tamil", "character.book.closed")
+    /// These languages share one language-book symbol.
+    private static let otherLanguages = [
+        "hindi", "urdu", "sanskrit", "arabic", "persian", "bengali", "marathi", "telugu",
+        "gujarati", "punjabi", "assamese", "nepali", "odia", "malayalam", "kannada", "tamil"
     ]
 }
