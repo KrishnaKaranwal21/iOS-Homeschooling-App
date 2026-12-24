@@ -27,17 +27,6 @@ enum GatherFeedCategory: String, CaseIterable, Identifiable {
     case explore = "Explore", yours = "Your events"
     case art = "Art", nature = "Nature", music = "Music", sports = "Sports", study = "Study"
     var id: String { rawValue }
-    var symbol: String {
-        switch self {
-        case .explore: "sparkles"
-        case .yours: "calendar.badge.checkmark"
-        case .art: "paintpalette"
-        case .nature: "leaf"
-        case .music: "music.note"
-        case .sports: "figure.run"
-        case .study: "book"
-        }
-    }
 
     private static let utility: [Self] = [.explore, .yours]
 

@@ -1,20 +1,5 @@
 import SwiftUI
 
-// MARK: - Event extensions
-
-extension Event {
-    /// Colour used when an event has no photo yet.
-    var tint: Color {
-        switch normalizedCategory {
-        case "Nature":  return Color(hex: 0x7FA777)
-        case "Art":     return Color(hex: 0xE8A07F)
-        case "Sports":  return Color(hex: 0x8FA8E8)
-        case "Music":   return Color(hex: 0xE59AA0)
-        default:        return Color(hex: 0x9C8CF0)
-        }
-    }
-}
-
 // MARK: - EventCover
 
 /// Photo picked by the host, then an image from the asset catalog, then a soft colour with the event symbol.
@@ -36,26 +21,6 @@ struct EventCover: View {
         } else {
             GatherEventPoster(event: event)
         }
-    }
-}
-
-// MARK: - GatherPageDots
-
-struct GatherPageDots: View {
-    let count: Int
-    let current: Int
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(0..<count, id: \.self) { index in
-                Capsule()
-                    .fill(index == current ? Theme.ink : Theme.dotInactive)
-                    .frame(width: index == current ? 26 : 7, height: 7)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .animation(.snappy, value: current)
-        .accessibilityHidden(true)
     }
 }
 
@@ -248,22 +213,5 @@ struct EventModeBadge: View {
             .padding(.horizontal, 8).padding(.vertical, 4)
             .background(Theme.field, in: Capsule())
             .fixedSize()
-    }
-}
-
-// MARK: - GatherFeedCategory extensions
-
-/// Soft category colours remain legible against both Gather backgrounds.
-extension GatherFeedCategory {
-    var iconColor: Color {
-        switch self {
-        case .explore: Color(hex: 0x8262CF)
-        case .yours: Color(hex: 0xAD7390)
-        case .art: Color(hex: 0xB66D88)
-        case .nature: Color(hex: 0x51856D)
-        case .music: Color(hex: 0xB57A49)
-        case .sports: Color(hex: 0x577FA7)
-        case .study: Color(hex: 0x7971AC)
-        }
     }
 }
