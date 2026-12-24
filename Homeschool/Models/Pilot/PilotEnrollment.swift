@@ -38,8 +38,12 @@ struct PilotEnrollment: Codable, Equatable {
         guard members[childID.uuidString] == nil else { return }
         let adaptive = members.values.filter { $0.arm == .adaptive }.count
         let rules = members.count - adaptive
-        let arm: Arm = adaptive == rules ? (Bool.random(using: &generator) ? .adaptive : .rules)
-            : (adaptive < rules ? .adaptive : .rules)
+        let arm: Arm
+        if adaptive == rules {
+            arm = Bool.random(using: &generator) ? .adaptive : .rules
+        } else {
+            arm = adaptive < rules ? .adaptive : .rules
+        }
         members[childID.uuidString] = Member(pilotID: UUID(), arm: arm, joinedOn: date)
     }
 
