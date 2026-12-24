@@ -3,6 +3,7 @@ import LocalAuthentication
 
 // MARK: - ChatAvatar
 
+/// The round badge with a chat's initials.
 struct ChatAvatar: View {
     let thread: ChatThread
     var size: CGFloat = 56
@@ -12,7 +13,7 @@ struct ChatAvatar: View {
             .font(.system(size: size * 0.34, weight: .bold))
             .foregroundStyle(Theme.ink)
             .frame(width: size, height: size)
-            .background(Circle().fill(thread.avatarColor))
+            .background(Circle().fill(Theme.pink))
             .accessibilityHidden(true)
     }
 }

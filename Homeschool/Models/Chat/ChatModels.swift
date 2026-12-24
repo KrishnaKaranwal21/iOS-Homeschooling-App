@@ -64,19 +64,17 @@ struct ChatThread: Identifiable, Codable {
         return String(letters).uppercased()
     }
 
-    var avatarColor: Color { Theme.pink }
-
     var mediaMessages: [ChatMessage] { hidesMedia ? [] : messages.filter { $0.image != nil } }
     var starredMessages: [ChatMessage] { messages.filter(\.isStarred) }
 
     /// The line shown in the chat list.
     var preview: String {
         guard let last = messages.last else { return "No messages yet" }
-        let body: String
+        var body = last.text
         if last.audioData != nil {
             body = "Voice message (\(ChatFormat.duration(last.audioDuration)))"
-        } else {
-            body = last.image != nil && last.text.isEmpty ? "Photo" : last.text
+        } else if last.image != nil, last.text.isEmpty {
+            body = "Photo"
         }
         if last.isMine { return "You: \(body)" }
         if isGroup, let sender = last.sender { return "\(sender): \(body)" }
@@ -96,9 +94,7 @@ enum ChatFormat {
         let calendar = Calendar.current
         if calendar.isDateInToday(date) { return clock(date) }
         if calendar.isDateInYesterday(date) { return "Yesterday" }
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
-                                           to: calendar.startOfDay(for: .now)).day ?? 99
-        return days < 7
+        return calendar.wholeDays(from: date, to: .now) < 7
             ? date.formatted(.dateTime.weekday(.abbreviated))
             : date.formatted(.dateTime.day().month(.defaultDigits).year(.twoDigits))
     }
