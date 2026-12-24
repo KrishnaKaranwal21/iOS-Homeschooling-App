@@ -6,83 +6,72 @@ import Foundation
 /// A day never holds more than the child's hours, and parent help stays within the support hours.
 struct RuleBasedPlanEngine: PlanEngine {
     func plannedActivities(for request: PlanRequest) -> [WeekActivity] {
-        let child = request.child
-        let days = request.days
-        let kept = request.kept
-        let old = request.reusing
-        let calendar = Calendar.current
-        let syllabusSubjects = NIOSSyllabus.selectedSubjects(for: child)
-        let subjects = Array(Set(child.subjectNames + syllabusSubjects.map(\.name))).sorted()
-        var usedTopics = request.completedTopicIDs.union(kept.compactMap(\.syllabusTopicID))
-        var weekTopics = Set(kept.compactMap(\.syllabusTopicID))
-        guard !subjects.isEmpty, !days.isEmpty else { return [] }
-        let total = child.hoursPerDay * 60
-        let week = calendar.component(.weekOfYear, from: request.week.weekStart)
+        let subjects = request.child.subjectsToPlan
+        let weekNumber = Calendar.current.component(.weekOfYear, from: request.week.weekStart)
+        var topicsThisWeek = Set(request.kept.compactMap(\.syllabusTopicID))
         var result: [WeekActivity] = []
-        for (position, day) in days.enumerated() {
-            let date = request.week.date(for: day)
-            let dayKept = kept.filter { calendar.isDate($0.date, inSameDayAs: date) }
-            let usedKeys = Set(dayKept.map { LearningProgress.subjectKey($0.subject) })
-            let budget = total - dayKept.reduce(0) { $0 + $1.minutes }
-            guard budget >= 10 else { continue }
-            var helpLeft = child.supportHours * 60 - dayKept.reduce(0) { $0 + $1.helpMinutes }
-            // Every chosen subject gets a task on every learning day, as many as fit at 5 minutes each; the title
-            // rotates so days differ.
-            let chosen = Array(subjects.filter { !usedKeys.contains(LearningProgress.subjectKey($0)) }.prefix(budget / 5))
-            guard !chosen.isEmpty else { continue }
-            let base = max(5, (budget / chosen.count / 5) * 5)
-            var remaining = budget
-            for (index, subject) in chosen.enumerated() {
-                let minutes = index == chosen.count - 1 ? max(5, remaining) : base
-                remaining -= minutes
-                let slot = week + position + index
-                let topics = NIOSSyllabus.subject(named: subject, level: child.level)?.planningTopics ?? []
-                // A topic title is only ever used with its topic link, so a task never looks family-made.
-                let generic = TaskIdeas.genericTitles(for: subject)
-                let help = max(0, min(15, minutes, helpLeft))
-                helpLeft -= help
-                var activity = WeekActivity(
-                    title: topics.isEmpty ? TaskIdeas.title(for: subject, level: child.level, slot: slot)
-                        : generic[slot % generic.count],
-                    subject: subject, date: date, minutes: minutes, helpMinutes: help)
-                if let previous = old.first(where: {
-                    calendar.isDate($0.date, inSameDayAs: date)
-                        && LearningProgress.subjectKey($0.subject) == LearningProgress.subjectKey(subject)
-                }) {
-                    activity.id = previous.id
-                    if let topicID = previous.syllabusTopicID,
-                       let topic = NIOSSyllabus.subject(named: subject, level: child.level)?.planningTopics.first(where: { $0.id == topicID }),
-                       !usedTopics.contains(topicID) {
-                        activity.title = topic.title
-                        activity.syllabusTopicID = topic.id
-                        activity.isSyllabusGenerated = true
-                    }
-                }
-                if activity.syllabusTopicID == nil,
-                   let topic = NIOSSyllabus.subject(named: subject, level: child.level)?.planningTopics.first(where: { !usedTopics.contains($0.id) }) {
-                    activity.title = topic.title
-                    activity.syllabusTopicID = topic.id
-                    activity.isSyllabusGenerated = true
-                }
-                if activity.syllabusTopicID == nil {
-                    // Every topic is used: revise a finished one this week has not touched yet.
-                    let finished = topics.filter { request.completedTopicIDs.contains($0.id) && !weekTopics.contains($0.id) }
-                    if !finished.isEmpty {
-                        let topic = finished[slot % finished.count]
-                        activity.title = topic.title
-                        activity.syllabusTopicID = topic.id
-                        activity.isSyllabusGenerated = true
-                        activity.taskType = .revision
-                        activity.minutes = min(minutes, PlanningConfig.revisionMaxMinutes)
-                    }
-                }
-                if let topicID = activity.syllabusTopicID {
-                    usedTopics.insert(topicID)
-                    weekTopics.insert(topicID)
-                }
-                result.append(activity)
+        for (dayIndex, day) in request.days.enumerated() {
+            for (taskIndex, emptyTask) in emptyTasks(on: day, subjects: subjects, request: request).enumerated() {
+                // Goes up from day to day and from subject to subject, so titles that take turns don't repeat.
+                let turn = weekNumber + dayIndex + taskIndex
+                let task = addingTopic(to: emptyTask, turn: turn, topicsThisWeek: topicsThisWeek, request: request)
+                if let topicID = task.syllabusTopicID { topicsThisWeek.insert(topicID) }
+                result.append(task)
             }
         }
         return result
+    }
+
+    /// A day's tasks before they get a topic: one per subject, sharing the time the family's own tasks leave free.
+    private func emptyTasks(on day: String, subjects: [String], request: PlanRequest) -> [WeekActivity] {
+        let child = request.child
+        let date = request.week.date(for: day)
+        let keptTasks = request.kept.filter { Calendar.current.isDate($0.date, inSameDayAs: date) }
+        let keptSubjects = Set(keptTasks.map { LearningProgress.subjectKey($0.subject) })
+        let freeMinutes = child.hoursPerDay * 60 - keptTasks.totalMinutes
+        guard freeMinutes >= 10 else { return [] }
+
+        // As many subjects as fit at 5 minutes each.
+        let daySubjects = subjects.filter { !keptSubjects.contains(LearningProgress.subjectKey($0)) }.prefix(freeMinutes / 5)
+        var tasks: [WeekActivity] = []
+        var minutesLeft = freeMinutes
+        var helpLeft = child.supportHours * 60 - keptTasks.totalHelpMinutes
+        for subject in daySubjects {
+            // Equal shares in steps of 5 minutes. The last subject takes what is left over.
+            let isLast = tasks.count == daySubjects.count - 1
+            let minutes = max(5, isLast ? minutesLeft : freeMinutes / daySubjects.count / 5 * 5)
+            let help = max(0, min(PlanningConfig.helpMinutesPerTask, minutes, helpLeft))
+            minutesLeft -= minutes
+            helpLeft -= help
+            tasks.append(WeekActivity(subject: subject, date: date, minutes: minutes, helpMinutes: help))
+        }
+        return tasks
+    }
+
+    private func addingTopic(to emptyTask: WeekActivity, turn: Int, topicsThisWeek: Set<String>,
+                             request: PlanRequest) -> WeekActivity {
+        var task = emptyTask
+        // The same day and subject planned earlier: keep its id, and its topic while that is still free.
+        let earlier = request.reusing.first {
+            Calendar.current.isDate($0.date, inSameDayAs: task.date)
+                && LearningProgress.subjectKey($0.subject) == LearningProgress.subjectKey(task.subject)
+        }
+        if let earlier { task.id = earlier.id }
+
+        let topics = NIOSSyllabus.planningTopics(for: task.subject, level: request.child.level)
+            .filter { !topicsThisWeek.contains($0.id) }
+        let newTopics = topics.filter { !request.completedTopicIDs.contains($0.id) }
+        if let topic = newTopics.first(where: { $0.id == earlier?.syllabusTopicID }) ?? newTopics.first {
+            task.setTopic(topic)
+        } else if !topics.isEmpty {
+            // Nothing new is left, so these are all finished topics: revise one of them.
+            task.setTopic(topics[turn % topics.count])
+            task.taskType = .revision
+            task.minutes = min(task.minutes, PlanningConfig.revisionMaxMinutes)
+        } else {
+            // A topic title is only ever used with its topic link, so a task never looks family-made.
+            task.title = TaskIdeas.genericTitle(for: task.subject, turn: turn)
+        }
+        return task
     }
 }
