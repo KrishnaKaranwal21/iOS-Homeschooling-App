@@ -1,24 +1,39 @@
 import SwiftUI
 
-/// Wrapping horizontal layout (iOS 16 Layout protocol).
+/// Places its children from left to right and starts a new row when the next one doesn't fit.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        arrange(width: proposal.width ?? 320, subviews: subviews).size
+        arrange(subviews, width: proposal.width ?? 320).size
     }
+
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let r = arrange(width: bounds.width, subviews: subviews)
-        for (i, p) in r.points.enumerated() {
-            subviews[i].place(at: CGPoint(x: bounds.minX + p.x, y: bounds.minY + p.y), proposal: .unspecified)
+        let positions = arrange(subviews, width: bounds.width).positions
+        for (subview, position) in zip(subviews, positions) {
+            let point = CGPoint(x: bounds.minX + position.x, y: bounds.minY + position.y)
+            subview.place(at: point, proposal: .unspecified)
         }
     }
-    private func arrange(width: CGFloat, subviews: Subviews) -> (points: [CGPoint], size: CGSize) {
-        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0, pts: [CGPoint] = []
-        for s in subviews {
-            let sz = s.sizeThatFits(.unspecified)
-            if x + sz.width > width { x = 0; y += rowH + spacing; rowH = 0 }
-            pts.append(CGPoint(x: x, y: y)); x += sz.width + spacing; rowH = max(rowH, sz.height)
+
+    /// Where each child goes, measured from the top-left corner, and the size of the whole layout.
+    private func arrange(_ subviews: Subviews, width: CGFloat) -> (positions: [CGPoint], size: CGSize) {
+        var positions: [CGPoint] = []
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x + size.width > width {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            positions.append(CGPoint(x: x, y: y))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
         }
-        return (pts, CGSize(width: width, height: y + rowH))
+        return (positions, CGSize(width: width, height: y + rowHeight))
     }
 }
