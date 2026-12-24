@@ -116,21 +116,22 @@ extension Event {
 
     /// The host's own answers first, then the basics every family asks about.
     var allFAQs: [EventFAQ] {
-        var standard: [EventFAQ] = [
+        let joining = mode == .online
+            ? EventFAQ(question: "How do we join?",
+                       answer: "This is an online session. The host shares the meeting link in the details.")
+            : EventFAQ(question: "Where do we meet?",
+                       answer: location.replacingOccurrences(of: "\n", with: ", "))
+        return faqs + [
             EventFAQ(question: "Who is this for?",
-                     answer: "This session is planned for \(ages.lowercased() == "all ages" ? "all ages" : ages.lowercased())."),
+                     answer: "This session is planned for \(ages.lowercased())."),
             EventFAQ(question: "Can I stay with my child?",
                      answer: "\(parentPresence.rawValue). \(parentPresence.detail)"),
             EventFAQ(question: "Can I cancel my place?",
                      answer: isFree
                         ? "Yes. Free places can be cancelled any time from your registration."
-                        : "Paid places can’t be cancelled. The \(priceText) fee is non-refundable, even if you can’t attend.")
+                        : "Paid places can’t be cancelled. The \(priceText) fee is non-refundable, even if you can’t attend."),
+            joining
         ]
-        standard.append(EventFAQ(question: mode == .online ? "How do we join?" : "Where do we meet?",
-                                 answer: mode == .online
-                                    ? "This is an online session. The host shares the meeting link in the details."
-                                    : location.replacingOccurrences(of: "\n", with: ", ")))
-        return faqs + standard
     }
 
     var day: Int { Calendar.current.component(.day, from: start) }
@@ -187,7 +188,7 @@ extension Event {
 
 // MARK: - PickedImage
 
-/// Original photo bytes persist alongside a stable identity; SwiftUI images are rebuilt on demand.
+/// A photo the parent picked. Only its JPEG data is saved; the SwiftUI image is made again when it is shown.
 struct PickedImage: Identifiable, Hashable, Codable {
     var id = UUID()
     let data: Data
