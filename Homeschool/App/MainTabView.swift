@@ -8,6 +8,7 @@ enum AppTab: Hashable {
 
 // MARK: - OpenTabKey
 
+/// Written out by hand because `@Entry` can redraw every screen when the value is a closure.
 struct OpenTabKey: EnvironmentKey {
     static let defaultValue: (AppTab) -> Void = { _ in }
 }
@@ -101,8 +102,7 @@ struct MainTabView: View {
         }
     }
 
-    /// The icon is coloured by hand because the system draws unselected icons black on newer iOS versions.
-    /// The title colour is set too; the system uses it where it allows.
+    /// The icon and title of a tab, coloured by hand because newer iOS versions draw unselected icons black.
     private func label(_ title: String, symbol: String, tab: AppTab) -> some View {
         Label {
             Text(title)
@@ -112,8 +112,7 @@ struct MainTabView: View {
         }
     }
 
-    /// Icons are drawn into plain bitmaps so the tab bar can't swap them for another symbol variant or recolour them.
-    /// `ImageRenderer` is SwiftUI's own renderer, so no UIKit is needed.
+    /// Icons are drawn into plain pictures so the tab bar can't swap them for another symbol or recolour them.
     private func icon(_ symbol: String, isSelected: Bool) -> Image {
         let color = isSelected ? Theme.tabSelected : Theme.tabUnselectedIcon
         let renderer = ImageRenderer(content:

@@ -9,20 +9,21 @@ struct HomeschoolApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView().environment(state).tint(Theme.ink)
+            RootView()
+                .environment(state)
+                .tint(Theme.ink)
                 .toggleStyle(HomeschoolSwitchStyle())
-                // Deliberately light-only for now; see the note on `Theme`.
+                // Light only on purpose; see the note on `Theme`.
                 .preferredColorScheme(.light)
         }
         .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
             // Ticks made in a widget while the app was away.
-            if phase == .active {
-                state.applyWidgetTicks()
-                state.syncWidgets()
-                Task {
-                    await state.syncCommunity()
-                    await state.backUpIfDue()
-                }
+            state.applyWidgetTicks()
+            state.syncWidgets()
+            Task {
+                await state.syncCommunity()
+                await state.backUpIfDue()
             }
         }
     }

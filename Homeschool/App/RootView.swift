@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Switches between the app's stages (sign in, onboarding, child setup, main tabs) from `AppState`, and reports whether the window is landscape.
+/// Shows the screen for the app's current stage: onboarding, sign in, child setup or the main tabs.
 struct RootView: View {
     @Environment(AppState.self) private var state
     @Environment(\.horizontalSizeClass) private var sizeClass
