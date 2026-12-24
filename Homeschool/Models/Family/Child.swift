@@ -76,8 +76,10 @@ extension Child {
     }
 
     /// Whole days from today to the first exam day. Negative once it has passed; nil without an exam date.
-    var daysUntilExam: Int? {
-        examDate.map { Calendar.current.wholeDays(from: .now, to: $0) }
+    var daysUntilExam: Int? { daysUntilExam(from: .now) }
+
+    func daysUntilExam(from day: Date) -> Int? {
+        examDate.map { Calendar.current.wholeDays(from: day, to: $0) }
     }
 
     /// True when the child isn't registered and the last date is within a month.

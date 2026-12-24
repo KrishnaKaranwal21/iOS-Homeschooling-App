@@ -28,3 +28,28 @@ struct PlanRequest {
 protocol PlanEngine {
     func plannedActivities(for request: PlanRequest) -> [WeekActivity]
 }
+
+// MARK: - Shared by both engines
+
+extension Child {
+    /// Every subject to plan: the ones the family chose and the level's compulsory ones, sorted by name.
+    var subjectsToPlan: [String] {
+        Set(subjectNames + NIOSSyllabus.selectedSubjects(for: self).map(\.name)).sorted()
+    }
+
+    /// The length of a task before it is fitted to the child: the day shared equally between the subjects, in steps
+    /// of 5 minutes.
+    func usualTaskMinutes(subjectCount: Int) -> Int {
+        let equalShare = hoursPerDay * 60 / subjectCount / 5 * 5
+        return min(PlanningConfig.maxTaskMinutes, max(PlanningConfig.minTaskMinutes, equalShare))
+    }
+}
+
+extension WeekActivity {
+    /// Makes this the task for a syllabus topic.
+    mutating func setTopic(_ topic: SyllabusTopic) {
+        title = topic.title
+        syllabusTopicID = topic.id
+        isSyllabusGenerated = true
+    }
+}

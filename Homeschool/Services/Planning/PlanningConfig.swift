@@ -14,6 +14,8 @@ enum PlanningConfig {
     static let maxTasksPerDay = 5
     static let minTaskMinutes = 15
     static let maxTaskMinutes = 60
+    /// How long a parent helps with a planned task, when their support hours allow it.
+    static let helpMinutesPerTask = 15
 
     /// A day asks 40 % more than the child usually finishes. With 1.1 days kept shrinking (plan less, finish less,
     /// plan less), and children learned 23 % less than with the usual plan; with 1.4 and the top-up of task lengths
@@ -25,7 +27,7 @@ enum PlanningConfig {
     static let shortTaskBelowCompletion = 0.5
     static let shortTaskMinutes = 30
 
-    // MARK: Revision (Phase 5)
+    // MARK: - Revision
 
     /// Revision weight 1 / (1 + e^(k × (daysUntilExam − T0))).
     static let revisionMidpointDays = 60.0
@@ -42,7 +44,7 @@ enum PlanningConfig {
     static let spareRevisionMinCompletion = 0.75
     static let spareRevisionMinutes = 20
 
-    // MARK: Bandit (Phase 5)
+    // MARK: - Bandit
 
     static let lengthBucketMinutes = 15
     /// Reward for a finished task that felt hard (a finished task that did not counts 1).
@@ -50,10 +52,14 @@ enum PlanningConfig {
     /// A shorter length must look this much better in the draw before a task is shortened.
     static let banditShortenMargin = 0.1
 
+    // MARK: - Core ML model
+
     /// The child's own record in a subject overrides the Core ML model when it holds at least this many (weighted)
     /// outcomes and the two disagree on the chance of finishing by more than `modelDisagreement`.
     static let solidSubjectEvidence = 5.0
     static let modelDisagreement = 0.25
+
+    // MARK: - Time answers
 
     /// What the family's quick time answer means compared with the planned minutes.
     static func paceRatio(_ timeTaken: TimeTaken) -> Double {

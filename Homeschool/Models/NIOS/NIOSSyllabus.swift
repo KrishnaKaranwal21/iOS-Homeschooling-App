@@ -42,6 +42,11 @@ enum NIOSSyllabus {
         return catalogue.subjects.first { $0.level == level && subjectKey($0.name) == key }
     }
 
+    /// The topics to plan for a subject, in syllabus order. Empty when NIOS has no verified outline for it.
+    static func planningTopics(for subjectName: String, level: String) -> [SyllabusTopic] {
+        subject(named: subjectName, level: level)?.planningTopics ?? []
+    }
+
     /// The syllabus of every subject the family chose for this child, in the order setup lists them.
     static func selectedSubjects(for child: Child) -> [SyllabusSubject] {
         guard child.curriculum.caseInsensitiveCompare("NIOS") == .orderedSame,

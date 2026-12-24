@@ -20,6 +20,12 @@ enum TaskIdeas {
         return titles[slot % titles.count]
     }
 
+    /// One of the general titles. They take turns, so a subject does not repeat the same task every day.
+    static func genericTitle(for subject: String, turn: Int) -> String {
+        let titles = genericTitles(for: subject)
+        return titles[turn % titles.count]
+    }
+
     /// Neutral titles that claim no particular chapter, for subjects without a verified outline.
     static func genericTitles(for subject: String) -> [String] {
         let name = subject.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
