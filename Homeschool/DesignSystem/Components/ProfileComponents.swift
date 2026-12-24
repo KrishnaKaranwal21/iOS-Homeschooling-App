@@ -2,6 +2,7 @@ import SwiftUI
 
 // MARK: - ProfileHeroChip
 
+/// A small fact on the profile hero, such as the area or the number of children.
 struct ProfileHeroChip: Identifiable {
     let id = UUID()
     let symbol: String
@@ -10,36 +11,25 @@ struct ProfileHeroChip: Identifiable {
 
 // MARK: - ProfileHero
 
-/// The big lavender card at the top of a profile: avatar, name, a line of detail, small facts, and the mascot.
+/// The big card at the top of a parent's profile: avatar, name, small facts and the mascot.
 struct ProfileHero: View {
     let initial: String
-    /// Name of a photo in the asset catalog. Without it the initial is shown.
-    var photoName: String? = nil
     let title: String
-    var chips: [ProfileHeroChip] = []
-    /// Avatar colours. The family's own profile keeps pink; parents' profiles pass black.
-    var avatarFill: Color = Theme.pink
-    var avatarInk: Color = Theme.ink
-    /// A round button in the corner, such as "Edit".
-    var actionSymbol: String? = nil
-    var actionLabel = ""
-    var action: () -> Void = {}
+    let chips: [ProfileHeroChip]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .center, spacing: 16) {
+            HStack(spacing: 16) {
                 avatar
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .scaledFont(26, weight: .heavy, maxScale: 1.2)
-                        .foregroundStyle(Theme.ink)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.75)
-                }
+                Text(title)
+                    .scaledFont(26, weight: .heavy, maxScale: 1.2)
+                    .foregroundStyle(Theme.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
             }
 
-            if !chips.isEmpty || actionSymbol != nil {
+            if !chips.isEmpty {
                 FlowLayout(spacing: 8) {
                     ForEach(chips) { chip in
                         HStack(spacing: 6) {
@@ -51,20 +41,6 @@ struct ProfileHero: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
                         .background(Capsule().fill(Theme.chipFill))
-                    }
-                    if let actionSymbol {
-                        Button(action: action) {
-                            HStack(spacing: 6) {
-                                Image(systemName: actionSymbol)
-                                Text(actionLabel)
-                            }
-                            .scaledFont(13, weight: .semibold, maxScale: 1.2)
-                            .foregroundStyle(Color.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 7)
-                            .background(Capsule().fill(Theme.buttonFill))
-                        }
-                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.trailing, 80)   // room for the mascot
@@ -84,18 +60,13 @@ struct ProfileHero: View {
     }
 
     private var avatar: some View {
-        ZStack {
-            Circle().fill(avatarFill)
-            Text(initial)
-                .scaledFont(36, weight: .bold)
-                .foregroundStyle(avatarInk)
-            if let photoName {
-                Image(photoName).resizable().scaledToFill()
-            }
-        }
-        .frame(width: 84, height: 84)
-        .clipShape(.circle)
-        .accessibilityHidden(true)
+        Text(initial)
+            .scaledFont(36, weight: .bold)
+            .foregroundStyle(Theme.ink)
+            .frame(width: 84, height: 84)
+            .background(Theme.pink, in: .circle)
+            .clipShape(.circle)
+            .accessibilityHidden(true)
     }
 }
 
@@ -106,7 +77,6 @@ struct ProfileCard<Content: View>: View {
     var symbol: String? = nil
     var title: String? = nil
     var subtitle: String? = nil
-    var background: Color = Theme.surface
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -140,7 +110,7 @@ struct ProfileCard<Content: View>: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(background, in: .rect(cornerRadius: 26))
+        .background(Theme.surface, in: .rect(cornerRadius: 26))
         .roundedStroke(Theme.lilacBorder, cornerRadius: 26)
     }
 }
@@ -241,41 +211,9 @@ struct InfoChip: View {
     }
 }
 
-// MARK: - ProfileStatsCard
-
-/// A row of numbers, such as children, registrations and saved events.
-struct ProfileStatsCard: View {
-    struct Item { let value: String; let label: String }
-    let items: [Item]
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                VStack(spacing: 4) {
-                    Text(item.value)
-                        .scaledFont(24, weight: .bold, maxScale: 1.2)
-                        .foregroundStyle(Theme.ink)
-                    Text(item.label)
-                        .scaledFont(12, maxScale: 1.3)
-                        .foregroundStyle(Theme.gatherText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-                .frame(maxWidth: .infinity)
-                if index < items.count - 1 {
-                    Rectangle().fill(Theme.ink.opacity(0.06)).frame(width: 1, height: 36)
-                }
-            }
-        }
-        .padding(.vertical, 16)
-        .background(Theme.surface, in: .rect(cornerRadius: 26))
-        .roundedStroke(Theme.lilacBorder, cornerRadius: 26)
-        .accessibilityElement(children: .combine)
-    }
-}
-
 // MARK: - ProfileDivider
 
+/// The thin line between two rows of a card.
 struct ProfileDivider: View {
     var body: some View {
         Rectangle().fill(Theme.ink.opacity(0.06)).frame(height: 1)

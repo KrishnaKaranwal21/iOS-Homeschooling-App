@@ -397,7 +397,7 @@ struct TaskDetailSheet: View {
                       systemImage: content.isDone ? "arrow.uturn.backward" : "checkmark")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.primaryHomeschool(isDimmed: false))
+            .buttonStyle(.primaryHomeschool)
             .shadow(color: Theme.ink.opacity(0.18), radius: 14, y: 6)
             .accessibilityIdentifier("home.activity.complete")
 
