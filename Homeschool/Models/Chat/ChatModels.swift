@@ -59,10 +59,6 @@ struct ChatThread: Identifiable, Codable {
     var lastDate: Date { messages.last?.date ?? .distantPast }
     var hasUnread: Bool { unreadCount > 0 || markedUnread }
 
-    var subtitle: String {
-        isGroup ? "Group · \(members.count + 1) members" : about
-    }
-
     var initials: String {
         let letters = title.split(separator: " ").prefix(2).compactMap { $0.first }
         return String(letters).uppercased()

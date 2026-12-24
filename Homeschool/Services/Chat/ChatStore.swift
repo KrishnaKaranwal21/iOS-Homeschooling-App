@@ -171,15 +171,6 @@ final class ChatStore {
         labels[index].colorIndex = colorIndex
     }
 
-    /// Moves a chip one place left (-1) or right (+1). `All` stays first.
-    func moveLabel(_ id: String, by offset: Int) {
-        guard id != ChatLabel.allID,
-              let index = labels.firstIndex(where: { $0.id == id }) else { return }
-        let target = index + offset
-        guard target >= 1, target < labels.count else { return }
-        labels.swapAt(index, target)
-    }
-
     /// Custom labels are deleted and removed from every chat. Built-in ones only leave the bar.
     func removeLabel(_ id: String) {
         guard id != ChatLabel.allID else { return }
@@ -286,32 +277,6 @@ final class ChatStore {
             threads[index].messages.removeAll {
                 $0.date >= since && now.timeIntervalSince($0.date) > interval && !$0.isStarred
             }
-        }
-    }
-
-    /// What a chat holds, for the "Manage storage" page.
-    func storage(for id: ChatThread.ID) -> (photos: Int, voiceNotes: Int, voiceBytes: Int)? {
-        guard let thread = thread(id) else { return nil }
-        let voice = thread.messages.compactMap(\.audioData)
-        return (thread.messages.filter { $0.image != nil }.count, voice.count, voice.reduce(0) { $0 + $1.count })
-    }
-
-    /// Removes photos from a chat. Messages that also have text keep the text.
-    func clearPhotos(in id: ChatThread.ID) {
-        update(id) { thread in
-            for index in thread.messages.indices.reversed() where thread.messages[index].image != nil {
-                if thread.messages[index].text.isEmpty && thread.messages[index].audioData == nil {
-                    thread.messages.remove(at: index)
-                } else {
-                    thread.messages[index].image = nil
-                }
-            }
-        }
-    }
-
-    func clearVoiceNotes(in id: ChatThread.ID) {
-        update(id) { thread in
-            thread.messages.removeAll { $0.audioData != nil && $0.text.isEmpty && $0.image == nil }
         }
     }
 
@@ -577,14 +542,6 @@ final class ChatStore {
                 thread.messages[index].mediaPath = nil
             }
         }
-    }
-
-    /// Opens the chat with an event host, creating it the first time.
-    func startChat(withHost name: String, role: String) -> ChatThread.ID {
-        if let existing = threads.first(where: { !$0.isGroup && $0.title == name }) { return existing.id }
-        let thread = ChatThread(title: name, about: role)
-        threads.append(thread)
-        return thread.id
     }
 
     func createGroup(title: String, members: [String]) -> ChatThread.ID {

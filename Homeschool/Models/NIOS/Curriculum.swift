@@ -37,15 +37,6 @@ struct LevelCurriculum {
     let groups: [SubjectGroup]
 }
 
-// MARK: - Requirement
-
-struct Requirement: Identifiable {
-    let id: String
-    let title: String
-    let detail: String
-    let met: Bool
-}
-
 // MARK: - SubjectKey
 
 enum SubjectKey {
@@ -103,54 +94,6 @@ extension LevelCurriculum {
         if total < minSubjects { return false }
         if let m = maxSubjects, total > m { return false }
         return groups.allSatisfy { isGroupSatisfied($0, selected: selected) }
-    }
-
-    func rangeText(for group: SubjectGroup, selected: Set<String>) -> String {
-        let minValue = effectiveMin(group, selected: selected)
-        var text: String
-        if let max = group.maxPick {
-            text = minValue == max ? "pick \(max)" : (minValue > 0 ? "pick \(minValue)–\(max)" : "up to \(max)")
-        } else if minValue > 0 {
-            text = "pick at least \(minValue)"
-        } else {
-            text = "optional"
-        }
-        if let full = group.maxPickAtFullLoad, let cap = maxSubjects {
-            text += " (\(full) only with \(cap) subjects)"
-        }
-        return text
-    }
-
-    var totalRangeText: String {
-        if let m = maxSubjects {
-            return m == minSubjects ? "need \(m)" : "need \(minSubjects)–\(m)"
-        }
-        return "need at least \(minSubjects)"
-    }
-
-    func progressText(selected: Set<String>) -> String {
-        "\(uniqueTotal(selected: selected)) selected · \(totalRangeText)"
-    }
-
-    func requirements(selected: Set<String>) -> [Requirement] {
-        var list: [Requirement] = []
-        for group in groups {
-            if group.locked {
-                list.append(Requirement(id: group.id, title: group.title,
-                                        detail: "\(group.options.count) added for you", met: true))
-            } else if group.minPick > 0 || group.fillsTotal {
-                let c = count(in: group, selected: selected)
-                list.append(Requirement(id: group.id, title: group.title,
-                                        detail: "\(c) chosen · \(rangeText(for: group, selected: selected))",
-                                        met: isGroupSatisfied(group, selected: selected)))
-            }
-        }
-        let total = uniqueTotal(selected: selected)
-        var totalMet = total >= minSubjects
-        if let m = maxSubjects, total > m { totalMet = false }
-        list.append(Requirement(id: "total", title: "Total subjects",
-                                detail: "\(total) chosen · \(totalRangeText)", met: totalMet))
-        return list
     }
 
     /// What the learner still has to do, or nil when everything is fine.

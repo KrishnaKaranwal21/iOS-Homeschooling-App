@@ -22,17 +22,6 @@ struct LearningProgress {
         }
     }
 
-    var plannedMinutes: Int { plan.activities.reduce(0) { $0 + $1.minutes } }
-    var loggedMinutes: Int { plan.activities.filter(\.isDone).reduce(0) { $0 + $1.minutes } }
-    var completedCount: Int { plan.activities.filter(\.isDone).count }
-    var activityCount: Int { plan.activities.count }
-    var timeFraction: Double { Self.fraction(loggedMinutes, of: plannedMinutes) }
-    var activityFraction: Double { Self.fraction(completedCount, of: activityCount) }
-
-    func day(_ name: String) -> DayLearningProgress {
-        DayLearningProgress(name: name, date: plan.date(for: name), activities: plan.activities(on: name))
-    }
-
     static func fraction(_ value: Int, of total: Int) -> Double {
         total > 0 ? min(1, max(0, Double(value) / Double(total))) : 0
     }
@@ -110,10 +99,6 @@ struct ProgressTimeline {
     let activities: [WeekActivity]
     let creditedActivities: [WeekActivity]
 
-    init(plan: WeeklyPlan, range: ProgressRange, selectedDate: Date, calendar: Calendar = .current) {
-        self.init(plans: [plan], range: range, selectedDate: selectedDate, calendar: calendar)
-    }
-
     init(plans: [WeeklyPlan], range: ProgressRange, selectedDate: Date, calendar: Calendar = .current) {
         let start: Date
         let end: Date
@@ -166,11 +151,8 @@ struct ProgressTimeline {
     }
 
     var plannedMinutes: Int { activities.reduce(0) { $0 + $1.minutes } }
-    /// Time really learned (`WeekActivity.learnedMinutes`); `fraction` stays on planned minutes.
+    /// Time really learned (`WeekActivity.learnedMinutes`).
     var loggedMinutes: Int { creditedActivities.reduce(0) { $0 + $1.learnedMinutes } }
-    var completedCount: Int { activities.filter(\.isDone).count }
-    var completedPlannedMinutes: Int { activities.filter(\.isDone).reduce(0) { $0 + $1.minutes } }
-    var fraction: Double { LearningProgress.fraction(completedPlannedMinutes, of: plannedMinutes) }
     var completionPercentage: Int { LearningProgress.completionPercentage(for: activities) }
 }
 
