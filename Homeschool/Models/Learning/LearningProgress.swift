@@ -50,7 +50,7 @@ struct LearningProgress {
 
     /// The name used to compare subjects, so "Maths" and "Mathematics" count as one subject.
     static func subjectKey(_ name: String) -> String {
-        let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let key = name.trimmed.lowercased()
         switch key {
         case "math", "maths": return "mathematics"
         case "coding": return "computer skills"

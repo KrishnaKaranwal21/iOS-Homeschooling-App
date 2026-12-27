@@ -42,7 +42,7 @@ struct Child: Equatable, Identifiable, Codable {
     }
 
     var isBasicsComplete: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !name.isBlank
             && !level.isEmpty
             && birthDate != nil
     }
@@ -98,7 +98,7 @@ extension Child {
     }
 
     var displayName: String {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let trimmed = name.trimmed
         return trimmed.isEmpty ? "Your child" : trimmed
     }
 }

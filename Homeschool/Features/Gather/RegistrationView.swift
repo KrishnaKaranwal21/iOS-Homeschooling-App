@@ -17,7 +17,7 @@ struct RegistrationView: View {
 
     /// Children from setup that have a name. With none, the parent types the child's details instead.
     private var kids: [Child] {
-        state.children.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
+        state.children.filter { !$0.name.isBlank }
     }
 
     private var selectedKids: [Child] { kids.filter { selectedIDs.contains($0.id) } }
@@ -44,7 +44,7 @@ struct RegistrationView: View {
     }
 
     private var childLabel: String {
-        let name = registrant.childName.trimmingCharacters(in: .whitespaces)
+        let name = registrant.childName.trimmed
         return name.isEmpty ? "your child" : name
     }
 
@@ -56,9 +56,9 @@ struct RegistrationView: View {
     }
 
     private var isValid: Bool {
-        !registrant.parentName.trimmingCharacters(in: .whitespaces).isEmpty
+        !registrant.parentName.isBlank
             && registrant.email.contains("@")
-            && !registrant.childName.trimmingCharacters(in: .whitespaces).isEmpty
+            && !registrant.childName.isBlank
             && (kids.isEmpty || !selectedKids.isEmpty)
             && consent
             && (event.isFree || acceptsNoRefund)

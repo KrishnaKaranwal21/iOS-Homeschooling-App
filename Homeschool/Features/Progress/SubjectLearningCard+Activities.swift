@@ -120,18 +120,14 @@ extension SubjectLearningCard {
                     )
                     .scaledFont(11, maxScale: 1.25)
 
-                    if !activity.smallSteps.trimmingCharacters(
-                        in: .whitespacesAndNewlines
-                    ).isEmpty {
+                    if !activity.smallSteps.isBlank {
                         detailText(
                             "SMALL STEPS",
                             text: activity.smallSteps
                         )
                     }
 
-                    if !activity.notes.trimmingCharacters(
-                        in: .whitespacesAndNewlines
-                    ).isEmpty {
+                    if !activity.notes.isBlank {
                         detailText(
                             "NOTES & MATERIALS",
                             text: activity.notes

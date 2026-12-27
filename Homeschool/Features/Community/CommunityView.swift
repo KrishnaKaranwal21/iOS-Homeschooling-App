@@ -43,7 +43,7 @@ struct CommunityView: View {
             }
             .sorted { $0.distanceKm < $1.distanceKm }
 
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = query.trimmed
         let searched = text.isEmpty
             ? nearby
             : nearby.filter {

@@ -17,7 +17,7 @@ struct TopicGuide: Codable, Equatable {
     static func checked(childTitle: String, overview: String, steps: [String], materials: String,
                         for request: TopicGuideRequest) -> TopicGuide? {
         func clean(_ text: String) -> String {
-            text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+            text.replacingOccurrences(of: "\n", with: " ").trimmed
         }
         let guide = TopicGuide(childTitle: clean(childTitle), overview: clean(overview),
                                steps: steps.map(clean).filter { !$0.isEmpty }, materials: clean(materials))
@@ -83,7 +83,7 @@ struct TopicGuideRequest: Hashable {
     @MainActor
     init?(activity: WeekActivity, child: Child) {
         guard let topicID = activity.syllabusTopicID,
-              activity.smallSteps.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              activity.smallSteps.isBlank,
               let subject = NIOSSyllabus.subject(named: activity.subject, level: child.level),
               let chapter = subject.chapters.first(where: { $0.topics.contains { $0.id == topicID } }),
               let topic = chapter.topics.first(where: { $0.id == topicID }) else { return nil }

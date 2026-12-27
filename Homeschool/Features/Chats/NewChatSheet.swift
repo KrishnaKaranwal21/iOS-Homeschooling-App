@@ -146,7 +146,7 @@ private struct NewGroupView: View {
     @State private var selected: Set<String> = []
 
     private var canCreate: Bool {
-        !name.trimmingCharacters(in: .whitespaces).isEmpty &&
+        !name.isBlank &&
         !selected.isEmpty
     }
 
@@ -210,7 +210,7 @@ private struct NewGroupView: View {
 
                     onOpen(
                         state.chats.createGroup(
-                            title: name.trimmingCharacters(in: .whitespaces),
+                            title: name.trimmed,
                             members: members
                         )
                     )

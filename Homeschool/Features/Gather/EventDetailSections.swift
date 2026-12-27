@@ -317,7 +317,7 @@ struct HostQuestionRow: View {
     @State private var answer = ""
     @State private var addToFAQs = true
 
-    private var canSend: Bool { !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var canSend: Bool { !answer.isBlank }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {

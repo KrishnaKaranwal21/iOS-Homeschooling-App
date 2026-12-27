@@ -75,7 +75,7 @@ struct SyllabusTopicSheet: View {
         linked.lazy.map { TaskDetailContent.lines(of: $0.smallSteps) }.first { !$0.isEmpty } ?? []
     }
     private var customNotes: String? {
-        linked.map(\.notes).first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        linked.map(\.notes).first { !$0.isBlank }
     }
 
     private var content: TaskDetailContent {

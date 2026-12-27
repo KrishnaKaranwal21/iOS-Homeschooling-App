@@ -19,7 +19,7 @@ struct ContactHostSheet: View {
         "Is there a waiting list?"
     ]
 
-    private var canSend: Bool { !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var canSend: Bool { !message.isBlank }
 
     var body: some View {
         NavigationStack {
@@ -225,10 +225,10 @@ struct ReportEventSheet: View {
         do {
             var reports = storedReports.isEmpty ? [] : try JSONDecoder().decode([EventReport].self, from: storedReports)
             reports.append(EventReport(eventKey: event.storageKey, eventTitle: event.title,
-                reason: reason, details: details.trimmingCharacters(in: .whitespacesAndNewlines), createdAt: .now))
+                reason: reason, details: details.trimmed, createdAt: .now))
             storedReports = try JSONEncoder().encode(reports)
             if AuthService.currentUserID != nil {
-                let text = details.trimmingCharacters(in: .whitespacesAndNewlines)
+                let text = details.trimmed
                 let id = event.id
                 Task { try? await SafetyService.report(.event, id: id, reason: reason.rawValue, details: text) }
             }

@@ -4,7 +4,7 @@ import Foundation
 extension Event {
     /// The event's web link when it is an online event and its location is a valid http(s) address.
     var onlineURL: URL? {
-        guard mode == .online, let url = URL(string: location.trimmingCharacters(in: .whitespacesAndNewlines)),
+        guard mode == .online, let url = URL(string: location.trimmed),
               ["https", "http"].contains(url.scheme?.lowercased() ?? ""), url.host != nil else { return nil }
         return url
     }

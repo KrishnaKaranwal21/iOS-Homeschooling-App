@@ -18,7 +18,7 @@ enum TaskIdeas {
 
     /// Titles that claim no particular chapter.
     static func genericTitles(for subject: String) -> [String] {
-        let name = subject.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let name = subject.trimmed.lowercased()
         return ["Explore \(name)", "Practise \(name)", "Review \(name) notes"]
     }
 

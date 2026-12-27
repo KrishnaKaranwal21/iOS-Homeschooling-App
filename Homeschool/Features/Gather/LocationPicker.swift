@@ -14,7 +14,7 @@ struct LocationPickerSheet: View {
     @State private var query = ""
     @State private var suggester = PlaceSuggester()
 
-    private var trimmed: String { query.trimmingCharacters(in: .whitespaces) }
+    private var trimmed: String { query.trimmed }
     private var isSearching: Bool { !trimmed.isEmpty }
 
     private var matches: [Place] {

@@ -12,7 +12,7 @@ struct SyllabusTopicPicker: View {
 
     private var progress: SyllabusProgress { SyllabusProgress(plans: state.learningPlans(for: childID)) }
     private func topics(in chapter: SyllabusChapter) -> [SyllabusTopic] {
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = query.trimmed
         return text.isEmpty ? chapter.topics : chapter.topics.filter { $0.title.localizedCaseInsensitiveContains(text) }
     }
 

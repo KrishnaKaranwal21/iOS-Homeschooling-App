@@ -61,7 +61,7 @@ struct ChildSetupSteps: View {
     private var finishTitle: String {
         switch mode {
         case .onboarding: return "Go to Home"
-        case .addChild:   return child.name.trimmingCharacters(in: .whitespaces).isEmpty ? "Add child" : "Add \(child.displayName)"
+        case .addChild:   return child.name.isBlank ? "Add child" : "Add \(child.displayName)"
         case .editChild:  return "Save changes"
         }
     }

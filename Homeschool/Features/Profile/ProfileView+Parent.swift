@@ -137,7 +137,7 @@ extension ProfileView {
 
     /// The profile as another parent would see it.
     var communityPreview: Parent {
-        let kids = state.children.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
+        let kids = state.children.filter { !$0.name.isBlank }
         let interests = CommunityOptions.interests.filter { name in kids.contains { $0.interests.contains(name) } }
         let levels = Dictionary(uniqueKeysWithValues: kids.map { ($0.id, $0.level.isEmpty ? "" : levelText($0)) })
         return Parent(

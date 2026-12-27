@@ -148,12 +148,12 @@ struct ProfileView: View {
     }
 
     var parentName: String {
-        let name = state.account?.name.trimmingCharacters(in: .whitespaces) ?? ""
+        let name = state.account?.name.trimmed ?? ""
         return name.isEmpty ? "Add your name" : name
     }
 
     var parentInitial: String {
-        let name = state.account?.name.trimmingCharacters(in: .whitespaces) ?? ""
+        let name = state.account?.name.trimmed ?? ""
         return String((name.isEmpty ? (state.account?.email ?? "P") : name).prefix(1)).uppercased()
     }
 

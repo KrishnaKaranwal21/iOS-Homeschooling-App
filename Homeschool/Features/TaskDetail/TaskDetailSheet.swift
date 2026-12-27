@@ -45,7 +45,7 @@ extension TaskDetailContent {
         let guide = written.map { ActivityGuide($0.overview, $0.steps[0], $0.steps[1], $0.steps[2], materials: $0.materials) }
             ?? builtIn
         let savedSteps = Self.lines(of: activity.smallSteps)
-        let hasNotes = !activity.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let hasNotes = !activity.notes.isBlank
         let timeText = activity.time?.formatted(date: .omitted, time: .shortened)
         let status: String
         if activity.isDone {
@@ -80,7 +80,7 @@ extension TaskDetailContent {
     /// Saved steps are entered one per line, so each line becomes its own step.
     static func lines(of text: String) -> [String] {
         text.split(whereSeparator: \.isNewline)
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .map { $0.trimmed }
             .filter { !$0.isEmpty }
     }
 }

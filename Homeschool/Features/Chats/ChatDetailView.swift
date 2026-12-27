@@ -388,7 +388,7 @@ struct ChatDetailView: View {
     }
 
     private var composer: some View {
-        let hasText = !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let hasText = !draft.isBlank
 
         return Group {
             if recorder.isRecording {

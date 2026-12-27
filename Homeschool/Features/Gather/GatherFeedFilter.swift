@@ -71,7 +71,7 @@ struct GatherFeedFilter: Equatable {
     var onlineOnly = false
 
     func includes(_ event: Event, now: Date = .now, calendar: Calendar = .current) -> Bool {
-        let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let search = query.trimmed
         let searchable = [event.title, event.host, event.category, event.locality].joined(separator: " ")
         return time.includes(start: event.start, end: event.end, now: now, calendar: calendar)
             && category.includes(event)

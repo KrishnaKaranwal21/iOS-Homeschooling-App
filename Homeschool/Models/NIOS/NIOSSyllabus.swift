@@ -13,7 +13,7 @@ enum NIOSSyllabus {
 
     /// One of `Curriculum.levels` for any way of writing a level or class, or nil when it is not a NIOS level.
     static func canonicalLevel(_ level: String) -> String? {
-        switch level.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        switch level.trimmed.lowercased() {
         case "level a", "a", "class 1", "class 2", "class 3", "grade 1", "grade 2", "grade 3": return "Level A"
         case "level b", "b", "class 4", "class 5", "grade 4", "grade 5": return "Level B"
         case "level c", "c", "class 6", "class 7", "class 8", "grade 6", "grade 7", "grade 8": return "Level C"

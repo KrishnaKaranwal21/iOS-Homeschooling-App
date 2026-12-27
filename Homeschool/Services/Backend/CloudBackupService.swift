@@ -60,7 +60,7 @@ enum CloudBackupService {
     static func backUp(children: [Child], plans: [String: WeeklyPlan], events: (UUID) -> [LearningEvent]) async throws {
         guard let client = Backend.client, let me = AuthService.currentUserID else { throw Failure.notSignedIn }
         guard await isSubscribed() else { throw Failure.notSubscribed }
-        let real = children.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
+        let real = children.filter { !$0.name.isBlank }
         try await client.from("cloud_children")
             .upsert(real.map { ChildRow(id: $0.id, ownerID: me, record: $0) }).execute()
         let planRows = real.compactMap { child in

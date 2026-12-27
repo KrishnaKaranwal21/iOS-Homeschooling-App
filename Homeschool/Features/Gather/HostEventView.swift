@@ -30,12 +30,12 @@ struct HostEventView: View {
     private let customAgeTag = "Custom range"
 
     private var isCustomAge: Bool { agePreset == customAgeTag }
-    private var minAgeValue: Int? { Int(minAge.trimmingCharacters(in: .whitespaces)) }
-    private var maxAgeValue: Int? { Int(maxAge.trimmingCharacters(in: .whitespaces)) }
+    private var minAgeValue: Int? { Int(minAge.trimmed) }
+    private var maxAgeValue: Int? { Int(maxAge.trimmed) }
 
     private var isCustomAgeValid: Bool {
         guard let low = minAgeValue, (0...99).contains(low) else { return false }
-        if maxAge.trimmingCharacters(in: .whitespaces).isEmpty { return true }
+        if maxAge.isBlank { return true }
         guard let high = maxAgeValue else { return false }
         return high >= low && high <= 99
     }
@@ -48,14 +48,14 @@ struct HostEventView: View {
     }
 
     private var familyName: String {
-        let name = state.child.name.trimmingCharacters(in: .whitespaces)
+        let name = state.child.name.trimmed
         return name.isEmpty ? "Your family" : "\(name)’s family"
     }
 
-    private var priceValue: Int? { Int(price.trimmingCharacters(in: .whitespaces)) }
+    private var priceValue: Int? { Int(price.trimmed) }
 
     private var canCreate: Bool {
-        !title.trimmingCharacters(in: .whitespaces).isEmpty
+        !title.isBlank
             && category != nil
             && (mode == .online || place != nil)
             && (!isCustomAge || isCustomAgeValid)
@@ -417,7 +417,7 @@ struct HostEventView: View {
         if finish <= begin { finish = begin.addingTimeInterval(2 * 3600) }
 
         let event = Event(
-            title: title.trimmingCharacters(in: .whitespaces),
+            title: title.trimmed,
             category: category ?? "Study",
             kind: kind,
             start: begin,
@@ -425,14 +425,14 @@ struct HostEventView: View {
             host: familyName,
             locality: mode == .inPerson ? (place?.name ?? "") : "Online",
             country: mode == .inPerson ? (place?.country ?? "") : "",
-            location: location.trimmingCharacters(in: .whitespacesAndNewlines),
+            location: location.trimmed,
             mode: mode,
             ages: ages,
             parentPresence: parentPresence,
-            about: about.trimmingCharacters(in: .whitespacesAndNewlines),
+            about: about.trimmed,
             faqs: faqDrafts
-                .map { EventFAQ(question: $0.question.trimmingCharacters(in: .whitespacesAndNewlines),
-                                answer: $0.answer.trimmingCharacters(in: .whitespacesAndNewlines)) }
+                .map { EventFAQ(question: $0.question.trimmed,
+                                answer: $0.answer.trimmed) }
                 .filter { !$0.question.isEmpty && !$0.answer.isEmpty },
             price: paid ? priceValue : nil,
             symbol: Event.symbol(for: category ?? ""),

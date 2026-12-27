@@ -40,12 +40,12 @@ struct WeekTaskSheet: View {
         _showNotes = State(initialValue: !activity.notes.isEmpty)
     }
 
-    private var title: String { activity.title.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var title: String { activity.title.trimmed }
     /// Only the subjects this child is studying, plus the task's own subject when an older task uses another one.
     private var childSubjects: [String] { state.child.subjectNames }
     private var subjectOptions: [String] {
         var options = childSubjects
-        let current = activity.subject.trimmingCharacters(in: .whitespacesAndNewlines)
+        let current = activity.subject.trimmed
         if !current.isEmpty, (isEditing || activity.syllabusTopicID != nil), !options.contains(current) { options.append(current) }
         return options
     }

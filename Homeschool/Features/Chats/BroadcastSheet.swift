@@ -77,7 +77,7 @@ struct BroadcastSheet: View {
     }
 
     private var canSend: Bool {
-        !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !reachable.isEmpty
+        !message.isBlank && !reachable.isEmpty
     }
 
     private func send() {

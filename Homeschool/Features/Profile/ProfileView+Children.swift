@@ -170,7 +170,7 @@ extension ProfileView {
     }
 
     func saveName() {
-        let trimmed = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = renameText.trimmed
         guard !trimmed.isEmpty,
               let id = renameID,
               var changed = state.children.first(where: { $0.id == id }) else { return }

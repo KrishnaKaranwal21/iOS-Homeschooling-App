@@ -22,7 +22,7 @@ struct LoginView: View {
     @State private var sendError: String?
     @FocusState private var emailFocused: Bool
 
-    private var cleanEmail: String { email.trimmingCharacters(in: .whitespaces) }
+    private var cleanEmail: String { email.trimmed }
     private var emailIsValid: Bool { AuthValidation.isValidEmail(cleanEmail) }
     private var emailError: String? {
         guard attempted, !emailIsValid else { return nil }

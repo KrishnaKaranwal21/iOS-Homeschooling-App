@@ -65,7 +65,7 @@ enum AgeRules {
         let ageAtCutoff = age(of: birthDate, on: cutoff)
         guard ageAtCutoff < rule.minimumAge else { return nil }
 
-        let who = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let who = name.trimmed
         let child = who.isEmpty ? "Your child" : who
         let date = cutoff.formatted(.dateTime.day().month(.wide).year())
         return "Minimum age for \(rule.level) (\(rule.grade)) is \(rule.minimumAge) years, counted on \(date). "

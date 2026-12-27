@@ -21,7 +21,7 @@ struct LabelEditorSheet: View {
     @State private var colorIndex = 0
     @State private var loaded = false
 
-    private var trimmed: String { name.trimmingCharacters(in: .whitespaces) }
+    private var trimmed: String { name.trimmed }
 
     private var isDuplicate: Bool {
         state.chats.labels.contains {
@@ -162,7 +162,7 @@ struct ThreadLabelsSheet: View {
                             .submitLabel(.done)
                             .onSubmit(addLabel)
                         Button("Add", action: addLabel)
-                            .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
+                            .disabled(newName.isBlank)
                     }
                 }
             }
