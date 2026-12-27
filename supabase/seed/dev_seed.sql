@@ -496,49 +496,96 @@ insert into public.event_questions
    now() - interval '3 hours', now() - interval '4 days')
 on conflict (id) do update set question = excluded.question, answer = excluded.answer;
 
--- 5. Sample parents connected to each other, with past chats
-insert into public.connections (requester_id, addressee_id, status) values ('2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', '68c5f3e7-b379-5775-9ecb-18a813561771', 'accepted') on conflict do nothing;
-insert into public.chat_threads (id, created_by, is_group, created_at) values ('2d63bb0a-c873-52ff-8574-16c65ed078d2', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', false, now() - interval '2 days') on conflict (id) do nothing;
-insert into public.chat_members (thread_id, member_id, last_read_at) values ('2d63bb0a-c873-52ff-8574-16c65ed078d2', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', now()), ('2d63bb0a-c873-52ff-8574-16c65ed078d2', '68c5f3e7-b379-5775-9ecb-18a813561771', now()) on conflict do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('770a14c7-730b-5ed0-878b-dd6afc59eab8', '2d63bb0a-c873-52ff-8574-16c65ed078d2', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'Hi! Saw you''re nearby too. How are your mornings going?', now() - interval '2 days' + interval '0 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('bbef33c1-7821-523d-891b-117bc505b14b', '2d63bb0a-c873-52ff-8574-16c65ed078d2', '68c5f3e7-b379-5775-9ecb-18a813561771', 'Slowly finding a rhythm 😊 We start with reading after breakfast.', now() - interval '2 days' + interval '17 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('914f585a-4de7-5979-ae77-bd5b15e302a0', '2d63bb0a-c873-52ff-8574-16c65ed078d2', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'Same here. Want to do a park day this week?', now() - interval '2 days' + interval '34 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('2e70217b-ae93-552a-9ded-90742955ab7e', '2d63bb0a-c873-52ff-8574-16c65ed078d2', '68c5f3e7-b379-5775-9ecb-18a813561771', 'Yes please! Thursday 4pm at Lake View Park?', now() - interval '2 days' + interval '51 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('d409ffe7-1e72-59d2-86e4-b0fa0fa8c6a3', '2d63bb0a-c873-52ff-8574-16c65ed078d2', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'Perfect, see you there 👍', now() - interval '2 days' + interval '68 minutes') on conflict (id) do nothing;
-insert into public.connections (requester_id, addressee_id, status) values ('2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'accepted') on conflict do nothing;
-insert into public.chat_threads (id, created_by, is_group, created_at) values ('cc659202-8338-583a-b64d-9cbf92a291e3', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', false, now() - interval '3 days') on conflict (id) do nothing;
-insert into public.chat_members (thread_id, member_id, last_read_at) values ('cc659202-8338-583a-b64d-9cbf92a291e3', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', now()), ('cc659202-8338-583a-b64d-9cbf92a291e3', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', now()) on conflict do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('e1acaf78-a348-5e76-9541-b0280fed241a', 'cc659202-8338-583a-b64d-9cbf92a291e3', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'Do you have a good book list for 10 year olds?', now() - interval '3 days' + interval '0 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('78759b06-d02e-535d-a339-b344808d314d', 'cc659202-8338-583a-b64d-9cbf92a291e3', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Yes! I''ll send our list tonight.', now() - interval '3 days' + interval '17 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('5bbbe2dd-0538-5d4b-a011-866d86c62fe6', 'cc659202-8338-583a-b64d-9cbf92a291e3', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'Thank you so much 🙏', now() - interval '3 days' + interval '34 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('0aa4f729-294e-579e-ae5e-16974c135699', 'cc659202-8338-583a-b64d-9cbf92a291e3', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Sent! The first three were big hits.', now() - interval '3 days' + interval '51 minutes') on conflict (id) do nothing;
-insert into public.connections (requester_id, addressee_id, status) values ('68c5f3e7-b379-5775-9ecb-18a813561771', '6480f61c-d210-5f48-96f4-607ff0a81795', 'accepted') on conflict do nothing;
-insert into public.chat_threads (id, created_by, is_group, created_at) values ('95941bda-6a48-5b0d-9894-6cc3aac6f032', '68c5f3e7-b379-5775-9ecb-18a813561771', false, now() - interval '4 days') on conflict (id) do nothing;
-insert into public.chat_members (thread_id, member_id, last_read_at) values ('95941bda-6a48-5b0d-9894-6cc3aac6f032', '68c5f3e7-b379-5775-9ecb-18a813561771', now()), ('95941bda-6a48-5b0d-9894-6cc3aac6f032', '6480f61c-d210-5f48-96f4-607ff0a81795', now()) on conflict do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('58260c69-75e0-5a58-9e59-a578b71963c8', '95941bda-6a48-5b0d-9894-6cc3aac6f032', '68c5f3e7-b379-5775-9ecb-18a813561771', 'Are you going to the Nature explorers walk?', now() - interval '4 days' + interval '0 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('5f1a9c8d-00b6-5de1-addc-a5e00892a8fa', '95941bda-6a48-5b0d-9894-6cc3aac6f032', '6480f61c-d210-5f48-96f4-607ff0a81795', 'We booked yesterday. You?', now() - interval '4 days' + interval '17 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('e79f21a9-a07c-5cf7-a1a9-871422a29e54', '95941bda-6a48-5b0d-9894-6cc3aac6f032', '68c5f3e7-b379-5775-9ecb-18a813561771', 'Just booked too. Kids will love it!', now() - interval '4 days' + interval '34 minutes') on conflict (id) do nothing;
-insert into public.connections (requester_id, addressee_id, status) values ('2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'accepted') on conflict do nothing;
-insert into public.chat_threads (id, created_by, is_group, created_at) values ('0d02f84a-4748-59c7-940a-401b599e5cfd', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', false, now() - interval '5 days') on conflict (id) do nothing;
-insert into public.chat_members (thread_id, member_id, last_read_at) values ('0d02f84a-4748-59c7-940a-401b599e5cfd', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', now()), ('0d02f84a-4748-59c7-940a-401b599e5cfd', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', now()) on conflict do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('337cfc81-15c4-55a9-93ac-d79c784b0aea', '0d02f84a-4748-59c7-940a-401b599e5cfd', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Hi! Saw you''re nearby too. How are your mornings going?', now() - interval '5 days' + interval '0 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('b421b154-bf61-5d16-92b4-9768f9f2d46d', '0d02f84a-4748-59c7-940a-401b599e5cfd', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'Slowly finding a rhythm 😊 We start with reading after breakfast.', now() - interval '5 days' + interval '17 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('fe211021-0cd0-51df-9d09-651ca423e977', '0d02f84a-4748-59c7-940a-401b599e5cfd', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Same here. Want to do a park day this week?', now() - interval '5 days' + interval '34 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('eceb7081-4ea9-5335-b447-e2af43643377', '0d02f84a-4748-59c7-940a-401b599e5cfd', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'Yes please! Thursday 4pm at Lake View Park?', now() - interval '5 days' + interval '51 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('7bb5d55c-e0dc-5a89-9c3c-370089b9362a', '0d02f84a-4748-59c7-940a-401b599e5cfd', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Perfect, see you there 👍', now() - interval '5 days' + interval '68 minutes') on conflict (id) do nothing;
-insert into public.connections (requester_id, addressee_id, status) values ('6480f61c-d210-5f48-96f4-607ff0a81795', '4729c7fa-35ff-5641-8360-4e07a47d17fc', 'accepted') on conflict do nothing;
-insert into public.chat_threads (id, created_by, is_group, created_at) values ('45e2c044-c07f-557c-bf07-378763a2b99c', '6480f61c-d210-5f48-96f4-607ff0a81795', false, now() - interval '6 days') on conflict (id) do nothing;
-insert into public.chat_members (thread_id, member_id, last_read_at) values ('45e2c044-c07f-557c-bf07-378763a2b99c', '6480f61c-d210-5f48-96f4-607ff0a81795', now()), ('45e2c044-c07f-557c-bf07-378763a2b99c', '4729c7fa-35ff-5641-8360-4e07a47d17fc', now()) on conflict do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('a1115a00-7d51-53ef-b8dd-934a60076981', '45e2c044-c07f-557c-bf07-378763a2b99c', '6480f61c-d210-5f48-96f4-607ff0a81795', 'Do you have a good book list for 10 year olds?', now() - interval '6 days' + interval '0 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('2c29758c-4385-5b94-8b79-870e15a30bb5', '45e2c044-c07f-557c-bf07-378763a2b99c', '4729c7fa-35ff-5641-8360-4e07a47d17fc', 'Yes! I''ll send our list tonight.', now() - interval '6 days' + interval '17 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('ab93cd81-d853-5424-8005-a863e439a251', '45e2c044-c07f-557c-bf07-378763a2b99c', '6480f61c-d210-5f48-96f4-607ff0a81795', 'Thank you so much 🙏', now() - interval '6 days' + interval '34 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('2eb888c4-d658-50b7-bd3a-90648aecec8e', '45e2c044-c07f-557c-bf07-378763a2b99c', '4729c7fa-35ff-5641-8360-4e07a47d17fc', 'Sent! The first three were big hits.', now() - interval '6 days' + interval '51 minutes') on conflict (id) do nothing;
-insert into public.connections (requester_id, addressee_id, status) values ('d8b60ff1-4d91-573d-849f-fbae159d6ff8', 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9', 'accepted') on conflict do nothing;
-insert into public.chat_threads (id, created_by, is_group, created_at) values ('8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', false, now() - interval '7 days') on conflict (id) do nothing;
-insert into public.chat_members (thread_id, member_id, last_read_at) values ('8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', now()), ('8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9', now()) on conflict do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('99542f56-4830-5d65-961b-f9557432928c', '8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'Are you going to the Nature explorers walk?', now() - interval '7 days' + interval '0 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('402baf6d-edae-53f6-89a5-95027392f4b0', '8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9', 'We booked yesterday. You?', now() - interval '7 days' + interval '17 minutes') on conflict (id) do nothing;
-insert into public.chat_messages (id, thread_id, sender_id, body, created_at) values ('342d5ccc-2b1b-5c17-a5a7-ea4329c54188', '8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'Just booked too. Kids will love it!', now() - interval '7 days' + interval '34 minutes') on conflict (id) do nothing;
+-- 5. Some families are connected to each other and have already chatted
+insert into public.connections (requester_id, addressee_id, status) values
+  ('2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', '68c5f3e7-b379-5775-9ecb-18a813561771', 'accepted'),
+  ('2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'accepted'),
+  ('68c5f3e7-b379-5775-9ecb-18a813561771', '6480f61c-d210-5f48-96f4-607ff0a81795', 'accepted'),
+  ('2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'accepted'),
+  ('6480f61c-d210-5f48-96f4-607ff0a81795', '4729c7fa-35ff-5641-8360-4e07a47d17fc', 'accepted'),
+  ('d8b60ff1-4d91-573d-849f-fbae159d6ff8', 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9', 'accepted')
+on conflict do nothing;
+
+insert into public.chat_threads (id, created_by, created_at) values
+  ('2d63bb0a-c873-52ff-8574-16c65ed078d2', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', now() - interval '2 days'),
+  ('cc659202-8338-583a-b64d-9cbf92a291e3', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', now() - interval '3 days'),
+  ('95941bda-6a48-5b0d-9894-6cc3aac6f032', '68c5f3e7-b379-5775-9ecb-18a813561771', now() - interval '4 days'),
+  ('0d02f84a-4748-59c7-940a-401b599e5cfd', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', now() - interval '5 days'),
+  ('45e2c044-c07f-557c-bf07-378763a2b99c', '6480f61c-d210-5f48-96f4-607ff0a81795', now() - interval '6 days'),
+  ('8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', now() - interval '7 days')
+on conflict (id) do nothing;
+
+insert into public.chat_members (thread_id, member_id) values
+  ('2d63bb0a-c873-52ff-8574-16c65ed078d2', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5'),
+  ('2d63bb0a-c873-52ff-8574-16c65ed078d2', '68c5f3e7-b379-5775-9ecb-18a813561771'),
+  ('cc659202-8338-583a-b64d-9cbf92a291e3', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5'),
+  ('cc659202-8338-583a-b64d-9cbf92a291e3', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e'),
+  ('95941bda-6a48-5b0d-9894-6cc3aac6f032', '68c5f3e7-b379-5775-9ecb-18a813561771'),
+  ('95941bda-6a48-5b0d-9894-6cc3aac6f032', '6480f61c-d210-5f48-96f4-607ff0a81795'),
+  ('0d02f84a-4748-59c7-940a-401b599e5cfd', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e'),
+  ('0d02f84a-4748-59c7-940a-401b599e5cfd', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8'),
+  ('45e2c044-c07f-557c-bf07-378763a2b99c', '6480f61c-d210-5f48-96f4-607ff0a81795'),
+  ('45e2c044-c07f-557c-bf07-378763a2b99c', '4729c7fa-35ff-5641-8360-4e07a47d17fc'),
+  ('8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8'),
+  ('8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9')
+on conflict do nothing;
+
+insert into public.chat_messages (id, thread_id, sender_id, created_at, body) values
+  -- Sara Patel and Daniel
+  ('770a14c7-730b-5ed0-878b-dd6afc59eab8', '2d63bb0a-c873-52ff-8574-16c65ed078d2', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5',
+   now() - interval '2 days' + interval '0 minutes', 'Hi! Saw you''re nearby too. How are your mornings going?'),
+  ('bbef33c1-7821-523d-891b-117bc505b14b', '2d63bb0a-c873-52ff-8574-16c65ed078d2', '68c5f3e7-b379-5775-9ecb-18a813561771',
+   now() - interval '2 days' + interval '17 minutes', 'Slowly finding a rhythm 😊 We start with reading after breakfast.'),
+  ('914f585a-4de7-5979-ae77-bd5b15e302a0', '2d63bb0a-c873-52ff-8574-16c65ed078d2', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5',
+   now() - interval '2 days' + interval '34 minutes', 'Same here. Want to do a park day this week?'),
+  ('2e70217b-ae93-552a-9ded-90742955ab7e', '2d63bb0a-c873-52ff-8574-16c65ed078d2', '68c5f3e7-b379-5775-9ecb-18a813561771',
+   now() - interval '2 days' + interval '51 minutes', 'Yes please! Thursday 4pm at Lake View Park?'),
+  ('d409ffe7-1e72-59d2-86e4-b0fa0fa8c6a3', '2d63bb0a-c873-52ff-8574-16c65ed078d2', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5',
+   now() - interval '2 days' + interval '68 minutes', 'Perfect, see you there 👍'),
+  -- Sara Patel and Preeti
+  ('e1acaf78-a348-5e76-9541-b0280fed241a', 'cc659202-8338-583a-b64d-9cbf92a291e3', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5',
+   now() - interval '3 days' + interval '0 minutes', 'Do you have a good book list for 10 year olds?'),
+  ('78759b06-d02e-535d-a339-b344808d314d', 'cc659202-8338-583a-b64d-9cbf92a291e3', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e',
+   now() - interval '3 days' + interval '17 minutes', 'Yes! I''ll send our list tonight.'),
+  ('5bbbe2dd-0538-5d4b-a011-866d86c62fe6', 'cc659202-8338-583a-b64d-9cbf92a291e3', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5',
+   now() - interval '3 days' + interval '34 minutes', 'Thank you so much 🙏'),
+  ('0aa4f729-294e-579e-ae5e-16974c135699', 'cc659202-8338-583a-b64d-9cbf92a291e3', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e',
+   now() - interval '3 days' + interval '51 minutes', 'Sent! The first three were big hits.'),
+  -- Daniel and Sneha
+  ('58260c69-75e0-5a58-9e59-a578b71963c8', '95941bda-6a48-5b0d-9894-6cc3aac6f032', '68c5f3e7-b379-5775-9ecb-18a813561771',
+   now() - interval '4 days' + interval '0 minutes', 'Are you going to the Nature explorers walk?'),
+  ('5f1a9c8d-00b6-5de1-addc-a5e00892a8fa', '95941bda-6a48-5b0d-9894-6cc3aac6f032', '6480f61c-d210-5f48-96f4-607ff0a81795',
+   now() - interval '4 days' + interval '17 minutes', 'We booked yesterday. You?'),
+  ('e79f21a9-a07c-5cf7-a1a9-871422a29e54', '95941bda-6a48-5b0d-9894-6cc3aac6f032', '68c5f3e7-b379-5775-9ecb-18a813561771',
+   now() - interval '4 days' + interval '34 minutes', 'Just booked too. Kids will love it!'),
+  -- Preeti and Meera Iyer
+  ('337cfc81-15c4-55a9-93ac-d79c784b0aea', '0d02f84a-4748-59c7-940a-401b599e5cfd', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e',
+   now() - interval '5 days' + interval '0 minutes', 'Hi! Saw you''re nearby too. How are your mornings going?'),
+  ('b421b154-bf61-5d16-92b4-9768f9f2d46d', '0d02f84a-4748-59c7-940a-401b599e5cfd', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8',
+   now() - interval '5 days' + interval '17 minutes', 'Slowly finding a rhythm 😊 We start with reading after breakfast.'),
+  ('fe211021-0cd0-51df-9d09-651ca423e977', '0d02f84a-4748-59c7-940a-401b599e5cfd', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e',
+   now() - interval '5 days' + interval '34 minutes', 'Same here. Want to do a park day this week?'),
+  ('eceb7081-4ea9-5335-b447-e2af43643377', '0d02f84a-4748-59c7-940a-401b599e5cfd', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8',
+   now() - interval '5 days' + interval '51 minutes', 'Yes please! Thursday 4pm at Lake View Park?'),
+  ('7bb5d55c-e0dc-5a89-9c3c-370089b9362a', '0d02f84a-4748-59c7-940a-401b599e5cfd', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e',
+   now() - interval '5 days' + interval '68 minutes', 'Perfect, see you there 👍'),
+  -- Sneha and Rahul Menon
+  ('a1115a00-7d51-53ef-b8dd-934a60076981', '45e2c044-c07f-557c-bf07-378763a2b99c', '6480f61c-d210-5f48-96f4-607ff0a81795',
+   now() - interval '6 days' + interval '0 minutes', 'Do you have a good book list for 10 year olds?'),
+  ('2c29758c-4385-5b94-8b79-870e15a30bb5', '45e2c044-c07f-557c-bf07-378763a2b99c', '4729c7fa-35ff-5641-8360-4e07a47d17fc',
+   now() - interval '6 days' + interval '17 minutes', 'Yes! I''ll send our list tonight.'),
+  ('ab93cd81-d853-5424-8005-a863e439a251', '45e2c044-c07f-557c-bf07-378763a2b99c', '6480f61c-d210-5f48-96f4-607ff0a81795',
+   now() - interval '6 days' + interval '34 minutes', 'Thank you so much 🙏'),
+  ('2eb888c4-d658-50b7-bd3a-90648aecec8e', '45e2c044-c07f-557c-bf07-378763a2b99c', '4729c7fa-35ff-5641-8360-4e07a47d17fc',
+   now() - interval '6 days' + interval '51 minutes', 'Sent! The first three were big hits.'),
+  -- Meera Iyer and Divya Raman
+  ('99542f56-4830-5d65-961b-f9557432928c', '8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8',
+   now() - interval '7 days' + interval '0 minutes', 'Are you going to the Nature explorers walk?'),
+  ('402baf6d-edae-53f6-89a5-95027392f4b0', '8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9',
+   now() - interval '7 days' + interval '17 minutes', 'We booked yesterday. You?'),
+  ('342d5ccc-2b1b-5c17-a5a7-ea4329c54188', '8caa85d2-f9cb-5ba4-bb7d-d48b56f466d7', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8',
+   now() - interval '7 days' + interval '34 minutes', 'Just booked too. Kids will love it!')
+on conflict (id) do nothing;
 
 -- 6. Every real account (not a sample one): connected to sample parents, with past chats, and a request to answer.
 do $$
