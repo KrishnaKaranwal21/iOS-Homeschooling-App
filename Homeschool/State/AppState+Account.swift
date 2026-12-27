@@ -131,7 +131,7 @@ extension AppState {
         saveSnapshot()
         clearFamily()
         AccountStore.signOut()
-        stopLiveChats()
+        stopLiveUpdates()
         Task {
             await PushService.forget()      // before the session ends, while the token can still be removed
             await AuthService.signOut()
