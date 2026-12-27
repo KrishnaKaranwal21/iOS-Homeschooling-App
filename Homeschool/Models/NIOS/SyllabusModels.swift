@@ -20,6 +20,10 @@ struct SyllabusChapter: Identifiable, Codable, Hashable {
     var kind: String? = nil
     var module: String? = nil
     var isOptional: Bool? = nil
+
+    var isArea: Bool { kind == "competency" }
+    /// "Chapter 3 · Fractions" or "Area 2 · Numbers".
+    var numberedTitle: String { "\(isArea ? "Area" : "Chapter") \(number) · \(title)" }
 }
 
 // MARK: - ExamPaper
@@ -75,6 +79,15 @@ enum SyllabusTopicStatus: String, CaseIterable {
     case notStarted = "Not started"
     case planned = "This week"
     case completed = "Completed"
+
+    /// SF Symbol beside the status on a topic's page.
+    var symbol: String {
+        switch self {
+        case .notStarted: "circle.dashed"
+        case .planned: "calendar"
+        case .completed: "checkmark"
+        }
+    }
 }
 
 // MARK: - SyllabusProgress
