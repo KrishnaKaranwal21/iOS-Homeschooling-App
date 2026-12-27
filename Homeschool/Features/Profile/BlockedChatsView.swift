@@ -19,7 +19,7 @@ struct BlockedChatsView: View {
                         VStack(spacing: 12) {
                             ForEach(blocked) { thread in
                                 row(for: thread)
-                                if thread.id != blocked.last?.id { ProfileDivider() }
+                                if thread.id != blocked.last?.id { CardDivider() }
                             }
                         }
                     }

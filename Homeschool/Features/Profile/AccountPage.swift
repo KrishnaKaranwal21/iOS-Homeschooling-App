@@ -14,16 +14,16 @@ struct AccountPage: View {
                     row(for: current) { ProfileBadge(text: "Signed in") }
                 }
                 ForEach(state.otherAccounts, id: \.email) { other in
-                    ProfileDivider()
+                    CardDivider()
                     row(for: other) {
                         SmallCapsuleButton(title: "Switch", color: Theme.chipFill) { state.switchAccount(to: other.email) }
                     }
                 }
-                ProfileDivider()
+                CardDivider()
                 ProfileButtonRow(symbol: "person.badge.plus", title: "Add another account") { confirmAddAccount = true }
-                ProfileDivider()
+                CardDivider()
                 ProfileButtonRow(symbol: "rectangle.portrait.and.arrow.right", title: "Sign out") { confirmSignOut = true }
-                ProfileDivider()
+                CardDivider()
                 deleteButton
             }
         }

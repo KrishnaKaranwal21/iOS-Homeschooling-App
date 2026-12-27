@@ -37,10 +37,10 @@ struct ProfileCard<Content: View>: View {
     }
 }
 
-// MARK: - ProfileDivider
+// MARK: - CardDivider
 
 /// The thin line between two rows of a card.
-struct ProfileDivider: View {
+struct CardDivider: View {
     var body: some View {
         Rectangle().fill(Theme.ink.opacity(0.06)).frame(height: 1)
     }

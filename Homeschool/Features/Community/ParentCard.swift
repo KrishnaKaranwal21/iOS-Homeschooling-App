@@ -38,7 +38,7 @@ struct ParentCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !parent.interests.isEmpty { interests }
                 if isBestMatch { bestMatchNote }
-                ProfileDivider()
+                CardDivider()
                     .padding(.horizontal, -10)
                     .padding(.top, 2)
                 Text("View profile")

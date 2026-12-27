@@ -17,11 +17,11 @@ struct ChildProfileCard: View {
     var body: some View {
         ProfileCard {
             header
-            ProfileDivider()
+            CardDivider()
             details
-            ProfileDivider()
+            CardDivider()
             interests
-            ProfileDivider()
+            CardDivider()
             exams
             removeButton
         }

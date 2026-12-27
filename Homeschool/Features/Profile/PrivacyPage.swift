@@ -13,20 +13,20 @@ struct PrivacyPage: View {
             VStack(spacing: 12) {
                 SettingsToggle(title: "Use my live location", detail: "Keeps your area up to date automatically.",
                                symbol: "location.fill", isOn: usesLiveLocation)
-                ProfileDivider()
+                CardDivider()
                 locationRow
-                ProfileDivider()
+                CardDivider()
                 SettingsToggle(title: "Show my profile to other parents", detail: "Turn off to hide your profile and stop new connection requests.",
                                symbol: "person.crop.circle", isOn: $preferences.showProfile)
-                ProfileDivider()
+                CardDivider()
                 SettingsToggle(title: "Smart planning", detail: "Plans the coming days from how each child really learns. This stays on this phone.",
                                symbol: "wand.and.stars", isOn: $preferences.smartPlanning)
                 if preferences.smartPlanning {
-                    ProfileDivider()
+                    CardDivider()
                     SettingsToggle(title: "Ask how it went", detail: "After a task is ticked, two quick questions about time and difficulty help plan the coming days.",
                                    symbol: "hand.thumbsup", isOn: $preferences.askAfterTicking)
                 }
-                ProfileDivider()
+                CardDivider()
                 moreRows
                 Label("Other parents only see your area, never where you are.", systemImage: "checkmark.shield")
                     .scaledFont(13, maxScale: 1.3)
@@ -71,11 +71,11 @@ struct PrivacyPage: View {
             NavigationLink { CloudBackupView() } label: {
                 ProfileInfoRow(symbol: "icloud", title: "Cloud backup", value: state.cloudBackup.isSubscribed ? "On" : "Off")
             }
-            ProfileDivider()
+            CardDivider()
             NavigationLink { PilotView() } label: {
                 ProfileInfoRow(symbol: "flask", title: "Learning pilot", value: state.pilot.enrollment == nil ? "Not joined" : "Joined")
             }
-            ProfileDivider()
+            CardDivider()
             NavigationLink { BlockedChatsView() } label: {
                 ProfileInfoRow(symbol: "nosign", title: "Blocked chats", value: blocked == 0 ? "None" : "\(blocked)")
             }

@@ -26,7 +26,7 @@ struct ParentPage: View {
                 ProfileButtonRow(symbol: "phone", title: "Mobile", value: mobile.isEmpty ? "Add a number" : mobile) {
                     showParentEdit = true
                 }
-                ProfileDivider()
+                CardDivider()
                 ProfileInfoRow(symbol: "envelope", title: "Email", value: state.account?.email ?? "Not set", showsChevron: false)
             }
         }

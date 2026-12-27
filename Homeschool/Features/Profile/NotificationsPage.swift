@@ -14,12 +14,12 @@ struct NotificationsPage: View {
             VStack(spacing: 12) {
                 permissionRow
                 SettingsToggle(title: "Chat messages", symbol: "bubble.left", isOn: $preferences.notifyChats)
-                ProfileDivider()
+                CardDivider()
                 SettingsToggle(title: "Connection requests", symbol: "person.badge.plus", isOn: $preferences.notifyCommunity)
-                ProfileDivider()
+                CardDivider()
                 SettingsToggle(title: "Gathering reminders", detail: "One hour before registered or saved events.",
                                symbol: "calendar", isOn: $preferences.notifyGatherings)
-                ProfileDivider()
+                CardDivider()
                 SettingsToggle(title: "Learning alerts", detail: "When a child keeps skipping a subject or a day, slows down, or finds a subject hard, and a short summary on Sunday evening.",
                                symbol: "lightbulb", isOn: $preferences.notifyLearningAlerts)
             }
@@ -36,7 +36,7 @@ struct NotificationsPage: View {
             ProfileButtonRow(symbol: "bell.slash", title: "Turned off in iOS", value: "Open Settings") {
                 openURL(AppInfo.settingsURL)
             }
-            ProfileDivider()
+            CardDivider()
         case .notDetermined:
             ProfileButtonRow(symbol: "bell.badge", title: "Allow notifications", value: "Turn on") {
                 Task {
@@ -44,7 +44,7 @@ struct NotificationsPage: View {
                     await refresh()
                 }
             }
-            ProfileDivider()
+            CardDivider()
         default:
             EmptyView()
         }

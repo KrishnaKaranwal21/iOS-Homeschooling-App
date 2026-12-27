@@ -13,17 +13,17 @@ struct ProfileHub: View {
             missingDetailsCard
             menuCard {
                 menuRow(.parent, symbol: "person.crop.circle", detail: "Details and what other parents see")
-                ProfileDivider()
+                CardDivider()
                 menuRow(.children, symbol: "person.2", detail: state.children.map(\.displayName).joined(separator: ", "))
             }
             menuCard {
                 menuRow(.notifications, symbol: "bell", detail: "Chats, requests and reminders")
-                ProfileDivider()
+                CardDivider()
                 menuRow(.privacy, symbol: "lock", detail: "Location and who can find you")
             }
             menuCard {
                 menuRow(.help, symbol: "questionmark.circle", detail: "Support and sharing")
-                ProfileDivider()
+                CardDivider()
                 menuRow(.about, symbol: "info.circle", detail: "Terms and privacy policy")
             }
             menuCard {

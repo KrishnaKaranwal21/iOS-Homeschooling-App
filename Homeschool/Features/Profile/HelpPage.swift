@@ -8,15 +8,15 @@ struct HelpPage: View {
         ProfileCard(symbol: "questionmark.circle", title: "Help") {
             VStack(spacing: 12) {
                 ProfileButtonRow(symbol: "book", title: "Help centre") { openURL(AppInfo.helpURL) }
-                ProfileDivider()
+                CardDivider()
                 ProfileButtonRow(symbol: "envelope", title: "Contact support") { openURL(AppInfo.supportURL) }
-                ProfileDivider()
+                CardDivider()
                 ShareLink(item: AppInfo.shareURL,
                           message: Text("Homeschool helps families plan learning and meet other homeschoolers.")) {
                     ProfileInfoRow(symbol: "square.and.arrow.up", title: "Share the app")
                 }
                 .buttonStyle(.plain)
-                ProfileDivider()
+                CardDivider()
                 ProfileButtonRow(symbol: "globe", title: "Language", value: "iOS Settings") { openURL(AppInfo.settingsURL) }
             }
         }
