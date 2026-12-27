@@ -40,6 +40,11 @@ struct Parent: Identifiable, Hashable {
     }
 }
 
+// MARK: - ParentConnection
+
+/// How far the family's connection with a parent is.
+enum ParentConnection { case notAsked, requested, connected }
+
 // MARK: - CommunityOptions
 
 /// Choices on the community profile. Interests use the same names as child setup.

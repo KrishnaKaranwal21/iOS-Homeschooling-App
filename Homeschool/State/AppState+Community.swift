@@ -14,12 +14,20 @@ extension AppState {
                       children: namedChildren, lookingFor: account?.lookingFor ?? [], place: homeLocation.name)
     }
 
+    /// What the family's children like, to find parents who like it too.
+    var familyInterests: Set<String> { children.reduce(into: []) { $0.formUnion($1.interests) } }
+
     // MARK: - Connections
+
+    func connection(with parent: Parent) -> ParentConnection {
+        if connectedParents.contains(parent.id) { return .connected }
+        return requestedParents.contains(parent.id) ? .requested : .notAsked
+    }
 
     /// Asks another parent to connect. Returns false when they were already asked or are already connected.
     @discardableResult
     func sendRequest(to parent: Parent, note: String = "") -> Bool {
-        guard !requestedParents.contains(parent.id), !connectedParents.contains(parent.id) else { return false }
+        guard connection(with: parent) == .notAsked else { return false }
         let introduction = String(note.trimmed.prefix(300))
         requestedParents.insert(parent.id)
         requestIntroductions[parent.id] = introduction
@@ -112,9 +120,14 @@ extension AppState {
             showEvent(id, questions: true, openTab: openTab)
         case .openChat(let parentID):
             guard let parent = communityParents.first(where: { $0.id == parentID }) else { return }
-            chats.pendingOpenID = chats.startChat(with: parent)
-            openTab(.chats)
+            openChat(chats.startChat(with: parent), openTab: openTab)
         }
+    }
+
+    /// Opens a chat in the Chats tab.
+    func openChat(_ id: ChatThread.ID, openTab: (AppTab) -> Void) {
+        chats.pendingOpenID = id
+        openTab(.chats)
     }
 
     /// Opens an event's page in Gather. With `questions`, the page scrolls to the questions.
