@@ -108,7 +108,7 @@ struct LabelEditorSheet: View {
         if let editing {
             state.chats.updateLabel(editing.id, name: trimmed, colorIndex: colorIndex)
         } else if let created = state.chats.addCustomLabel(name: trimmed, colorIndex: colorIndex) {
-            state.chats.select(created.id)
+            state.chats.selectedLabelID = created.id
         }
         dismiss()
     }

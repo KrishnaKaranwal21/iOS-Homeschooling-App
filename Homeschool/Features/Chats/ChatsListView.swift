@@ -184,7 +184,7 @@ struct ChatsListView: View {
         let selected = state.chats.selectedLabelID == label.id
         let canBroadcast = !label.isBuiltIn || label.id == ChatLabel.favourites.id
 
-        return Button { state.chats.select(label.id) } label: {
+        return Button { state.chats.selectedLabelID = label.id } label: {
             HStack(spacing: 6) {
                 if !label.isBuiltIn {
                     Circle().fill(label.color).frame(width: 10, height: 10)

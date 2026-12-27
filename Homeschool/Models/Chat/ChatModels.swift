@@ -56,6 +56,12 @@ struct ChatThread: Identifiable, Codable {
     /// The other parent's server id in a one-to-one chat with a real parent.
     var partnerID: UUID? = nil
 
+    /// Its messages go through the server, because the other person is a real parent.
+    var isWithRealParent: Bool { remoteID != nil || partnerID != nil }
+
+    /// A one-to-one chat that was made on this phone and never moved to the server.
+    var isOnlyOnThisPhone: Bool { !isGroup && !isWithRealParent }
+
     var lastDate: Date { messages.last?.date ?? .distantPast }
     var hasUnread: Bool { unreadCount > 0 || markedUnread }
 
