@@ -17,7 +17,8 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from .learner_profile import DAY_NAMES, PACE_RATIO, TaskTracker, midnight, parse_day, sorted_events
+from .config import PACE_RATIO
+from .learner_profile import DAY_NAMES, TaskTracker, in_time_order, parse_day
 
 FEATURE_NAMES = (
     "plannedMinutes",       # the task's planned minutes
@@ -78,7 +79,7 @@ def time_zone(offset: str) -> timezone:
 def rows_from_log(events: list, child: dict) -> list:
     """Training rows for one child. `child` carries `id`, `timeZone` ("+05:30") and an optional `examDate`."""
     tz = time_zone(child.get("timeZone", "+05:30"))
-    ordered = sorted_events(events)
+    ordered = in_time_order(events)
     if not ordered:
         return []
 
@@ -96,9 +97,9 @@ def rows_from_log(events: list, child: dict) -> list:
     # A task has an outcome when it was finished, removed, or its day passed before the log ends.
     by_day: dict[str, list] = {}
     for task_id, task in final.tasks.items():
-        if task.withdrawn and task.completed_at is None:
+        if task.is_withdrawn and task.completed_at is None:
             continue
-        if task.completed_at is None and not task.removed and task.scheduled_day >= last_day.isoformat():
+        if task.completed_at is None and not task.is_removed and task.scheduled_day >= last_day.isoformat():
             continue
         by_day.setdefault(task.scheduled_day, []).append((task_id, task))
 
@@ -109,7 +110,7 @@ def rows_from_log(events: list, child: dict) -> list:
         day = parse_day(day_text)
         if day is None:
             continue
-        morning = midnight(day, tz)
+        morning = datetime(day.year, day.month, day.day, tzinfo=tz)
         while position < len(ordered) and datetime.fromisoformat(ordered[position]["occurredAt"]) < morning:
             tracker.apply(ordered[position], tz)
             position += 1

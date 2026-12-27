@@ -17,7 +17,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from .learner_profile import TaskTracker, parse_day, parse_time, sorted_events
+from .learner_profile import TaskTracker, in_time_order, parse_day, parse_time
 from .syllabus import subject_key, subjects_for
 
 FORMAT = "learnook-pilot"
@@ -63,8 +63,8 @@ def child_result(child: dict, exported_on: date, smart_planning: bool) -> ChildR
     pilot_days = max(0, (end - joined).days)
     weeks = max(pilot_days, 1) / 7
 
-    events = sorted_events(child["events"])
-    tz = parse_time(events[0]["occurredAt"]).tzinfo if events else ZoneInfo("UTC")
+    events = in_time_order(child["events"])
+    tz = parse_time(events[0]).tzinfo if events else ZoneInfo("UTC")
     tracker = TaskTracker()
     task_type: dict = {}
     for event in events:
@@ -82,9 +82,9 @@ def child_result(child: dict, exported_on: date, smart_planning: bool) -> ChildR
     done_by_week: dict = {}
     new_topics = set()
     for task_id, task in tracker.tasks.items():
-        if task.removed and in_pilot(task.scheduled_day):
+        if task.is_removed and in_pilot(task.scheduled_day):
             removals += 1
-        if not in_pilot(task.scheduled_day) or (task.withdrawn and task.completed_at is None):
+        if not in_pilot(task.scheduled_day) or (task.is_withdrawn and task.completed_at is None):
             continue
         resolved += 1
         planned += task.minutes
