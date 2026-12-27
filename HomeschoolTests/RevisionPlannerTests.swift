@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import Homeschool
 
-/// Phase 5: spaced revision, the exam-driven revision share and the task bandit.
+/// Revision at growing distances, more of it as the exam comes closer, and the bandit that tries out task lengths.
 @MainActor
 final class RevisionPlannerTests: XCTestCase {
     // MARK: - Revision schedule
@@ -38,7 +38,7 @@ final class RevisionPlannerTests: XCTestCase {
         for archetype in Simulation.Archetype.allCases {
             for index in 0..<6 {
                 var child = Simulation.child(variant: index)
-                child.examDate = Calendar.current.date(byAdding: .day, value: 112, to: Simulation.start)
+                child.examDate = Simulation.start.adding(days: 112)
                 let run = Simulation.run(child: child, archetype: archetype, weeks: 14, seed: UInt64(index * 17 + 3))
                 issues += run.draftIssues.map { "\(archetype) #\(index): \($0)" }
                 unstable += run.unstableReplans
@@ -52,8 +52,7 @@ final class RevisionPlannerTests: XCTestCase {
 
         let all = shareByWeek.flatMap { $0 }
         expect(all.allSatisfy { $0 <= PlanningConfig.maxRevisionShare + 1e-9 }, "No week is more than 70 % revision")
-        func mean(_ values: [Double]) -> Double { values.reduce(0, +) / Double(max(1, values.count)) }
-        let means = shareByWeek.map(mean)
+        let means = shareByWeek.map { mean($0) }
         print("Revision share by week:", means.map { String(format: "%.2f", $0) }.joined(separator: " "))
         expect(means[2] < 0.2, "Three months before the exam there is little revision (\(means[2]))")
         expect(means[13] > 0.5, "In the last weeks most tasks are revision (\(means[13]))")
@@ -117,18 +116,12 @@ final class RevisionPlannerTests: XCTestCase {
         var events: [LearningEvent] = []
         let start = PlanFixtures.date(2027, 1, 4)
         for (offset, type) in [(0, TaskType.new), (3, .revision)] {
-            let day = Calendar.current.date(byAdding: .day, value: offset, to: start)!
-            let task = UUID()
-            events.append(LearningEvent(childID: child, kind: .planned, occurredAt: day, taskID: task, subject: "Mathematics",
-                                        topicID: topic, scheduledDate: day.dayKey(), plannedMinutes: 30,
-                                        helpMinutes: 0, taskType: type))
-            events.append(LearningEvent(childID: child, kind: .completed, occurredAt: day.addingTimeInterval(3600),
-                                        taskID: task, subject: "Mathematics", topicID: topic,
-                                        scheduledDate: day.dayKey(), plannedMinutes: 30))
+            events += PlanFixtures.taskEvents(child: child, day: start.adding(days: offset), topicID: topic, type: type,
+                                              doneAfterHours: 1)
         }
-        let profile = LearnerProfile(events: events, now: Calendar.current.date(byAdding: .day, value: 5, to: start)!)
+        let profile = LearnerProfile(events: events, now: start.adding(days: 5))
         XCTAssertEqual(profile.topicReviews[topic]?.completions, 2)
-        XCTAssertEqual(profile.topicReviews[topic]?.lastDone, Calendar.current.date(byAdding: .day, value: 3, to: start))
+        XCTAssertEqual(profile.topicReviews[topic]?.lastDone, start.adding(days: 3))
         expect((profile.arms[TaskArm(type: .revision, minutes: 30)]?.reward ?? 0) > 0, "The revision arm learned from it")
     }
 
@@ -151,20 +144,11 @@ final class RevisionPlannerTests: XCTestCase {
         let start = PlanFixtures.date(2027, 1, 4)
         var events: [LearningEvent] = []
         for offset in 0..<20 {
-            let day = Calendar.current.date(byAdding: .day, value: offset, to: start)!
-            for (minutes, done) in [(finished, true), (undone, false)] {
-                let task = UUID()
-                events.append(LearningEvent(childID: child, kind: .planned, occurredAt: day, taskID: task,
-                                            subject: "Mathematics", scheduledDate: day.dayKey(),
-                                            plannedMinutes: minutes, helpMinutes: 0, taskType: .new))
-                if done {
-                    events.append(LearningEvent(childID: child, kind: .completed, occurredAt: day.addingTimeInterval(3600),
-                                                taskID: task, subject: "Mathematics",
-                                                scheduledDate: day.dayKey(), plannedMinutes: minutes))
-                }
-            }
+            let day = start.adding(days: offset)
+            events += PlanFixtures.taskEvents(child: child, day: day, minutes: finished, doneAfterHours: 1)
+            events += PlanFixtures.taskEvents(child: child, day: day, minutes: undone)
         }
-        return LearnerProfile(events: events, now: Calendar.current.date(byAdding: .day, value: 21, to: start)!)
+        return LearnerProfile(events: events, now: start.adding(days: 21))
     }
 }
 

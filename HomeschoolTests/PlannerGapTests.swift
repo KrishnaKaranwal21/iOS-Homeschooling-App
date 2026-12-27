@@ -2,8 +2,8 @@ import Foundation
 import XCTest
 @testable import Homeschool
 
-/// The planner gaps listed after Phase 4: link-less tasks once a subject's topics ran out, rule-based days over the
-/// hours or the parent's help time, and task order ignoring the child's usual hour.
+/// What the planners once got wrong: tasks without a topic when a subject's topics ran out, days longer than the hours or
+/// the parent's help time, and tasks in an order that ignored the child's usual hour.
 @MainActor
 final class PlannerGapTests: XCTestCase {
     // MARK: - Topics running out
@@ -94,17 +94,9 @@ final class PlannerGapTests: XCTestCase {
         let start = PlanFixtures.date(2026, 11, 23)
         var events: [LearningEvent] = []
         for offset in 0..<14 {
-            let day = Calendar.current.date(byAdding: .day, value: offset, to: start)!
-            for (subject, done) in [("Mathematics", false), ("English", true)] {
-                let task = UUID()
-                events.append(LearningEvent(childID: child, kind: .planned, occurredAt: day, taskID: task, subject: subject,
-                                            scheduledDate: day.dayKey(), plannedMinutes: 30, helpMinutes: 0))
-                if done {
-                    events.append(LearningEvent(childID: child, kind: .completed, occurredAt: day.addingTimeInterval(11 * 3600),
-                                                taskID: task, subject: subject, scheduledDate: day.dayKey(),
-                                                plannedMinutes: 30))
-                }
-            }
+            let day = start.adding(days: offset)
+            events += PlanFixtures.taskEvents(child: child, day: day, subject: "Mathematics")
+            events += PlanFixtures.taskEvents(child: child, day: day, subject: "English", doneAfterHours: 11)
         }
         return LearnerProfile(events: events, now: PlanFixtures.wednesday)
     }

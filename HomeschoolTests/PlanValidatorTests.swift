@@ -22,7 +22,7 @@ final class PlanValidatorTests: XCTestCase {
     func testRuleBasedScenariosPass() {
         let validator = PlanValidator()
         let edited = PlanFixtures.editedLevelCWeek()
-        let completed = PlanFixtures.completedTopics(in: edited)
+        let completed = PlanFixtures.completedTopics(in: [edited])
         let cases: [(String, WeeklyPlan, Child, WeeklyPlan?, Set<String>)] = [
             ("levelC", week, child, nil, []),
             ("grade10", WeeklyPlan.firstWeek(for: PlanFixtures.grade10, now: PlanFixtures.wednesday,

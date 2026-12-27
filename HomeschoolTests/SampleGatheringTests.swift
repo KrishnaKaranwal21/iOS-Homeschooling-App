@@ -7,11 +7,8 @@ import XCTest
 final class SampleGatheringTests: XCTestCase {
     func testSampleGatheringsAreInTheComingWeeks() {
         let starts = MockData.events.map(\.start).sorted()
-        let calendar = Calendar.current
-        XCTAssertEqual(calendar.dateComponents([.year, .month, .day], from: starts.first!),
-                       DateComponents(year: 2026, month: 12, day: 27))
-        XCTAssertEqual(calendar.dateComponents([.year, .month, .day], from: starts.last!),
-                       DateComponents(year: 2027, month: 2, day: 14))
+        XCTAssertEqual(starts.first?.dayKey(), "2026-12-27")
+        XCTAssertEqual(starts.last?.dayKey(), "2027-02-14")
         for event in MockData.events { expect(event.end > event.start, "\(event.title) ends after it starts") }
     }
 
@@ -21,7 +18,7 @@ final class SampleGatheringTests: XCTestCase {
             let old = try XCTUnwrap(MockData.previousSampleKeys[event.storageKey], event.title)
             XCTAssertEqual(MockData.movedSampleKeys[old], event.storageKey)
             let oldStart = try XCTUnwrap(Double(old.split(separator: "|").last.map(String.init) ?? ""))
-            XCTAssertEqual(Calendar.current.date(byAdding: .day, value: 70, to: Date(timeIntervalSince1970: oldStart)),
+            XCTAssertEqual(Date(timeIntervalSince1970: oldStart).adding(days: 70),
                            event.start, "\(event.title): same weekday, ten weeks later")
         }
     }
@@ -29,11 +26,11 @@ final class SampleGatheringTests: XCTestCase {
     func testSavedCopiesMoveButHostedGatheringsStay() throws {
         let catalogue = MockData.events
         var old = catalogue[0]
-        old.start = Calendar.current.date(byAdding: .day, value: -70, to: old.start)!
-        old.end = Calendar.current.date(byAdding: .day, value: -70, to: old.end)!
+        old.start = old.start.adding(days: -70)
+        old.end = old.end.adding(days: -70)
         old.isRegistered = true
         var hosted = catalogue[1]
-        hosted.start = Calendar.current.date(byAdding: .day, value: -70, to: hosted.start)!
+        hosted.start = hosted.start.adding(days: -70)
         hosted.isHostedByMe = true
         let moved = AppState.movingPastSamples([old, hosted], catalogue: catalogue)
         XCTAssertEqual(moved[0].start, catalogue[0].start, "A saved sample copy takes the new date")

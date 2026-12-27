@@ -77,7 +77,6 @@ final class AdaptivePlannerTests: XCTestCase {
         XCTAssertEqual(issues, [], "Every adaptive week passes the plan rules")
         XCTAssertEqual(unstable, 0, "Re-planning twice on the same day changes nothing")
 
-        func mean(_ values: [Double]) -> Double { values.reduce(0, +) / Double(max(1, values.count)) }
         let slow = mean(finalLoad[.slow] ?? []), steady = mean(finalLoad[.steady] ?? [])
         expect(slow < steady * 0.85, "Slow children get lighter days (\(slow) vs \(steady) of their hours)")
         // Fast children finish quicker; the time that frees goes into learning (the top-up), so their days stay full.
@@ -243,8 +242,4 @@ struct SeededRandom {
 
     mutating func nextUnit() -> Double { Double(next() >> 11) / Double(1 << 53) }
     mutating func next(below bound: Int) -> Int { Int(next() % UInt64(bound)) }
-}
-
-private extension Date {
-    func adding(days: Int) -> Date { Calendar.current.date(byAdding: .day, value: days, to: self)! }
 }

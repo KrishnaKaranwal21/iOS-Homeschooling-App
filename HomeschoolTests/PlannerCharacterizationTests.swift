@@ -23,7 +23,7 @@ final class PlannerCharacterizationTests: XCTestCase {
 
     func testReconcileIsIdempotent() {
         let edited = PlanFixtures.editedLevelCWeek()
-        let completed = PlanFixtures.completedTopics(in: edited)
+        let completed = PlanFixtures.completedTopics(in: [edited])
         let once = edited.reconciled(with: PlanFixtures.editedLevelC, completedTopicIDs: completed)
         let twice = once.reconciled(with: PlanFixtures.editedLevelC, completedTopicIDs: completed)
         expect(once == twice, "Running reconcile twice gives the same plan")
@@ -32,7 +32,7 @@ final class PlannerCharacterizationTests: XCTestCase {
     func testFamilyTasksSurviveReconcile() {
         let edited = PlanFixtures.editedLevelCWeek()
         let reconciled = edited.reconciled(with: PlanFixtures.editedLevelC,
-                                           completedTopicIDs: PlanFixtures.completedTopics(in: edited))
+                                           completedTopicIDs: PlanFixtures.completedTopics(in: [edited]))
         for activity in edited.activities where !activity.isAutoPlanned {
             expect(reconciled.activities.contains(activity), "Kept unchanged: \(activity.title)")
         }

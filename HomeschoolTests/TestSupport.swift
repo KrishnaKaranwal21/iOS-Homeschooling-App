@@ -8,14 +8,20 @@ func expect(_ condition: Bool, _ message: String, file: StaticString = #filePath
     XCTAssertTrue(condition, message, file: file, line: line)
 }
 
+/// The average, 0 for an empty list.
+func mean(_ values: [Double]) -> Double { values.reduce(0, +) / Double(max(1, values.count)) }
+
+extension Date {
+    /// The same time of day some days later, or earlier for a negative number.
+    func adding(days: Int) -> Date { Calendar.current.adding(days: days, to: self) }
+}
+
 /// Fixed children, dates and plans shared by the planner tests. Every scenario is deterministic: fixed dates,
 /// fixed profiles, and the bundled syllabus.
 @MainActor
 enum PlanFixtures {
-    static let calendar = Calendar.current
-
     static func date(_ year: Int, _ month: Int, _ day: Int) -> Date {
-        calendar.date(from: DateComponents(year: year, month: month, day: day))!
+        Calendar.current.date(from: DateComponents(year: year, month: month, day: day))!
     }
 
     /// A Wednesday, so the week runs Monday 14 to Sunday 20 December 2026.
@@ -82,16 +88,26 @@ enum PlanFixtures {
         return child
     }
 
-    static func completedTopics(in plan: WeeklyPlan) -> Set<String> {
-        Set(plan.activities.filter(\.isDone).compactMap(\.syllabusTopicID))
+    static func completedTopics(in weeks: [WeeklyPlan]) -> Set<String> {
+        Set(weeks.flatMap(\.activities).filter(\.isDone).compactMap(\.syllabusTopicID))
+    }
+
+    /// What the log says about one task: planned at the start of `day` and, unless it stays undone, finished some hours
+    /// later.
+    static func taskEvents(child: UUID, day: Date, subject: String = "Mathematics", topicID: String? = nil,
+                           minutes: Int = 30, type: TaskType = .new, doneAfterHours hours: Double? = nil) -> [LearningEvent] {
+        let task = UUID()
+        func event(_ kind: LearningEvent.Kind, at time: Date) -> LearningEvent {
+            LearningEvent(childID: child, kind: kind, occurredAt: time, taskID: task, subject: subject, topicID: topicID,
+                          scheduledDate: day.dayKey(), plannedMinutes: minutes, helpMinutes: 0, taskType: type)
+        }
+        guard let hours else { return [event(.planned, at: day)] }
+        return [event(.planned, at: day), event(.completed, at: day.addingTimeInterval(hours * 3600))]
     }
 
     /// A readable, ID-free description of a plan. Two plans with the same fingerprint schedule the same tasks.
     static func fingerprint(_ plan: WeeklyPlan) -> String {
-        // Local calendar day, not ISO-8601 (which prints UTC and shifts a local midnight to the previous day).
-        let parts = calendar.dateComponents([.year, .month, .day], from: plan.weekStart)
-        let start = String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
-        let header = "start=\(start) days=\(plan.days.joined(separator: ",")) hours=\(plan.hoursPerDay)"
+        let header = "start=\(plan.weekStart.dayKey()) days=\(plan.days.joined(separator: ",")) hours=\(plan.hoursPerDay)"
         let rows = plan.activities
             .sorted { ($0.date, $0.subject, $0.title) < ($1.date, $1.subject, $1.title) }
             .map { activity in
@@ -105,7 +121,7 @@ enum PlanFixtures {
     /// The planner scenarios locked by `PlannerGolden`. Names are stable keys.
     static func scenarios() -> [(name: String, plan: WeeklyPlan)] {
         let edited = editedLevelCWeek()
-        let completed = completedTopics(in: edited)
+        let completed = completedTopics(in: [edited])
         return [
             ("levelC.firstWeek", WeeklyPlan.firstWeek(for: levelC, now: wednesday)),
             ("grade10.firstWeek.mathsStarted",

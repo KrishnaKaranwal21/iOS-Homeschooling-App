@@ -9,7 +9,7 @@ final class ExamReadinessTests: XCTestCase {
 
     private func child(examIn days: Int) -> Child {
         var child = PlanFixtures.grade10
-        child.examDate = Calendar.current.date(byAdding: .day, value: days, to: today)
+        child.examDate = today.adding(days: days)
         return child
     }
 
@@ -71,7 +71,7 @@ final class ExamReadinessTests: XCTestCase {
         // 20 topics in the last 28 days = 5 a week; revision of a finished topic doesn't count again.
         plan.activities = topics.prefix(20).enumerated().map { index, topic in
             var task = WeekActivity(title: topic.title, subject: "Mathematics",
-                                    date: Calendar.current.date(byAdding: .day, value: -(index + 1), to: today)!,
+                                    date: today.adding(days: -(index + 1)),
                                     minutes: 30, helpMinutes: 0)
             task.syllabusTopicID = topic.id
             task.isDone = true
@@ -97,7 +97,7 @@ final class ExamReadinessTests: XCTestCase {
 
     func testOpenBasicEducationPointsToTheAgency() throws {
         var child = PlanFixtures.levelC
-        child.examDate = Calendar.current.date(byAdding: .day, value: 40, to: today)
+        child.examDate = today.adding(days: 40)
         let week = WeeklyPlan.firstWeek(for: child, now: today)
         let estimate = try XCTUnwrap(ExamReadiness.estimate(child: child, plans: [week], currentWeek: week,
                                                             historyDays: 0, today: today))
