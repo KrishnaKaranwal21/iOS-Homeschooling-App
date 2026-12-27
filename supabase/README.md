@@ -2,15 +2,32 @@
 
 Database setup for Learnook, kept in the repo so dev and production get exactly the same thing.
 
-- `migrations/20261219000001_profiles_and_social.sql`: profiles, blocks and reports, connections, gatherings
-  (events, bookings, questions) and chats, each with Row Level Security.
-- `migrations/20261219000002_cloud_backup_and_account.sql`: the optional paid cloud backup of children's
-  learning data (writes need an active subscription recorded on the server) and `delete_my_account()`.
+## Migrations
+
+The files in `migrations/`, in the order they run. Once a file has run on a project, don't change it: add a new one.
+Every table in `public` has Row Level Security, so a parent can only read and write what the policies allow.
+
+| File `20261219…` | What it adds |
+|---|---|
+| `000001_profiles_and_social` | Profiles, blocks and reports, connections, gatherings (events, bookings, questions) and chats |
+| `000002_cloud_backup_and_account` | The optional paid cloud backup of children's learning data (writes need an active subscription recorded on the server) and `delete_my_account()` |
+| `000003_connection_note` | The short introduction sent with a connection request |
+| `000004_direct_chats` | `start_direct_chat()`: one chat for each pair of connected parents |
+| `000005_gather_details` | The host's name and the cover of a gathering, and `event_booking_counts()` |
+| `000006_connection_bookings` | `connection_bookings()`: which gatherings a parent's connections have booked |
+| `000007_live_updates` | Live updates for Gather and Community |
+| `000008_safety` | A block also stops messages between the two parents; reports can have details |
+| `000009_chat_media` | Photos and voice messages in chats |
+| `000010_event_media` | Cover pictures and photo galleries of gatherings |
+| `000011_push` | The phones' push tokens, and the triggers that call the push function |
+| `000012_test_purchases` | Cloud backup with Apple's test purchases, only where they are switched on |
 
 Projects: `learnook-dev` (testing) and later `learnook-prod`, both in the Mumbai region, on the free plan.
 
 Apply the files in order, either in the dashboard's SQL editor or with the Supabase CLI
 (`npx supabase link --project-ref <ref>` then `npx supabase db push`).
+
+## Keys
 
 The app only ever holds the project URL and the public anon key. The service-role key and the database password
 never go into the repo or the app.
