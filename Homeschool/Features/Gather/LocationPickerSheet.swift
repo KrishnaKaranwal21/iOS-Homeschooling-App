@@ -1,43 +1,22 @@
 import SwiftUI
-import MapKit
 
-/// Search box on top. With nothing typed it lists nearby areas, then India, then the rest of the world.
+/// Chooses a place: nearby areas first, then India, then the rest of the world, or a search for any other place.
 struct LocationPickerSheet: View {
-    /// Offers "All over the world". Hosts must choose a real place, so they turn it off.
+    /// Also offers "Near you" and "All over the world". A host has to choose a real place instead.
     var allowsWorld = true
     let selection: Place?
     /// The family's home area, shown under "Near you".
-    var home: Place = .potheri
+    var home = Place.potheri
     let onSelect: (Place) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var suggester = PlaceSuggester()
 
-    private var trimmed: String { query.trimmed }
-    private var isSearching: Bool { !trimmed.isEmpty }
-
-    private var matches: [Place] {
-        PlaceCatalog.all.filter {
-            $0.name.localizedCaseInsensitiveContains(trimmed)
-                || $0.country.localizedCaseInsensitiveContains(trimmed)
-        }
-    }
-
-    /// Map results that are not already in the built-in list.
-    private var extraSuggestions: [Place] {
-        let known = Set(matches.map { $0.name.lowercased() })
-        return suggester.suggestions.filter { !known.contains($0.name.lowercased()) }
-    }
-
     var body: some View {
         NavigationStack {
             List {
-                if isSearching {
-                    searchResults
-                } else {
-                    browseSections
-                }
+                if query.isBlank { allPlaces } else { searchResults }
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
@@ -47,41 +26,44 @@ struct LocationPickerSheet: View {
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "Search any city, area or country")
             .onChange(of: query) { _, newValue in suggester.update(newValue) }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
-            }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
         .presentationDetents([.large])
     }
 
-    @ViewBuilder private var browseSections: some View {
+    @ViewBuilder private var allPlaces: some View {
         if allowsWorld {
             Section {
                 row(.nearYou)
                 row(.world)
             }
         }
-        Section("Nearby areas") { ForEach(PlaceCatalog.nearby) { row($0) } }
-        Section("India") { ForEach(PlaceCatalog.india) { row($0) } }
-        Section("All over the world") {
-            ForEach(PlaceCatalog.worldCountries + PlaceCatalog.worldCities) { row($0) }
-        }
+        section("Nearby areas", PlaceCatalog.nearby)
+        section("India", PlaceCatalog.india)
+        section("All over the world", PlaceCatalog.worldCountries + PlaceCatalog.worldCities)
     }
 
     @ViewBuilder private var searchResults: some View {
-        let local = matches
-        let extra = extraSuggestions
+        let search = query.trimmed
+        let matches = PlaceCatalog.all.filter {
+            $0.name.localizedCaseInsensitiveContains(search) || $0.country.localizedCaseInsensitiveContains(search)
+        }
+        // Places from Apple Maps that aren't in the app's own list.
+        let names = Set(matches.map { $0.name.lowercased() })
+        let others = suggester.suggestions.filter { !names.contains($0.name.lowercased()) }
 
-        if !local.isEmpty {
-            Section("Matches") { ForEach(local) { row($0) } }
-        }
-        if !extra.isEmpty {
-            Section("More places") { ForEach(extra) { row($0) } }
-        }
-        if local.isEmpty && extra.isEmpty {
+        if !matches.isEmpty { section("Matches", matches) }
+        if !others.isEmpty { section("More places", others) }
+        if matches.isEmpty && others.isEmpty {
             Section {
-                row(Place(name: trimmed, detail: "Use exactly what you typed", country: "", kind: .city))
+                row(Place(name: search, detail: "Use exactly what you typed", country: "", kind: .city))
             }
+        }
+    }
+
+    private func section(_ title: String, _ places: [Place]) -> some View {
+        Section(title) {
+            ForEach(places) { row($0) }
         }
     }
 
@@ -91,7 +73,7 @@ struct LocationPickerSheet: View {
             dismiss()
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: icon(for: place))
+                Image(systemName: symbol(for: place.kind))
                     .foregroundStyle(Theme.gatherAccent)
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
@@ -112,13 +94,13 @@ struct LocationPickerSheet: View {
         .buttonStyle(.plain)
     }
 
-    private func icon(for place: Place) -> String {
-        switch place.kind {
-        case .nearby:  return "location.fill"
-        case .world:   return "globe"
-        case .country: return "flag"
-        case .city:    return "building.2"
-        case .area:    return "mappin.and.ellipse"
+    private func symbol(for kind: Place.Kind) -> String {
+        switch kind {
+        case .nearby: "location.fill"
+        case .world: "globe"
+        case .country: "flag"
+        case .city: "building.2"
+        case .area: "mappin.and.ellipse"
         }
     }
 }
