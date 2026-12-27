@@ -1,52 +1,41 @@
 import SwiftUI
 
-/// A parent's community profile. It uses the same hero and cards as the family's own Profile.
-/// The Connect button stays at the bottom while the page scrolls.
+/// A parent's community profile, made of the same cards as the family's own Profile. The Connect button stays at the
+/// bottom while the page scrolls.
 struct ConnectView: View {
-    @Environment(AppState.self) private var state
     let parent: Parent
     /// True when a parent looks at their own profile from Profile. There is nothing to connect to.
     var isPreview = false
     /// True when opened from a chat with this parent. The Message button would only lead back to the chat.
     var hidesConnectBar = false
 
+    @Environment(AppState.self) private var state
     @Environment(\.openTab) private var openTab
     @Environment(\.dismiss) private var dismiss
     @State private var showReport = false
     @State private var confirmBlock = false
-    /// Real parents (on the server) can be reported and blocked; sample parents can't.
-    private var isReal: Bool { AuthService.currentUserID != nil && !isPreview }
-    private var requested: Bool { state.requestedParents.contains(parent.id) }
-    private var connected: Bool { state.connectedParents.contains(parent.id) }
 
-    private var myInterests: Set<String> {
-        state.children.reduce(into: Set<String>()) { $0.formUnion($1.interests) }
-    }
-
-    private var sharedInterests: [String] { parent.interests.filter { myInterests.contains($0) } }
+    /// Only real parents, who are on the server, can be reported and blocked.
+    private var canReport: Bool { AuthService.currentUserID != nil && !isPreview }
 
     var body: some View {
+        // In the preview there is no other family to share an interest with.
+        let familyInterests = isPreview ? [] : state.familyInterests
         ScrollView {
             VStack(spacing: 18) {
-                if isPreview { previewBanner }
-
-                ProfileHero(name: parent.name, chips: heroChips)
-
+                if isPreview { previewNote }
+                ProfileHero(name: parent.name, chips: facts(familyInterests: familyInterests))
                 ProfileCard(symbol: "text.quote", title: "A little about us") {
-                    Text(introText)
+                    Text(introduction)
                         .scaledFont(17, maxScale: 1.3)
                         .foregroundStyle(Theme.gatherText)
                         .lineSpacing(4)
                 }
-
-                if !parent.children.isEmpty { meetCard }
-
-                // Interests belong to each child (shown on their tile). Only when none are given per child is one
-                // combined list shown.
-                if !parent.interests.isEmpty && parent.children.allSatisfy({ $0.interests.isEmpty }) {
-                    interestsCard
+                if !parent.children.isEmpty { childrenCard(familyInterests: familyInterests) }
+                // Interests are shown on each child. Only when no child has any, the parent's own list is shown.
+                if !parent.interests.isEmpty && parent.children.allSatisfy(\.interests.isEmpty) {
+                    interestsCard(familyInterests: familyInterests)
                 }
-
                 if !parent.lookingFor.isEmpty {
                     ProfileCard(symbol: "person.2.wave.2", title: "Looking to connect for") {
                         FlowLayout(spacing: 8) {
@@ -54,7 +43,6 @@ struct ConnectView: View {
                         }
                     }
                 }
-
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -67,15 +55,8 @@ struct ConnectView: View {
             if !isPreview && !hidesConnectBar { connectBar }
         }
         .toolbar {
-            if isReal {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button("Report \(parent.firstName)", systemImage: "exclamationmark.bubble") { showReport = true }
-                        Button("Block \(parent.firstName)", systemImage: "nosign", role: .destructive) { confirmBlock = true }
-                    } label: {
-                        Image(systemName: "ellipsis.circle").accessibilityLabel("More")
-                    }
-                }
+            if canReport {
+                ToolbarItem(placement: .topBarTrailing) { moreMenu }
             }
         }
         .reportDialog(isPresented: $showReport, subject: parent.firstName, target: .profile, id: parent.id)
@@ -90,13 +71,23 @@ struct ConnectView: View {
         }
     }
 
-    // MARK: Pieces
+    private var moreMenu: some View {
+        Menu {
+            Button("Report \(parent.firstName)", systemImage: "exclamationmark.bubble") { showReport = true }
+            Button("Block \(parent.firstName)", systemImage: "nosign", role: .destructive) { confirmBlock = true }
+        } label: {
+            Image(systemName: "ellipsis.circle").accessibilityLabel("More")
+        }
+    }
 
-    private var previewBanner: some View {
+    // MARK: - Cards
+
+    private var previewNote: some View {
         HStack(spacing: 10) {
             Image(systemName: "eye")
                 .foregroundStyle(Theme.gatherAccent)
-            Text(state.preferences.showProfile ? "This is how other parents see your profile." : "Your profile is hidden. Only you can see this preview.")
+            Text(state.preferences.showProfile ? "This is how other parents see your profile."
+                                               : "Your profile is hidden. Only you can see this preview.")
                 .scaledFont(14, weight: .medium, maxScale: 1.3)
                 .foregroundStyle(Theme.ink)
             Spacer(minLength: 0)
@@ -105,81 +96,58 @@ struct ConnectView: View {
         .background(Theme.lilac, in: .rect(cornerRadius: 18))
     }
 
-    private var heroChips: [ProfileHeroChip] {
-        var chips: [ProfileHeroChip] = []
-        // Only the area, never a distance.
-        if !parent.place.isEmpty {
-            chips.append(ProfileHeroChip(symbol: "mappin.and.ellipse", text: parent.place))
+    /// The small facts under the name. Of the place only the area, never a distance.
+    private func facts(familyInterests: Set<String>) -> [ProfileHeroChip] {
+        let sharedCount = parent.interests.count(where: familyInterests.contains)
+        let childCount = parent.children.count
+        var facts: [ProfileHeroChip] = []
+        if !parent.place.isEmpty { facts.append(ProfileHeroChip(symbol: "mappin.and.ellipse", text: parent.place)) }
+        if sharedCount > 0 {
+            facts.append(ProfileHeroChip(symbol: "sparkles", text: sharedCount == 1 ? "1 shared interest" : "\(sharedCount) shared interests"))
         }
-        if !isPreview, !sharedInterests.isEmpty {
-            chips.append(ProfileHeroChip(symbol: "sparkles",
-                                         text: sharedInterests.count == 1 ? "1 shared interest" : "\(sharedInterests.count) shared interests"))
+        if childCount > 0 {
+            facts.append(ProfileHeroChip(symbol: "person.2.fill", text: childCount == 1 ? "1 child" : "\(childCount) children"))
         }
-        if parent.children.count > 0 {
-            chips.append(ProfileHeroChip(symbol: "person.2.fill",
-                                         text: parent.children.count == 1 ? "1 child" : "\(parent.children.count) children"))
-        }
-        return chips
+        return facts
     }
 
-    private var introText: String {
+    private var introduction: String {
         let text = parent.bio.isEmpty ? parent.about : parent.bio
         return text.isEmpty ? "No introduction yet." : "“\(text)”"
     }
 
-    private var meetCard: some View {
-        let names = parent.children.map(\.name).joined(separator: " & ")
-        return ProfileCard(symbol: "face.smiling", title: "Meet \(names)") {
+    private func childrenCard(familyInterests: Set<String>) -> some View {
+        let shownInterests = parent.children.flatMap(\.interests) + parent.interests
+        return ProfileCard(symbol: "face.smiling", title: "Meet \(parent.children.map(\.name).joined(separator: " & "))") {
             VStack(spacing: 10) {
                 ForEach(Array(parent.children.enumerated()), id: \.offset) { _, child in
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(spacing: 14) {
-                            Text(String(child.name.prefix(1)).uppercased())
-                                .scaledFont(20, weight: .bold)
-                                .foregroundStyle(Theme.ink)
-                                .frame(width: 48, height: 48)
-                                .background(Circle().fill(Theme.surface))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(child.name)
-                                    .scaledFont(17, weight: .semibold, maxScale: 1.25)
-                                    .foregroundStyle(Theme.ink)
-                                Text(detail(for: child))
-                                    .scaledFont(14, maxScale: 1.3)
-                                    .foregroundStyle(Theme.gatherText)
-                            }
-                            Spacer(minLength: 0)
-                        }
-
-                        if !child.interests.isEmpty {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("\(child.name)’s interests")
-                                    .scaledFont(13, weight: .semibold, maxScale: 1.25)
-                                    .foregroundStyle(Theme.gatherText)
-                                FlowLayout(spacing: 6) {
-                                    ForEach(child.interests, id: \.self) { name in
-                                        InfoChip(title: name,tint: Theme.chipFill, isCompact: true,
-                                                 symbol: !isPreview && myInterests.contains(name) ? "sparkles" : nil)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.pink, in: .rect(cornerRadius: 18))
-                    .accessibilityElement(children: .combine)
+                    ParentChildTile(child: child, familyInterests: familyInterests)
                 }
-
-                if hasSharedInterest {
-                    sharedLegend
+                if !familyInterests.isDisjoint(with: shownInterests) {
+                    sparkleNote
                         .padding(.horizontal, 4)
                 }
             }
         }
     }
 
-    /// Explains the sparkle on a chip.
-    private var sharedLegend: some View {
+    private func interestsCard(familyInterests: Set<String>) -> some View {
+        let sharedCount = parent.interests.count(where: familyInterests.contains)
+        return ProfileCard(symbol: "sparkles", title: sharedCount == 0 ? "Their interests" : "Interests we share",
+                           subtitle: sharedCount == 0 ? nil : "\(sharedCount) in common") {
+            VStack(alignment: .leading, spacing: 12) {
+                FlowLayout(spacing: 8) {
+                    ForEach(parent.interests, id: \.self) { name in
+                        InfoChip(title: name, symbol: familyInterests.contains(name) ? "sparkles" : nil)
+                    }
+                }
+                if sharedCount > 0 { sparkleNote }
+            }
+        }
+    }
+
+    /// Explains the sparkle in front of an interest.
+    private var sparkleNote: some View {
         HStack(spacing: 6) {
             Image(systemName: "sparkles")
                 .scaledFont(12, weight: .semibold)
@@ -189,53 +157,27 @@ struct ConnectView: View {
         .foregroundStyle(Theme.gatherText)
     }
 
-    /// True when at least one interest shown on this page is also one of yours.
-    private var hasSharedInterest: Bool {
-        guard !isPreview else { return false }
-        let shown = parent.children.flatMap(\.interests) + parent.interests
-        return shown.contains { myInterests.contains($0) }
-    }
-
-    private func detail(for child: ParentChild) -> String {
-        [child.age > 0 ? "\(child.age) years old" : "", child.level]
-            .filter { !$0.isEmpty }
-            .joined(separator: " · ")
-    }
-
-    private var interestsCard: some View {
-        let shared = isPreview ? [] : sharedInterests
-        return ProfileCard(symbol: "sparkles",
-                           title: isPreview ? "Interests" : (shared.isEmpty ? "Their interests" : "Interests we share"),
-                           subtitle: shared.isEmpty ? nil : "\(shared.count) in common") {
-            VStack(alignment: .leading, spacing: 12) {
-                FlowLayout(spacing: 8) {
-                    ForEach(parent.interests, id: \.self) { name in
-                        InfoChip(title: name, symbol: shared.contains(name) ? "sparkles" : nil)
-                    }
-                }
-                if !shared.isEmpty { sharedLegend }
-            }
-        }
-    }
+    // MARK: - Connecting
 
     private var connectBar: some View {
-        VStack(spacing: 10) {
-            Button(connected ? "Message \(parent.firstName)" : (requested ? "Request sent" : "Connect")) {
-                if connected {
-                    state.chats.pendingOpenID = state.chats.startChat(with: parent)
-                    openTab(.chats)
+        let connection = state.connection(with: parent)
+        let name = parent.firstName
+        let texts: (button: String, detail: String) = switch connection {
+        case .notAsked: ("Connect", "Send a connection request. Chat once \(name) accepts.")
+        case .requested: ("Request sent", "Request sent. You can chat once \(name) accepts.")
+        case .connected: ("Message \(name)", "You’re connected with \(name).")
+        }
+        return VStack(spacing: 10) {
+            Button(texts.button) {
+                if connection == .connected {
+                    state.openChat(state.chats.startChat(with: parent), openTab: openTab)
                 } else {
                     state.sendRequest(to: parent)
                 }
             }
-            .buttonStyle(.primaryHomeschool(isDimmed: requested && !connected))
-            .disabled(requested && !connected)
-
-            Text(connected
-                 ? "You’re connected with \(parent.firstName)."
-                 : (requested
-                    ? "Request sent. You can chat once \(parent.firstName) accepts."
-                    : "Send a connection request. Chat once \(parent.firstName) accepts."))
+            .buttonStyle(.primaryHomeschool(isDimmed: connection == .requested))
+            .disabled(connection == .requested)
+            Text(texts.detail)
                 .scaledFont(14, maxScale: 1.3)
                 .foregroundStyle(Theme.gatherText)
                 .multilineTextAlignment(.center)
