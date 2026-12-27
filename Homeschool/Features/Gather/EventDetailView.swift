@@ -9,13 +9,7 @@ struct EventDetailView: View {
     @State var reportedQuestionID = UUID()
     @State var showContactHost = false
     @State var showOrganizerBanner = true
-    @State var expandedAbout = false
     @State var expandedFAQs = false
-    @State var descriptionFullHeight: CGFloat = 0
-    @State var descriptionPreviewHeight: CGFloat = 0
-    @State var showReport = false
-    @State var reportSaved = false
-    @State var reportNoticePending = false
     @State var expandedQuestions = false
     @State var hosting = HostEventFlow()
 
@@ -38,8 +32,12 @@ struct EventDetailView: View {
                     EventWaveCover(event: current)
                         .accessibilityHidden(true)
                     EventSummary(event: current)
-                    organizerCard
-                    descriptionSection
+                    EventInfoCard(title: current.host,
+                                  subtitle: current.isHostedByMe ? "You’re organizing this event" : current.hostRole) {
+                        Text(current.host.initials).scaledFont(20, weight: .bold, maxScale: 1.2)
+                    }
+                    .accessibilityElement(children: .combine)
+                    EventDescription(event: current)
                     if current.isHostedByMe {
                         hostPanel(proxy)
                         hostQuestionsSection.id("questions")
@@ -53,9 +51,7 @@ struct EventDetailView: View {
                     }
                     EventLocationSection(event: current)
                     EventPhotosSection(event: current)
-                    if !current.isHostedByMe{
-                        reportButton
-                    }
+                    if !current.isHostedByMe { EventReportCard(event: current) }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 16)
@@ -71,22 +67,6 @@ struct EventDetailView: View {
             .hidesTabBar()
             .fullScreenCover(isPresented: $showConfirmation) { GatherConfirmationSheet(event: current) }
             .sheet(isPresented: $showContactHost) { ContactHostSheet(event: current) }
-            .sheet(isPresented: $showReport, onDismiss: {
-                if reportNoticePending {
-                    reportNoticePending = false
-                    reportSaved = true
-                }
-            }) {
-                ReportEventSheet(event: current) {
-                    reportNoticePending = true
-                    showReport = false
-                }
-            }
-            .alert("Report saved", isPresented: $reportSaved) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Your report has been saved on this device.")
-            }
             .hostEventFlow($hosting)
             .task {
                 guard state.scrollEventToQuestions else { return }
