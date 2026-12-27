@@ -2,9 +2,8 @@ import CoreLocation
 
 /// Finds the family's approximate area. It asks for "while using the app" access and only needs a rough position.
 /// The app needs a "Privacy - Location When In Use Usage Description" in its Info settings.
-@MainActor
-@Observable
-final class LocationService: NSObject, CLLocationManagerDelegate {
+@MainActor @Observable
+final class LocationService: NSObject {
     enum Status { case idle, locating, denied, failed }
 
     private(set) var lastLocation: CLLocation?
@@ -30,8 +29,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
             status = .locating
             manager.requestLocation()
         default:
-            lastLocation = nil
-            status = .denied
+            showDenied()
         }
     }
 
@@ -40,48 +38,52 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         case .authorizedWhenInUse, .authorizedAlways:
             if status == .locating { manager.requestLocation() }
         case .denied, .restricted:
-            lastLocation = nil
-            status = .denied
+            showDenied()
         default:
             break
         }
     }
 
-    private func resolve(latitude: Double, longitude: Double) async {
+    private func showDenied() {
+        lastLocation = nil
+        status = .denied
+    }
+
+    private func locationFound(_ location: CLLocation) async {
+        lastLocation = location
         do {
-            let marks = try await geocoder.reverseGeocodeLocation(CLLocation(latitude: latitude, longitude: longitude))
-            guard let mark = marks.first else { status = .failed; return }
-            let area = mark.subLocality ?? mark.locality ?? mark.administrativeArea ?? "Your area"
-            let detail = [mark.locality, mark.administrativeArea]
-                .compactMap { $0 }
-                .filter { !$0.isEmpty }
-                .joined(separator: ", ")
-            let place = Place(name: area, detail: detail, country: mark.country ?? "",
-                              kind: mark.subLocality != nil ? .area : .city)
+            guard let mark = try await geocoder.reverseGeocodeLocation(location).first else { status = .failed; return }
             status = .idle
-            onPlace?(place)
+            onPlace?(Self.place(from: mark))
         } catch {
             status = .failed
         }
     }
 
-    // MARK: CLLocationManagerDelegate
+    /// For example "Potheri" with the detail "Chennai, Tamil Nadu".
+    private static func place(from mark: CLPlacemark) -> Place {
+        let detail = [mark.locality, mark.administrativeArea].compactMap(\.self).filter { !$0.isEmpty }
+        return Place(name: mark.subLocality ?? mark.locality ?? mark.administrativeArea ?? "Your area",
+                     detail: detail.joined(separator: ", "), country: mark.country ?? "",
+                     kind: mark.subLocality != nil ? .area : .city)
+    }
+}
 
+// MARK: - CLLocationManagerDelegate
+
+extension LocationService: CLLocationManagerDelegate {
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        Task { @MainActor in self.authorizationChanged() }
+        Task { @MainActor in authorizationChanged() }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let last = locations.last else { return }
-        let latitude = last.coordinate.latitude
-        let longitude = last.coordinate.longitude
+        guard let coordinate = locations.last?.coordinate else { return }
         Task { @MainActor in
-            self.lastLocation = CLLocation(latitude: latitude, longitude: longitude)
-            await self.resolve(latitude: latitude, longitude: longitude)
+            await locationFound(CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude))
         }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        Task { @MainActor in self.status = .failed }
+        Task { @MainActor in status = .failed }
     }
 }

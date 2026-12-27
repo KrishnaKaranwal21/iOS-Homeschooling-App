@@ -34,9 +34,9 @@ struct EventLocationSection: View {
                 Link(destination: mapsURL) {
                     ZStack {
                         if let resolved {
-                            Map(initialPosition: .region(MKCoordinateRegion(center: resolved.mapCoordinate,
+                            Map(initialPosition: .region(MKCoordinateRegion(center: resolved.coordinate,
                                 latitudinalMeters: resolved.isVenue ? 1600 : 4500, longitudinalMeters: resolved.isVenue ? 1600 : 4500))) {
-                                Annotation(resolved.isVenue ? event.locationLines.title : event.locality, coordinate: resolved.mapCoordinate) {
+                                Annotation(resolved.isVenue ? event.locationLines.title : event.locality, coordinate: resolved.coordinate) {
                                     VStack(spacing: 0) {
                                         if event.registeredCount > 0 {
                                             Text("\(event.registeredCount)").font(.caption.bold()).foregroundStyle(Theme.ink)
