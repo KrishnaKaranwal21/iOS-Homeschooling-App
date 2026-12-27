@@ -144,7 +144,7 @@ final class QuestionPaperCatalogueTests: XCTestCase {
         }
     }
 
-    func testOldCataloguesWithoutPapersStillLoad() throws {
+    @MainActor func testOldCataloguesWithoutPapersStillLoad() throws {
         let json = #"{"id":"x","level":"Grade 10","name":"Hindi","code":"201","sourceURL":"https://nios.ac.in","sourceTitle":"t","edition":"e","coverage":"lessons","note":null,"chapters":[]}"#
         let subject = try JSONDecoder().decode(SyllabusSubject.self, from: Data(json.utf8))
         XCTAssertNil(subject.papers)
