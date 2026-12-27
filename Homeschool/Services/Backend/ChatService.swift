@@ -31,7 +31,7 @@ enum ChatService {
         let id: UUID
         let threadID: UUID
         let senderID: UUID
-        let body: String
+        var body: String
         let createdAt: Date?
         /// "text", "photo" or "voice"; photos and voice messages are files in the `chat-media` bucket.
         var kind = "text"
@@ -47,30 +47,10 @@ enum ChatService {
             case mediaSeconds = "media_seconds"
         }
 
-        init(id: UUID, threadID: UUID, senderID: UUID, body: String, createdAt: Date?, kind: String = "text",
-             mediaPath: String? = nil, mediaSeconds: Double? = nil) {
-            self.id = id
-            self.threadID = threadID
-            self.senderID = senderID
-            self.body = body
-            self.createdAt = createdAt
-            self.kind = kind
-            self.mediaPath = mediaPath
-            self.mediaSeconds = mediaSeconds
-        }
-
-        init(from decoder: Decoder) throws {
-            let c = try decoder.container(keyedBy: CodingKeys.self)
-            id = try c.decode(UUID.self, forKey: .id)
-            threadID = try c.decode(UUID.self, forKey: .threadID)
-            senderID = try c.decode(UUID.self, forKey: .senderID)
-            body = try c.decode(String.self, forKey: .body)
-            createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt)
-            kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? "text"
-            mediaPath = try c.decodeIfPresent(String.self, forKey: .mediaPath)
-            mediaSeconds = try c.decodeIfPresent(Double.self, forKey: .mediaSeconds)
-        }
     }
+
+    /// What a photo or voice message without words says on the server, where a message can't be empty.
+    static let placeholders = ["photo": "📷 Photo", "voice": "🎤 Voice message"]
 
     /// Uploads a photo (JPEG) or voice message (M4A) for a message; returns its path in the bucket.
     static func uploadMedia(_ data: Data, thread: UUID, message: UUID, isVoice: Bool) async throws -> String {
@@ -140,5 +120,20 @@ enum ChatService {
             .in("id", values: people).execute().value
         snapshot.names = Dictionary(names.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
         return snapshot
+    }
+}
+
+extension ChatService.MessageRow {
+    /// Messages from before photos and voice messages existed have no kind.
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        threadID = try values.decode(UUID.self, forKey: .threadID)
+        senderID = try values.decode(UUID.self, forKey: .senderID)
+        body = try values.decode(String.self, forKey: .body)
+        createdAt = try values.decodeIfPresent(Date.self, forKey: .createdAt)
+        kind = try values.decodeIfPresent(String.self, forKey: .kind) ?? "text"
+        mediaPath = try values.decodeIfPresent(String.self, forKey: .mediaPath)
+        mediaSeconds = try values.decodeIfPresent(Double.self, forKey: .mediaSeconds)
     }
 }
