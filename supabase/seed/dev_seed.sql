@@ -1,31 +1,9 @@
--- Learnook DEV sample data. Run on the dev project only (learnook dev), never on production.
--- Safe to run again: everything uses fixed ids; running it again repairs sample text and skips everything else.
--- Sample parents sign in with no password and are marked as sample accounts (email ends in @sample.learnook.test).
+-- Learnook DEV sample data. Run it on the dev project only (learnook-dev), after all migrations; never on production.
+-- Safe to run again: every sample row has a fixed id. A second run puts the sample text right and skips the rest.
+-- Sample parents have no password, and their email ends in @sample.learnook.test.
 -- At the end, every real account is connected to a few sample parents, gets past chats with them, and
 -- real accounts already connected to each other get a past chat too.
 begin;
-
--- 0. The Gather update (migration 20261219000005), included so this file works on its own.
--- Gather details the app shows without reading other parents' profiles.
-alter table public.events
-  add column if not exists host_name text not null default '' check (char_length(host_name) <= 80),
-  add column if not exists host_role text not null default 'Parent host' check (char_length(host_role) <= 40),
-  -- One of the app's built-in cover pictures; uploaded photos come later (Storage).
-  add column if not exists cover_name text;
-
-alter table public.event_questions
-  add column if not exists asker_name text not null default '' check (char_length(asker_name) <= 80);
-
--- How many places are booked on each event, without showing who booked (bookings stay private).
-create or replace function public.event_booking_counts(ids uuid[])
-returns table (event_id uuid, places bigint)
-language sql stable security definer set search_path = public as $$
-  select b.event_id, sum(b.places)::bigint from public.event_bookings b
-  where b.event_id = any(ids) group by b.event_id
-$$;
-revoke all on function public.event_booking_counts(uuid[]) from public, anon;
-grant execute on function public.event_booking_counts(uuid[]) to authenticated;
-
 
 -- 1. Sample accounts (the sign-up trigger makes each one's profile)
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -723,17 +701,7 @@ begin
   end loop;
 end $$;
 
--- 7. Repair: text from an earlier paste that came through scrambled (’ showed as ‚Äô, 😊 as üòä).
-update public.profiles set display_name = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(display_name, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“'), bio = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(bio, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“') where display_name ~ '[Äü√]' or bio ~ '[Äü√]';
-update public.profile_children set first_name = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(first_name, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“'), level = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(level, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“') where first_name ~ '[Äü√]' or level ~ '[Äü√]';
-update public.events set title = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(title, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“'), about = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(about, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“'), location = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(location, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“'), locality = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(locality, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“'), ages = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ages, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“'), host_name = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(host_name, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“') where title ~ '[Äü√]' or about ~ '[Äü√]' or location ~ '[Äü√]' or locality ~ '[Äü√]' or ages ~ '[Äü√]' or host_name ~ '[Äü√]';
-update public.event_questions set question = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(question, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“'), answer = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(answer, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“'), asker_name = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(asker_name, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“') where question ~ '[Äü√]' or answer ~ '[Äü√]' or asker_name ~ '[Äü√]';
-update public.chat_messages set body = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(body, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“') where body ~ '[Äü√]';
-update public.chat_threads set title = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(title, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“') where title ~ '[Äü√]';
-update public.events set faqs = (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(faqs::text, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“'))::jsonb where faqs::text ~ '[Äü√]';
-update public.event_bookings set registrant = (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(registrant::text, 'üçé', '🍎'), 'üê¶', '🐦'), 'üôè', '🙏'), 'üçï', '🍕'), 'üëç', '👍'), 'üòä', '😊'), 'üìö', '📚'), '‚Äô', '’'), '‚Äù', '”'), '‚Äì', '–'), '‚Äú', '“'))::jsonb where registrant::text ~ '[Äü√]';
-
--- 8. Test purchases on (dev only): lets the app record Xcode test subscriptions for cloud backup.
+-- 7. Test purchases on (dev only): lets the app record Xcode test subscriptions for cloud backup.
 insert into private.app_settings (key, value) values ('test_purchases', 'on')
 on conflict (key) do update set value = 'on';
 
