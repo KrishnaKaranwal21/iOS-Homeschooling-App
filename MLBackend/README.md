@@ -15,13 +15,13 @@ MLBackend/
 ├── schema/
 │   └── learning_event.schema.json   Contract for the app's learning event log
 ├── src/learnook_ml/
-│   ├── config.py           Hyperparameters and planner limits (mirrors PlanningConfig.swift)
+│   ├── config.py           The planner's numbers used here too (mirrors PlanningConfig.swift)
 │   ├── syllabus.py         Reads topic IDs from the app's NIOSSyllabus.json
 │   ├── learner_profile.py  Python copy of the app's LearnerProfile (standard library only)
 │   ├── simulate.py         Synthetic children and their weeks → data/sim/
 │   ├── features.py         Event log → training rows (the Core ML input contract) → data/rows.csv
 │   ├── train.py            Gradient-boosted trees: P(complete) and pace → models/learner_outcomes.pkl
-│   ├── evaluate.py         Model vs stage A on held-out children → models/evaluation.json
+│   ├── evaluate.py         Model vs the child's own record on held-out children → models/evaluation.json
 │   ├── export_coreml.py    Both heads → models/LearnerOutcomes.mlmodel (and the app, with --install)
 │   └── pilot.py            Pilot files from families → smart plan vs usual plan (section 9 measures)
 ├── tests/                  Checks that run without the ML dependencies, and the Swift/Python parity fixture
@@ -29,7 +29,7 @@ MLBackend/
 └── models/                 Trained and exported models (git-ignored; the app keeps its copy in Resources/)
 ```
 
-## Training the model (Phase 4)
+## Training the model
 
 ```bash
 cd MLBackend
@@ -46,7 +46,7 @@ The export checks that Core ML and scikit-learn give the same predictions before
 `learner_profile.py` or `features.py` changes, run `python3 tests/make_learner_fixture.py` and make the Swift side
 match: `LearnerPredictorTests` in the app reads the same fixture.
 
-## Reading pilot files (Phase 6)
+## Reading pilot files
 
 Families in the pilot send an anonymised file from Settings → Privacy → Learning pilot. Put the files in
 `data/pilot/` (git-ignored: real children's data must never be committed) and run:
@@ -66,10 +66,9 @@ reliable. The same files can later be used to retrain the outcome model (their e
 
 | App side (Swift) | Backend side (Python) |
 |---|---|
-| `Services/Planning/PlanEngine.swift`: the protocol every planner implements | Nothing to mirror; engines live in the app |
-| `Services/Planning/RuleBasedPlanEngine.swift`: today's planner, the baseline | `evaluate.py` compares against the same rules |
-| `Services/Planning/PlanValidator.swift`: rules every plan must pass | `evaluate.py` applies the same rules to simulated plans |
-| Learning event log (`LearningEventLog.swift`) | `schema/learning_event.schema.json` is the shared format |
+| `Services/Planning/RuleBasedPlanEngine.swift`: the usual plan | `simulate.py` plans the made-up children's weeks the same way |
+| `Services/Planning/PlanningConfig.swift`: the planner's numbers | `config.py` repeats those the training needs; a test compares them |
+| `LearningEvent.swift` and its log | `schema/learning_event.schema.json` is the shared format |
 | `LearnerFeatures` / `LearnerPredictor` load `LearnerOutcomes.mlmodel` | `export_coreml.py` writes it, with input names fixed in `features.py` |
 | `LearnerProfile.swift` | `learner_profile.py`, checked against the same fixture on both sides |
 | `Services/Pilot/PilotExport.swift`: the file a pilot family sends | `pilot.py` reads it (format `learnook-pilot`, version 1) |

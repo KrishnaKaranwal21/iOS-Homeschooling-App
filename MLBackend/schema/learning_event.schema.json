@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "learnook/learning_event.schema.json",
   "title": "LearningEvent",
-  "description": "Phase 1. One entry in a child's on-device learning event log (Docs/AdaptivePlanner-HybridPlan.md, section 6). The Swift LearningEvent type must encode to this shape. Dates are ISO-8601 with a time zone offset.",
+  "description": "One entry in a child's on-device learning event log (Docs/AdaptivePlanner-HybridPlan.md, section 6). The Swift LearningEvent type must encode to this shape. Dates are ISO-8601 with a time zone offset.",
   "type": "object",
   "required": ["schemaVersion", "id", "childID", "kind", "occurredAt", "taskID"],
   "additionalProperties": false,
