@@ -21,9 +21,7 @@ struct CommunityView: View {
     @State private var place: Place = .nearYou
 
     private var myAges: [Int] {
-        state.children.compactMap { child in
-            child.birthDate.map { AgeRules.age(of: $0, on: .now) }
-        }
+        state.children.compactMap(\.age)
     }
 
     private var myInterests: Set<String> {

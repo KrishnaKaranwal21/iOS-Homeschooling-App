@@ -218,7 +218,7 @@ struct RegistrationView: View {
     }
 
     private func ageText(for child: Child) -> String {
-        child.birthDate.map { "Age \(AgeRules.age(of: $0, on: .now))" } ?? ""
+        child.age.map { "Age \($0)" } ?? ""
     }
 
     private func kidRow(_ kid: Child) -> some View {
@@ -419,9 +419,7 @@ struct RegistrationView: View {
                 registrant.mobile = account.mobile ?? ""
             }
             registrant.childName = state.child.name
-            if let birthDate = state.child.birthDate {
-                registrant.childAge = String(AgeRules.age(of: birthDate, on: .now))
-            }
+            if let age = state.child.age { registrant.childAge = String(age) }
         }
 
         // The child's details come from the family's children. With one child it is picked for them.
@@ -439,7 +437,7 @@ struct RegistrationView: View {
         let selected = selectedKids
         registrant.childName = selected.map(\.name).joined(separator: " & ")
         registrant.childAge = selected
-            .compactMap { child in child.birthDate.map { String(AgeRules.age(of: $0, on: .now)) } }
+            .compactMap { child in child.age.map { String($0) } }
             .joined(separator: " & ")
     }
 }

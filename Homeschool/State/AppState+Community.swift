@@ -7,8 +7,7 @@ extension AppState {
     /// The community profile as other parents see it, for the preview in Profile.
     var ownCommunityProfile: Parent {
         let namedChildren = children.filter { !$0.name.isBlank }.map { child in
-            ParentChild(name: child.name, age: child.birthDate.map { AgeRules.age(of: $0, on: .now) } ?? 0,
-                        level: Curriculum.displayName(for: child.level),
+            ParentChild(name: child.name, age: child.age ?? 0, level: Curriculum.displayName(for: child.level),
                         interests: CommunityOptions.interests.filter(child.interests.contains))
         }
         return Parent(name: parentName, role: "", tags: "", distanceKm: 0, about: "", bio: account?.bio ?? "",

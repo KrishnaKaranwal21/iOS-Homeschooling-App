@@ -38,8 +38,7 @@ extension AppState {
             CommunityService.ChildRow(
                 parentID: me,
                 firstName: String(child.name.split(separator: " ").first ?? Substring(child.name)),
-                age: child.birthDate.map { AgeRules.age(of: $0, on: .now) },
-                level: child.level, interests: child.interests.sorted())
+                age: child.age, level: child.level, interests: child.interests.sorted())
         }
     }
 

@@ -49,6 +49,9 @@ struct Child: Equatable, Identifiable, Codable {
 }
 
 extension Child {
+    /// The child's age today. Nil without a date of birth.
+    var age: Int? { birthDate.map { AgeRules.age(of: $0, on: .now) } }
+
     /// "NIOS OBE · Level C" for the OBE levels, otherwise "NIOS · Grade 10".
     var programmeText: String {
         let obeLevels = ["Level A", "Level B", "Level C"]
@@ -70,7 +73,7 @@ extension Child {
         set { examRemindersSaved = newValue }
     }
 
-    /// Whole days from today to the last date. Negative once it has passed.
+    /// Whole days from today to the last date to register. Nil for OBE, which has no common date.
     var daysUntilExamDeadline: Int? {
         examWindow.map { Calendar.current.wholeDays(from: .now, to: $0.lastDate) }
     }

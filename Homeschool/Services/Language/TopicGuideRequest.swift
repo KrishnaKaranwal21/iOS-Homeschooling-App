@@ -57,10 +57,7 @@ struct TopicGuideRequest {
 
     /// The child's age, or the usual age at their level when the birth date is missing or can't be right.
     private static func age(of child: Child) -> Int {
-        if let birthDate = child.birthDate {
-            let age = AgeRules.age(of: birthDate, on: .now)
-            if age > 3 { return age }
-        }
+        if let age = child.age, age > 3 { return age }
         switch NIOSSyllabus.canonicalLevel(child.level) {
         case "Level A": return 7
         case "Level B": return 9
