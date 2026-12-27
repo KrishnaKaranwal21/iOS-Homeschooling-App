@@ -111,11 +111,11 @@ final class LearnerPredictorTests: XCTestCase {
 
     func testStageATimingDuringColdStart() {
         let model = LearnerPredictor.Outcome(completion: 0.8, pace: 1.3)
-        let stageA = LearnerPredictor.Outcome(completion: 0.6, pace: 1.0)
-        let early = LearnerPredictor.blend(model: model, stageA: stageA, resolvedTasks: PlanningConfig.minimumResolvedTasks - 1)
-        let later = LearnerPredictor.blend(model: model, stageA: stageA, resolvedTasks: PlanningConfig.minimumResolvedTasks)
+        let ownRecord = LearnerPredictor.Outcome(completion: 0.6, pace: 1.0)
+        let early = LearnerPredictor.blend(model: model, ownRecord: ownRecord, resolvedTasks: PlanningConfig.minimumResolvedTasks - 1)
+        let later = LearnerPredictor.blend(model: model, ownRecord: ownRecord, resolvedTasks: PlanningConfig.minimumResolvedTasks)
         expect(early == LearnerPredictor.Outcome(completion: 0.8, pace: 1.0), "Before cold start ends, time comes from the profile")
         expect(later == model, "After it, both come from the model")
-        expect(LearnerPredictor.blend(model: nil, stageA: stageA, resolvedTasks: 100) == stageA, "No model: the profile alone")
+        expect(LearnerPredictor.blend(model: nil, ownRecord: ownRecord, resolvedTasks: 100) == ownRecord, "No model: the profile alone")
     }
 }

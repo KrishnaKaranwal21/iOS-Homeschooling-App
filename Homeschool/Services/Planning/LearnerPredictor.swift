@@ -1,9 +1,9 @@
 import CoreML
 import Foundation
 
-/// Stage B of `Docs/AdaptivePlanner-HybridPlan.md`: predicts whether a planned task will be finished and how long it
-/// will really take, with the Core ML model trained in `MLBackend/` (`LearnerOutcomes.mlmodel`), blended with the
-/// learner profile's own estimates (stage A). Runs on the device; nothing is sent anywhere.
+/// Predicts whether a planned task will be finished and how long it will really take. It blends the Core ML model trained
+/// in `MLBackend/` (`LearnerOutcomes.mlmodel`) with the child's own record. Runs on the device; nothing is sent anywhere.
+/// Background: stage B of `Docs/AdaptivePlanner-HybridPlan.md`.
 final class LearnerPredictor {
     /// A prediction for one task.
     struct Outcome: Equatable {
@@ -13,11 +13,11 @@ final class LearnerPredictor {
         var pace: Double
     }
 
-    /// The bundled model, or nil if it cannot be loaded (the planner then uses stage A alone).
+    /// The model that comes with the app. Nil if it can't be loaded: the planner then uses the child's own record alone.
     static let shared = LearnerPredictor()
 
     private let model: MLModel
-    /// Re-planning asks the same questions many times a day; trees give the same answer, so it is kept.
+    /// Planning asks the same questions many times a day. The model always answers them the same, so answers are kept.
     private var cache: [[Double]: Outcome] = [:]
 
     init?(bundle: Bundle = .main) {
@@ -45,28 +45,27 @@ final class LearnerPredictor {
 
     /// The prediction the planner uses for a task.
     func outcome(for features: LearnerFeatures, profile: LearnerProfile, subject: String) -> Outcome {
-        Self.blend(model: modelOutcome(for: features), stageA: Self.stageA(profile: profile, subject: subject),
+        Self.blend(model: modelOutcome(for: features), ownRecord: Self.ownRecord(in: subject, profile: profile),
                    resolvedTasks: profile.resolvedTasks, subjectEvidence: profile.evidence(subject: subject))
     }
 
-    /// The learner profile's own estimate for a subject.
-    static func stageA(profile: LearnerProfile, subject: String) -> Outcome {
+    /// What to expect in a subject from the child's own results alone.
+    static func ownRecord(in subject: String, profile: LearnerProfile) -> Outcome {
         Outcome(completion: profile.completionProbability(subject: subject), pace: profile.pace(subject: subject))
     }
 
-    /// Which estimate to trust, from held-out simulated children (`MLBackend/.../evaluate.py`): the model predicts
-    /// completion better at every amount of history, but time taken only once the cold start is over.
+    /// Chooses which estimate to trust. In tests with simulated children (`MLBackend/.../evaluate.py`) the model was better
+    /// at predicting whether a task gets finished, but it needs some history before it is better at the time.
     ///
-    /// Safety net: when the child's own record in the subject is solid (`subjectEvidence` weighted outcomes) and the
-    /// model disagrees with it by more than `PlanningConfig.modelDisagreement`, the child is unlike the children the
-    /// model learned from (for example one who never does English), so the record wins for both answers.
-    static func blend(model: Outcome?, stageA: Outcome, resolvedTasks: Int, subjectEvidence: Double = 0) -> Outcome {
-        guard let model else { return stageA }
+    /// Sometimes a child is unlike the ones the model learned from, for example one who never does English. So when the
+    /// child has enough results in the subject and the model clearly disagrees with them, the child's own record wins.
+    static func blend(model: Outcome?, ownRecord: Outcome, resolvedTasks: Int, subjectEvidence: Double = 0) -> Outcome {
+        guard let model else { return ownRecord }
         if subjectEvidence >= PlanningConfig.solidSubjectEvidence,
-           abs(model.completion - stageA.completion) > PlanningConfig.modelDisagreement {
-            return stageA
+           abs(model.completion - ownRecord.completion) > PlanningConfig.modelDisagreement {
+            return ownRecord
         }
-        let pace = resolvedTasks >= PlanningConfig.minimumResolvedTasks ? model.pace : stageA.pace
+        let pace = resolvedTasks >= PlanningConfig.minimumResolvedTasks ? model.pace : ownRecord.pace
         return Outcome(completion: model.completion, pace: pace)
     }
 }

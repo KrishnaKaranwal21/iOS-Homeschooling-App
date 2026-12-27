@@ -1,8 +1,8 @@
 import Foundation
 
-/// What the planner has learned about one child, read from their learning events (stage A of
-/// `Docs/AdaptivePlanner-HybridPlan.md`). Every estimate starts from a neutral value and moves with evidence; older
-/// evidence counts less (`PlanningConfig.halfLifeDays`).
+/// What the planner has learned about one child, read from their learning events. Every estimate starts from a neutral
+/// value and moves with evidence; older evidence counts less (`PlanningConfig.halfLifeDays`).
+/// Background: stage A of `Docs/AdaptivePlanner-HybridPlan.md`.
 ///
 /// `MLBackend/src/learnook_ml/learner_profile.py` is a copy used for training the Core ML model; both are checked
 /// against the same fixture (`LearnerPredictorTests`), so change both together.

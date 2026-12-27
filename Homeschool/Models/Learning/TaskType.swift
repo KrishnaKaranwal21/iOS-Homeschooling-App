@@ -1,6 +1,6 @@
 import Foundation
 
-/// What kind of work a task is. Plans saved before Phase 5 have no type and count as new learning.
+/// What kind of work a task is. Plans saved by older versions have no type and count as new learning.
 enum TaskType: String, Codable, CaseIterable, Identifiable {
     /// The next topic in syllabus order.
     case new

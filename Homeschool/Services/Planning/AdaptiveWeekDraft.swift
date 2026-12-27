@@ -77,7 +77,7 @@ struct AdaptiveWeekDraft {
 
     /// A day that still has room lengthens new tasks the child usually finishes, 5 minutes at a time and never past
     /// `usualMinutes`. Without it, quick children's shorter tasks left their days short and they learned less than
-    /// with the usual plan (18 Dec 2026 audit).
+    /// with the usual plan.
     mutating func lengthenShortTasks() {
         for day in days.indices where days[day].targetLeft >= 5 && days[day].hoursLeft >= 5 {
             let usuallyFinished = slots.indices.filter { slot in
@@ -221,7 +221,7 @@ struct AdaptiveWeekDraft {
     /// What to expect from a task of the usual length in this subject on this day.
     private func expectation(for subject: Int, on day: Int, type: TaskType) -> LearnerPredictor.Outcome {
         let name = subjects[subject].name
-        guard let predictor else { return LearnerPredictor.stageA(profile: profile, subject: name) }
+        guard let predictor else { return LearnerPredictor.ownRecord(in: name, profile: profile) }
         let features = LearnerFeatures.usualTask(
             in: name, for: child, subjectCount: subjects.count, profile: profile, on: days[day].date,
             dayMinutes: days[day].targetMinutes, isRevision: type == .revision)

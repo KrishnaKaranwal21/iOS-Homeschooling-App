@@ -19,7 +19,7 @@ import Foundation
 struct AdaptivePlanEngine: PlanEngine {
     let profile: LearnerProfile
     var today: Date = .now
-    /// Stage B predictions. Nil plans from the learner profile alone (stage A).
+    /// What the trained model expects of each task. Nil plans from the child's own record alone.
     var predictor: LearnerPredictor? = LearnerPredictor.shared
 
     func plannedActivities(for request: PlanRequest) -> [WeekActivity] {

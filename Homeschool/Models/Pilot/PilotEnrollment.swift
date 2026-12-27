@@ -1,6 +1,6 @@
 import Foundation
 
-/// A family's place in the Smart planning pilot (Phase 6 of `Docs/AdaptivePlanner-HybridPlan.md`).
+/// A family's place in the Smart planning pilot. Background: phase 6 of `Docs/AdaptivePlanner-HybridPlan.md`.
 ///
 /// Each child gets a random pilot ID, used in exports instead of the app's own child ID, and an arm: the smart plan
 /// or the usual (rule-based) plan, so the two can be compared child by child. Arms are balanced within a family.
