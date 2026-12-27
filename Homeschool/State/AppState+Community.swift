@@ -2,6 +2,19 @@ import SwiftUI
 
 /// Connections with other parents, notifications, and opening what a notification points to.
 extension AppState {
+    // MARK: - This family's own profile
+
+    /// The community profile as other parents see it, for the preview in Profile.
+    var ownCommunityProfile: Parent {
+        let namedChildren = children.filter { !$0.name.isBlank }.map { child in
+            ParentChild(name: child.name, age: child.birthDate.map { AgeRules.age(of: $0, on: .now) } ?? 0,
+                        level: Curriculum.displayName(for: child.level),
+                        interests: CommunityOptions.interests.filter(child.interests.contains))
+        }
+        return Parent(name: parentName, role: "", tags: "", distanceKm: 0, about: "", bio: account?.bio ?? "",
+                      children: namedChildren, lookingFor: account?.lookingFor ?? [], place: homeLocation.name)
+    }
+
     // MARK: - Connections
 
     /// Asks another parent to connect. Returns false when they were already asked or are already connected.

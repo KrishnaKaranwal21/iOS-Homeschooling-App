@@ -56,7 +56,7 @@ struct ProfileView: View {
                 }
                 switch page {
                 case .hub:           hubContent
-                case .parent:        parentTab
+                case .parent:        ParentPage()
                 case .children:      childrenTab
                 case .notifications: NotificationsPage()
                 case .privacy:       PrivacyPage(showLocationPicker: $showLocationPicker)
@@ -82,7 +82,7 @@ struct ProfileView: View {
             EditChildFlow(child: target.child, startStep: target.step, singleStep: target.singleStep)
         }
         .fullScreenCover(isPresented: $showAdd) { AddChildFlow() }
-        .sheet(isPresented: $showParentEdit) { ParentEditSheet() }
+        .sheet(isPresented: $showParentEdit) { ParentEditSheet(account: state.account) }
         .sheet(isPresented: $showLocationPicker) {
             LocationPickerSheet(allowsWorld: false, selection: state.homeLocation,
                                 home: state.homeLocation) { state.homeLocation = $0 }

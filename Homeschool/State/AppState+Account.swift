@@ -28,12 +28,24 @@ extension AppState {
         Task { await syncCommunity() }
     }
 
-    /// What is still missing before someone can host: the parent's name and mobile, and each child's name, level and
-    /// birth date.
-    var missingProfileItems: [String] {
+    /// The parent's name on their own pages.
+    var parentName: String {
+        let name = account?.name.trimmed ?? ""
+        return name.isEmpty ? "Add your name" : name
+    }
+
+    /// What the parent's own details still miss.
+    var missingParentDetails: [String] {
         var missing: [String] = []
         if (account?.name ?? "").isBlank { missing.append("Your name") }
         if (account?.mobile ?? "").isBlank { missing.append("Your mobile number") }
+        return missing
+    }
+
+    /// What is still missing before someone can host: the parent's name and mobile, and each child's name, level and
+    /// birth date.
+    var missingProfileItems: [String] {
+        var missing = missingParentDetails
         for child in children {
             let label = child.name.isBlank ? "your child" : child.name
             if child.name.isBlank { missing.append("Your child’s name") }
