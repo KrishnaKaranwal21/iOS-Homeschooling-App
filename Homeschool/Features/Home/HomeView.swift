@@ -58,7 +58,7 @@ struct HomeView: View {
                     HomePageHeader(dateText: today.formatted(.dateTime.weekday(.wide).month(.wide).day()),
                                    onAddChild: { showAddChild = true })
                     weekSection.padding(.top, 26)
-                    if isToday { alerts }
+                    if isToday { HomeAlerts(childID: child.id, today: today, motion: motion) }
                     HomeTodoHeading(day: isToday ? "Today" : selectedDate.formatted(.dateTime.weekday(.wide)),
                                     progress: progress, isDayOff: isDayOff, onAdd: { showTaskEditor = true })
                         .padding(.top, Theme.Spacing.l)
@@ -118,30 +118,6 @@ struct HomeView: View {
             HomeWeekCard(child: child, plan: plan, today: today, startsLater: startsLater,
                          planNote: state.planNote(for: child.id, today: today), motion: motion,
                          selectedDate: $selectedDate)
-        }
-    }
-
-    /// The weekly look back (weekend and Monday), then habits the parent should hear about.
-    @ViewBuilder
-    private var alerts: some View {
-        let summary = state.weeklySummary(for: child.id, today: today)
-        let insights = state.learningInsights(for: child.id, today: today).prefix(2)
-        if summary != nil || !insights.isEmpty {
-            VStack(spacing: 10) {
-                if let summary {
-                    HomeNoteCard(symbol: "calendar.badge.checkmark", title: summary.title, lines: summary.lines,
-                                 dismissHint: "Hides this week’s summary") {
-                        withAnimation(motion) { state.dismissWeeklySummary(summary) }
-                    }
-                }
-                ForEach(insights) { insight in
-                    HomeNoteCard(symbol: insight.kind.symbol, title: insight.title, lines: [insight.message],
-                                 dismissHint: "Hides this for a week") {
-                        withAnimation(motion) { state.dismissInsight(insight) }
-                    }
-                }
-            }
-            .padding(.top, Theme.Spacing.l)
         }
     }
 
