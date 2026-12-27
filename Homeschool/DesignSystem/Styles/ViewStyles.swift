@@ -29,6 +29,13 @@ extension View {
             .roundedStroke(Theme.cardBorder, cornerRadius: 16)
     }
 
+    /// The bar with the main button that floats at the bottom of an event page.
+    func floatingBar() -> some View {
+        padding(6)
+            .background(.regularMaterial, in: Capsule())
+            .overlay(Capsule().strokeBorder(Theme.ink.opacity(0.12), lineWidth: 1))
+    }
+
     /// White sheet with large round corners at the top, which fades out at the bottom of the page.
     func fadingSheet() -> some View {
         background {
