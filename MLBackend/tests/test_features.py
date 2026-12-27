@@ -8,7 +8,7 @@ import json
 import random
 import sys
 import unittest
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,7 +71,7 @@ class SimulationTests(unittest.TestCase):
         child = simulate.make_child(rng)
         events = []
         for week in range(3):
-            start = simulate.START.fromordinal(simulate.START.toordinal() + 7 * week)
+            start = simulate.START + timedelta(weeks=week)
             events += simulate.live_week(child, simulate.plan_week(child, start, rng), week, rng)
         rows = rows_from_log(events, child.meta())
         self.assertGreater(len(rows), 0)

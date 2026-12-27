@@ -11,6 +11,7 @@ Run from MLBackend/: python3 tests/make_learner_fixture.py
 import json
 import random
 import sys
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -25,70 +26,69 @@ OUT = ROOT / "tests" / "fixtures" / "learner_features.json"
 
 
 def hand_written_week(child, rng) -> list:
+    monday, tuesday, wednesday, thursday, friday = (date(2027, 1, 18) + timedelta(days=offset) for offset in range(5))
+    first_subject, second_subject = child.subjects[:2]
+    stamp = simulate.stamp
     events = []
 
     def task(subject, day, minutes=30, topic=None):
-        return {"id": simulate.make_uuid(rng), "subject": subject, "topicID": topic, "day": day,
-                "minutes": minutes, "help": 10}
+        return simulate.Task(simulate.make_uuid(rng), subject, topic, day, minutes, help_minutes=10)
 
     def add(kind, item, at, **extra):
         events.append(simulate.event(child, kind, item, at, rng, **extra))
 
-    monday = date(2027, 1, 18)
-    stamp = simulate.stamp
-    maths, science, english, social, dropped, removed = child.subjects[0], child.subjects[1 % len(child.subjects)], \
-        "English", "Social Science", child.subjects[0], child.subjects[0]
-    a = task(maths, monday, topic="fixture-topic-a")
-    b = task(science, monday + timedelta(days=1))
-    c = task(english, monday + timedelta(days=2))
-    d = task(social, monday + timedelta(days=3), minutes=45)
-    e = task(dropped, monday + timedelta(days=4))
-    f = task(removed, monday + timedelta(days=4), minutes=20)
-    for item in (a, b, c, d, e, f):
+    missed = task(first_subject, monday, topic="fixture-topic-a")
+    undone = task(second_subject, tuesday)
+    moved = task("English", wednesday)
+    put_back = task("Social Science", thursday, minutes=45)
+    dropped = task(first_subject, friday)
+    removed = task(first_subject, friday, minutes=20)
+    for item in (missed, undone, moved, put_back, dropped, removed):
         add("planned", item, stamp(monday, 7), source="rules")
     # Monday's task is missed, then the planner moves it to Wednesday.
-    moved_a = dict(a, day=monday + timedelta(days=2))
-    add("planned", moved_a, stamp(monday + timedelta(days=1), 8), source="adaptive")
-    add("completed", moved_a, stamp(monday + timedelta(days=2), 10))
-    add("timeReported", moved_a, stamp(monday + timedelta(days=2), 21), actualEstimate="more")
-    add("rated", moved_a, stamp(monday + timedelta(days=2), 21, 5), rating="hard")
+    missed = replace(missed, day=wednesday)
+    add("planned", missed, stamp(tuesday, 8), source="adaptive")
+    add("completed", missed, stamp(wednesday, 10))
+    add("timeReported", missed, stamp(wednesday, 21), actualEstimate="more")
+    add("rated", missed, stamp(wednesday, 21, 5), rating="hard")
     # Finished, then undone.
-    add("completed", b, stamp(monday + timedelta(days=1), 11))
-    add("uncompleted", b, stamp(monday + timedelta(days=1), 12))
+    add("completed", undone, stamp(tuesday, 11))
+    add("uncompleted", undone, stamp(tuesday, 12))
     # Moved to Thursday by the family and shortened.
-    add("moved", c, stamp(monday + timedelta(days=1), 18), fromDate=c["day"].isoformat(),
-        toDate=(monday + timedelta(days=3)).isoformat())
-    c_thursday = dict(c, day=monday + timedelta(days=3))
-    add("minutesEdited", c_thursday, stamp(monday + timedelta(days=1), 18, 1), oldMinutes=30, newMinutes=20)
-    add("completed", c_thursday, stamp(monday + timedelta(days=3), 9))
-    add("timeReported", c_thursday, stamp(monday + timedelta(days=3), 21), actualEstimate="less")
-    add("rated", c_thursday, stamp(monday + timedelta(days=3), 21, 5), rating="easy")
+    add("moved", moved, stamp(tuesday, 18), fromDate=wednesday.isoformat(), toDate=thursday.isoformat())
+    moved = replace(moved, day=thursday)
+    add("minutesEdited", moved, stamp(tuesday, 18, 1), oldMinutes=30, newMinutes=20)
+    add("completed", moved, stamp(thursday, 9))
+    add("timeReported", moved, stamp(thursday, 21), actualEstimate="less")
+    add("rated", moved, stamp(thursday, 21, 5), rating="easy")
     # Removed, put back, finished.
-    add("removed", d, stamp(monday + timedelta(days=3), 7, 30))
-    add("restored", d, stamp(monday + timedelta(days=3), 7, 35))
-    add("completed", d, stamp(monday + timedelta(days=3), 15))
+    add("removed", put_back, stamp(thursday, 7, 30))
+    add("restored", put_back, stamp(thursday, 7, 35))
+    add("completed", put_back, stamp(thursday, 15))
     # Withdrawn by the planner; removed by the family.
-    add("withdrawn", e, stamp(monday + timedelta(days=2), 8))
-    add("removed", f, stamp(monday + timedelta(days=4), 7, 30))
+    add("withdrawn", dropped, stamp(wednesday, 8))
+    add("removed", removed, stamp(friday, 7, 30))
     return events
 
 
 def queries(child, events) -> list:
-    tz = time_zone(simulate.TIME_ZONE)
+    """The model inputs at eight moments: now, subject, day, minutes, help, tasks and minutes that day, exam date."""
+    first_subject, second_subject, last_subject = child.subjects[0], child.subjects[1], child.subjects[-1]
+    zone = time_zone(simulate.TIME_ZONE)
     cases = [
-        ("2027-01-04T00:00:00+05:30", child.subjects[0], "2027-01-04", 30, 15, 5, 150, None),
-        ("2027-01-11T00:00:00+05:30", child.subjects[0], "2027-01-11", 45, 0, 4, 160, "2027-03-01"),
-        ("2027-01-18T00:00:00+05:30", child.subjects[-1], "2027-01-19", 20, 10, 3, 90, "2027-01-30"),
+        ("2027-01-04T00:00:00+05:30", first_subject, "2027-01-04", 30, 15, 5, 150, None),
+        ("2027-01-11T00:00:00+05:30", first_subject, "2027-01-11", 45, 0, 4, 160, "2027-03-01"),
+        ("2027-01-18T00:00:00+05:30", last_subject, "2027-01-19", 20, 10, 3, 90, "2027-01-30"),
         ("2027-01-21T06:00:00+05:30", "English", "2027-01-21", 25, 0, 2, 70, None),
-        ("2027-01-25T00:00:00+05:30", child.subjects[0], "2027-01-29", 60, 15, 5, 240, "2026-12-01"),
+        ("2027-01-25T00:00:00+05:30", first_subject, "2027-01-29", 60, 15, 5, 240, "2026-12-01"),
         ("2027-01-25T00:00:00+05:30", "Maths", "2027-01-30", 15, 15, 1, 15, "2028-06-01"),
-        ("2027-02-01T00:00:00+05:30", child.subjects[0], "2027-02-01", 20, 0, 3, 80, "2027-03-01", True),
-        ("2027-02-15T09:30:00+05:30", child.subjects[1 % len(child.subjects)], "2027-02-15", 30, 5, 4, 120, None),
+        ("2027-02-01T00:00:00+05:30", first_subject, "2027-02-01", 20, 0, 3, 80, "2027-03-01", "revision"),
+        ("2027-02-15T09:30:00+05:30", second_subject, "2027-02-15", 30, 5, 4, 120, None),
     ]
     result = []
     for now_text, subject, day_text, minutes, help_minutes, day_tasks, day_minutes, exam, *revision in cases:
-        is_revision = bool(revision and revision[0])
-        now = datetime.fromisoformat(now_text).astimezone(tz)
+        is_revision = revision == ["revision"]
+        now = datetime.fromisoformat(now_text).astimezone(zone)
         before = [event for event in events if datetime.fromisoformat(event["occurredAt"]) < now]
         profile = profile_from_events(before, now)
         features = task_features(profile, subject, date.fromisoformat(day_text), minutes, help_minutes, day_tasks,
@@ -111,7 +111,7 @@ def main() -> None:
     child = simulate.make_child(rng)
     events = []
     for week in range(2):
-        start = simulate.START + timedelta(days=7 * week)
+        start = simulate.START + timedelta(weeks=week)
         events += simulate.live_week(child, simulate.plan_week(child, start, rng), week, rng)
     events += hand_written_week(child, rng)
     fixture = {"note": "Written by tests/make_learner_fixture.py. Do not edit by hand.",
