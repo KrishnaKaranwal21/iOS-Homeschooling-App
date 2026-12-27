@@ -47,7 +47,7 @@ struct GatheringsView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        content.containerBackground(for: .widget) { WidgetTheme.background }
+        content.containerBackground(for: .widget) { Theme.background }
     }
 
     @ViewBuilder
@@ -85,14 +85,14 @@ struct GatheringsView: View {
                     HStack(alignment: .top) {
                         DateBlock(date: next.start)
                         Spacer(minLength: 0)
-                        Image(systemName: next.symbol).font(.title3).foregroundStyle(WidgetTheme.accent)
+                        Image(systemName: next.symbol).font(.title3).foregroundStyle(Theme.accent)
                     }
                     Spacer(minLength: 0)
                     Status(event: next)
-                    Text(next.title).font(.subheadline.weight(.semibold)).foregroundStyle(WidgetTheme.ink)
+                    Text(next.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                         .lineLimit(2).minimumScaleFactor(0.85)
                     Text("\(next.start.formatted(date: .omitted, time: .shortened)) · \(next.place)")
-                        .font(.caption2).foregroundStyle(WidgetTheme.secondary).lineLimit(1)
+                        .font(.caption2).foregroundStyle(Theme.secondary).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .widgetURL(WidgetLink.event(next.id))
@@ -105,11 +105,11 @@ struct GatheringsView: View {
     private func list(limit: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label("Gatherings", systemImage: "calendar").font(.headline).foregroundStyle(WidgetTheme.ink)
+                Label("Gatherings", systemImage: "calendar").font(.headline).foregroundStyle(Theme.ink)
                 Spacer()
                 if entry.upcoming.count > limit {
                     Text("+\(entry.upcoming.count - limit)").font(.caption.weight(.semibold))
-                        .foregroundStyle(WidgetTheme.secondary)
+                        .foregroundStyle(Theme.secondary)
                 }
             }
             if entry.upcoming.isEmpty {
@@ -131,9 +131,9 @@ struct GatheringsView: View {
         HStack(spacing: 10) {
             DateBlock(date: event.start)
             VStack(alignment: .leading, spacing: 2) {
-                Text(event.title).font(.subheadline.weight(.semibold)).foregroundStyle(WidgetTheme.ink).lineLimit(1)
+                Text(event.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(1)
                 Text("\(event.start.formatted(date: .omitted, time: .shortened)) · \(event.place)")
-                    .font(.caption).foregroundStyle(WidgetTheme.secondary).lineLimit(1)
+                    .font(.caption).foregroundStyle(Theme.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
             Status(event: event)
@@ -142,9 +142,9 @@ struct GatheringsView: View {
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Image(systemName: "calendar.badge.plus").font(.title2).foregroundStyle(WidgetTheme.accent)
+            Image(systemName: "calendar.badge.plus").font(.title2).foregroundStyle(Theme.accent)
             Text(entry.hasApp ? "No gatherings coming up." : "Open Learnook to find gatherings.")
-                .font(.subheadline.weight(.semibold)).foregroundStyle(WidgetTheme.ink)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(WidgetLink.gatherings)
@@ -158,11 +158,11 @@ struct DateBlock: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(date, format: .dateTime.weekday(.abbreviated)).font(.system(size: 9, weight: .bold))
-                .textCase(.uppercase).foregroundStyle(WidgetTheme.accent)
-            Text(date, format: .dateTime.day()).font(.title3.bold()).foregroundStyle(WidgetTheme.deep)
+                .textCase(.uppercase).foregroundStyle(Theme.accent)
+            Text(date, format: .dateTime.day()).font(.title3.bold()).foregroundStyle(Theme.gatherAccent)
         }
         .frame(width: 42, height: 42)
-        .background(WidgetTheme.lilac, in: .rect(cornerRadius: 10))
+        .background(Theme.lilac, in: .rect(cornerRadius: 10))
     }
 }
 
@@ -173,9 +173,9 @@ struct Status: View {
     var body: some View {
         if let text = event.isHosting ? "Hosting" : event.isGoing ? "Going" : event.isSaved ? "Saved" : nil {
             Text(text).font(.caption2.weight(.semibold))
-                .foregroundStyle(event.isGoing || event.isHosting ? Color.white : WidgetTheme.deep)
+                .foregroundStyle(event.isGoing || event.isHosting ? Color.white : Theme.gatherAccent)
                 .padding(.horizontal, 7).padding(.vertical, 2)
-                .background(event.isGoing || event.isHosting ? WidgetTheme.accent : WidgetTheme.lilac, in: .capsule)
+                .background(event.isGoing || event.isHosting ? Theme.accent : Theme.lilac, in: .capsule)
         }
     }
 }

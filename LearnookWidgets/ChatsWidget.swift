@@ -60,7 +60,7 @@ struct ChatsView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        content.containerBackground(for: .widget) { WidgetTheme.background }
+        content.containerBackground(for: .widget) { Theme.background }
     }
 
     @ViewBuilder
@@ -91,7 +91,7 @@ struct ChatsView: View {
     private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Image(systemName: "bubble.left.and.bubble.right.fill").font(.title3).foregroundStyle(WidgetTheme.accent)
+                Image(systemName: "bubble.left.and.bubble.right.fill").font(.title3).foregroundStyle(Theme.accent)
                 Spacer()
                 if entry.unreadChats > 0 { UnreadBadge(count: entry.unreadChats) }
             }
@@ -99,13 +99,13 @@ struct ChatsView: View {
             if let chat = entry.chats.first {
                 HStack(spacing: 6) {
                     Avatar(chat: chat, size: 26)
-                    Text(chat.title).font(.subheadline.weight(.semibold)).foregroundStyle(WidgetTheme.ink).lineLimit(1)
+                    Text(chat.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(1)
                 }
                 Text(entry.showMessages ? chat.preview : (chat.unread > 0 ? "New message" : "Tap to open"))
-                    .font(.caption).foregroundStyle(WidgetTheme.secondary).lineLimit(2)
+                    .font(.caption).foregroundStyle(Theme.secondary).lineLimit(2)
             } else {
                 Text(entry.hasApp ? "No chats yet" : "Open Learnook").font(.subheadline.weight(.semibold))
-                    .foregroundStyle(WidgetTheme.ink)
+                    .foregroundStyle(Theme.ink)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -118,7 +118,7 @@ struct ChatsView: View {
             header
             if entry.chats.isEmpty {
                 Spacer(minLength: 0)
-                Text("No chats yet").font(.subheadline).foregroundStyle(WidgetTheme.secondary)
+                Text("No chats yet").font(.subheadline).foregroundStyle(Theme.secondary)
                 Spacer(minLength: 0)
             } else {
                 Spacer(minLength: 0)
@@ -130,7 +130,7 @@ struct ChatsView: View {
                                     .overlay(alignment: .topTrailing) {
                                         if chat.unread > 0 { UnreadBadge(count: chat.unread).offset(x: 6, y: -4) }
                                     }
-                                Text(firstName(chat)).font(.caption.weight(.medium)).foregroundStyle(WidgetTheme.ink)
+                                Text(firstName(chat)).font(.caption.weight(.medium)).foregroundStyle(Theme.ink)
                                     .lineLimit(1)
                             }
                             .frame(maxWidth: .infinity)
@@ -150,7 +150,7 @@ struct ChatsView: View {
             header
             if entry.chats.isEmpty {
                 Spacer(minLength: 0)
-                Text("No chats yet").font(.subheadline).foregroundStyle(WidgetTheme.secondary)
+                Text("No chats yet").font(.subheadline).foregroundStyle(Theme.secondary)
                 Spacer(minLength: 0)
             } else {
                 ForEach(entry.chats.prefix(limit)) { chat in
@@ -165,10 +165,10 @@ struct ChatsView: View {
 
     private var header: some View {
         HStack {
-            Label("Chats", systemImage: "bubble.left.and.bubble.right").font(.headline).foregroundStyle(WidgetTheme.ink)
+            Label("Chats", systemImage: "bubble.left.and.bubble.right").font(.headline).foregroundStyle(Theme.ink)
             Spacer()
             if entry.unreadChats > 0 {
-                Text("\(entry.unreadChats) unread").font(.caption.weight(.semibold)).foregroundStyle(WidgetTheme.accent)
+                Text("\(entry.unreadChats) unread").font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
             }
         }
     }
@@ -179,21 +179,21 @@ struct ChatsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text(chat.title).font(.subheadline.weight(chat.unread > 0 ? .bold : .semibold))
-                        .foregroundStyle(WidgetTheme.ink).lineLimit(1)
-                    if chat.isMuted { Image(systemName: "speaker.slash.fill").font(.caption2).foregroundStyle(WidgetTheme.secondary) }
+                        .foregroundStyle(Theme.ink).lineLimit(1)
+                    if chat.isMuted { Image(systemName: "speaker.slash.fill").font(.caption2).foregroundStyle(Theme.secondary) }
                     Spacer(minLength: 4)
                     if let date = chat.lastDate {
                         Text(date, format: Calendar.current.isDateInToday(date)
                              ? .dateTime.hour().minute() : .dateTime.day().month(.abbreviated))
-                            .font(.caption2).foregroundStyle(chat.unread > 0 ? WidgetTheme.accent : WidgetTheme.secondary)
+                            .font(.caption2).foregroundStyle(chat.unread > 0 ? Theme.accent : Theme.secondary)
                     }
                 }
                 HStack {
                     Text(entry.showMessages ? chat.preview : (chat.unread > 0 ? "New message" : " "))
-                        .font(.caption).foregroundStyle(WidgetTheme.secondary).lineLimit(1)
+                        .font(.caption).foregroundStyle(Theme.secondary).lineLimit(1)
                     Spacer(minLength: 4)
                     if chat.unread > 0 { UnreadBadge(count: chat.unread) }
-                    else if chat.isPinned { Image(systemName: "pin.fill").font(.caption2).foregroundStyle(WidgetTheme.secondary) }
+                    else if chat.isPinned { Image(systemName: "pin.fill").font(.caption2).foregroundStyle(Theme.secondary) }
                 }
             }
         }
@@ -211,13 +211,13 @@ struct Avatar: View {
 
     var body: some View {
         // The same colour every time for the same name.
-        let colours = WidgetTheme.subject(chat.title.unicodeScalars.reduce(0) { $0 + Int($1.value) })
+        let palette = SubjectCardPalette.at(chat.title.unicodeScalars.reduce(0) { $0 + Int($1.value) })
         ZStack {
-            Circle().fill(colours.paper)
+            Circle().fill(palette.paper)
             if chat.isGroup {
-                Image(systemName: "person.3.fill").font(.system(size: size * 0.32)).foregroundStyle(colours.ink)
+                Image(systemName: "person.3.fill").font(.system(size: size * 0.32)).foregroundStyle(palette.ink)
             } else {
-                Text(chat.initials).font(.system(size: size * 0.36, weight: .bold)).foregroundStyle(colours.ink)
+                Text(chat.initials).font(.system(size: size * 0.36, weight: .bold)).foregroundStyle(palette.ink)
             }
         }
         .frame(width: size, height: size)
@@ -230,7 +230,7 @@ struct UnreadBadge: View {
     var body: some View {
         Text(count > 99 ? "99+" : "\(count)").font(.caption2.bold()).foregroundStyle(.white)
             .padding(.horizontal, 6).frame(minWidth: 18, minHeight: 18)
-            .background(WidgetTheme.accent, in: .capsule)
+            .background(Theme.accent, in: .capsule)
     }
 }
 

@@ -17,7 +17,7 @@ extension Color {
 
 // MARK: - Theme
 
-/// The app's colours and layout sizes.
+/// The colours of the app and its widgets, and the app's layout sizes.
 ///
 /// Learnook is **light-appearance only by design**: its pastel cards and illustrations were drawn for a warm
 /// off-white page. The light lock is set in `HomeschoolApp` (`preferredColorScheme`) and in the build settings
