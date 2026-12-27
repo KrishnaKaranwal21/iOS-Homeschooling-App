@@ -57,7 +57,9 @@ struct DayPlannerView: View {
                                 removal: .opacity.combined(with: .move(edge: .trailing)).combined(with: .scale(scale: 0.96))))
                     }
                 }
-                if !completed.isEmpty { completedSection }
+                if !completed.isEmpty {
+                    PlannerCompletedTasks(tasks: completed, motion: motion, isOpen: $showCompleted, onUndo: undoCompletion)
+                }
 
                 let extraMinutes = plannedMinutes - plan.hoursPerDay * 60
                 if extraMinutes > 0 {
@@ -197,51 +199,6 @@ struct DayPlannerView: View {
         .transition(.opacity)
     }
 
-    private var completedSection: some View {
-        VStack(spacing: 8) {
-            Button {
-                withAnimation(motion) { showCompleted.toggle() }
-            } label: {
-                HStack(spacing: 7) {
-                    Image(systemName: "checkmark.seal")
-                    Text("\(completed.count) completed · \(completed.totalMinutes) min logged")
-                        .scaledFont(12, weight: .medium, maxScale: 1.2)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.down").accessibilityHidden(true)
-                        .scaledFont(10, weight: .semibold)
-                        .rotationEffect(.degrees(showCompleted ? 180 : 0))
-                }
-                .foregroundStyle(WeekStyle.secondary).frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityValue(showCompleted ? "Expanded" : "Collapsed")
-            if showCompleted {
-                ForEach(completed) { completedRow(for: $0) }
-            }
-        }
-    }
-
-    private func completedRow(for activity: WeekActivity) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(WeekStyle.secondary)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(activity.title).scaledFont(14, weight: .medium, maxScale: 1.2)
-                Text("\(activity.minutes) min · \(activity.subject)").caption()
-            }
-            Spacer(minLength: 0)
-            Button { undoCompletion(of: activity) } label: {
-                Image(systemName: "arrow.uturn.backward")
-                    .foregroundStyle(WeekStyle.purple).frame(width: 44, height: 44)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Undo completion of \(activity.title)")
-        }
-        .padding(.leading, 12).padding(.vertical, 4)
-        .background(WeekStyle.field.opacity(0.6), in: .rect(cornerRadius: 12))
-        .transition(.opacity)
-    }
-
     // MARK: - Bottom of the page
 
     private var footer: some View {
@@ -308,7 +265,7 @@ struct DayPlannerView: View {
         }
     }
 
-    private func undoCompletion(of activity: WeekActivity) {
+    private func undoCompletion(_ activity: WeekActivity) {
         guard let index = plan.activities.firstIndex(where: { $0.id == activity.id }) else { return }
         withAnimation(motion) { plan.activities[index].setCompleted(false) }
     }
