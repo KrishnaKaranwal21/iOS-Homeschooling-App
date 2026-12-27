@@ -7,6 +7,7 @@ import SwiftUI
 /// - `pageTitle`: the big title at the top of a page (Gatherings, Chats, Profile, Registration...)
 /// - `pageSubtitle`: the grey line under it
 /// - `sectionTitle`: a heading inside a page ("Explore more", "Your children")
+/// - `formHeading`: a heading between the fields of a long form
 /// - `cardTitle`: a heading inside a card
 /// - `detailTitle`: the name on a detail page (an event, a chat)
 /// - `rowTitle` / `rowDetail`: the two lines of an information row
@@ -53,6 +54,13 @@ extension View {
 
     func sectionTitle() -> some View {
         scaledFont(22, weight: .heavy, maxScale: 1.2)
+            .tracking(-0.5)
+            .foregroundStyle(Theme.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    func formHeading() -> some View {
+        scaledFont(24, weight: .bold, maxScale: 1.3)
             .tracking(-0.5)
             .foregroundStyle(Theme.ink)
             .accessibilityAddTraits(.isHeader)
