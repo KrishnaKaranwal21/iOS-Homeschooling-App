@@ -7,19 +7,22 @@ extension AppState {
 
     /// What the parent should hear about this child now, without the alerts they dismissed lately.
     func learningInsights(for childID: Child.ID, today: Date = .now) -> [LearningInsight] {
-        guard let child = children.first(where: { $0.id == childID }) else { return [] }
+        guard let child = findChild(childID) else { return [] }
         let profile = learnerProfile(for: childID, today: today)
-        // Messages only promise what Smart planning does once it plans this child (after the first weeks).
-        var insights = LearningInsights.make(child: child, profile: profile,
-                                             adaptive: usesAdaptivePlanning(childID) && profile.hasEnoughHistory, today: today)
-        if let estimate = ExamReadiness.estimate(child: child, plans: learningPlans(for: childID),
-                                                 currentWeek: weeklyPlans[childID.uuidString],
-                                                 historyDays: profile.historyDays, today: today),
-           let examInsight = ExamReadiness.insight(for: child, estimate: estimate) {
-            insights.insert(examInsight, at: 0)
+        // The alerts only promise what Smart planning does once it plans for this child, after the first weeks.
+        let isSmartlyPlanned = usesAdaptivePlanning(childID) && profile.hasEnoughHistory
+        var insights = LearningInsights.make(child: child, profile: profile, adaptive: isSmartlyPlanned, today: today)
+        if let exam = examInsight(for: child, historyDays: profile.historyDays, today: today) {
+            insights.insert(exam, at: 0)
         }
-        return insights
-            .filter { !Self.isQuiet(preferences.dismissedInsights[$0.id], today: today) }
+        return insights.filter { !Self.isQuiet(preferences.dismissedInsights[$0.id], today: today) }
+    }
+
+    private func examInsight(for child: Child, historyDays: Int, today: Date) -> LearningInsight? {
+        guard let estimate = ExamReadiness.estimate(child: child, plans: learningPlans(for: child.id),
+                                                    currentWeek: currentWeek(for: child.id),
+                                                    historyDays: historyDays, today: today) else { return nil }
+        return ExamReadiness.insight(for: child, estimate: estimate)
     }
 
     func dismissInsight(_ insight: LearningInsight, today: Date = .now) {
@@ -29,24 +32,25 @@ extension AppState {
     /// The weekly look back for the parent: the current week on Saturday and Sunday, last week on Monday; nil on
     /// other days, when dismissed, or with too little planned.
     func weeklySummary(for childID: Child.ID, today: Date = .now) -> WeeklySummary? {
-        guard let child = children.first(where: { $0.id == childID }), let current = weeklyPlans[childID.uuidString]
-        else { return nil }
-        let calendar = Calendar.current
+        guard let child = findChild(childID), let current = currentWeek(for: childID) else { return nil }
         let summary: WeeklySummary?
         switch current.day(for: today) {
         case "Sat", "Sun":
             guard today >= current.weekStart else { return nil }
             summary = WeeklySummary.make(child: child, plan: current, through: today, isPastWeek: false)
         case "Mon":
-            let lastStart = calendar.date(byAdding: .day, value: -7, to: current.weekStart) ?? current.weekStart
-            guard let last = learningPlans(for: childID).first(where: { calendar.isDate($0.weekStart, inSameDayAs: lastStart) })
-            else { return nil }
+            guard let last = weekBefore(current, for: childID) else { return nil }
             summary = WeeklySummary.make(child: child, plan: last, through: nil, isPastWeek: true)
         default:
             return nil
         }
         guard let summary, preferences.dismissedInsights[summary.id] == nil else { return nil }
         return summary
+    }
+
+    private func weekBefore(_ week: WeeklyPlan, for childID: Child.ID) -> WeeklyPlan? {
+        let start = Calendar.current.adding(days: -7, to: week.weekStart)
+        return learningPlans(for: childID).first { Calendar.current.isDate($0.weekStart, inSameDayAs: start) }
     }
 
     func dismissWeeklySummary(_ summary: WeeklySummary, today: Date = .now) {
@@ -59,21 +63,23 @@ extension AppState {
             Task { await InsightNotifications.cancelAll() }
             return
         }
-        let fresh = children.flatMap { learningInsights(for: $0.id, today: today) }
+        let newAlerts = children.flatMap { learningInsights(for: $0.id, today: today) }
             .filter { !Self.isQuiet(preferences.notifiedInsights[$0.id], today: today) }
         // The weekly summary goes out once, on Sunday evening.
         let summaries = children.compactMap { weeklySummary(for: $0.id, today: today) }
             .filter { !$0.isPastWeek && preferences.notifiedInsights[$0.id] == nil }
-        guard !fresh.isEmpty || !summaries.isEmpty else { return }
+        guard !newAlerts.isEmpty || !summaries.isEmpty else { return }
         Task {
-            var sent = await InsightNotifications.schedule(fresh, now: today)
-            sent += await InsightNotifications.scheduleSummaries(summaries, now: today)
-            for id in sent { preferences.notifiedInsights[id] = today }
+            var scheduledIDs = await InsightNotifications.schedule(newAlerts, now: today)
+            scheduledIDs += await InsightNotifications.scheduleSummaries(summaries, now: today)
+            for id in scheduledIDs { preferences.notifiedInsights[id] = today }
         }
     }
 
+    /// True for the first days after an alert was dismissed or sent.
     private static func isQuiet(_ since: Date?, today: Date) -> Bool {
         guard let since else { return false }
-        return Calendar.current.dateComponents([.day], from: since, to: today).day ?? 0 < insightQuietDays
+        let daysPassed = Calendar.current.dateComponents([.day], from: since, to: today).day ?? 0
+        return daysPassed < insightQuietDays
     }
 }
