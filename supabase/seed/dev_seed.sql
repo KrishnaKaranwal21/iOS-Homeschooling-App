@@ -51,69 +51,134 @@ from (values
 ) as account (id, name)
 on conflict (id) do nothing;
 
--- 2. Profiles and children
-update public.profiles set display_name = 'Sara Patel', bio = 'We love following Arya’s big space questions and turning everyday things into creative play. We’d love to meet other curious families.', interests = array['Space','Reading','Art','Nature']::text[], looking_for = array['Learning groups','Weekend outings']::text[], place = 'Potheri', city = 'Chennai', country = 'India' where id = '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('46194e97-4c17-5053-a56e-be461b93f1c4', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'Arya', 13, 'Level A', array['Space','Reading','Art','Nature']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Daniel', bio = 'Weekend tinkerers and trail walkers. Leo builds something new every week and we like sharing what works.', interests = array['Coding','Nature','Sports']::text[], looking_for = array['Swapping ideas','Weekend outings']::text[], place = 'Guduvanchery', city = 'Chennai', country = 'India' where id = '68c5f3e7-b379-5775-9ecb-18a813561771';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('ec752df5-f459-57a7-a691-b80cf3fe0db8', '68c5f3e7-b379-5775-9ecb-18a813561771', 'Leo', 11, 'Level A', array['Coding','Nature','Sports']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Preeti', bio = 'Story-time lovers. We spend a lot of time in the park and would like regular meet-ups for the kids.', interests = array['Reading','Animals']::text[], looking_for = array['Playdates','Learning groups']::text[], place = 'Urapakkam', city = 'Chennai', country = 'India' where id = '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('a01c97fe-74fe-5ef9-a07e-fec4328932aa', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Ananya', 8, 'Level A', array['Reading','Animals']::text[]) on conflict (id) do nothing;
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('4a63a1d4-5d63-5d0d-8695-8ac8160d3f68', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Ankit', 5, 'Foundation', array['Music','Animals']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Sneha', bio = 'Arts, crafts and stargazing. Noah asks a new question about the sky every evening.', interests = array['Space','Art']::text[], looking_for = array['Playdates','Weekend outings']::text[], place = 'Kattankulathur', city = 'Chennai', country = 'India' where id = '6480f61c-d210-5f48-96f4-607ff0a81795';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('2ad872cc-dcfd-5845-82c2-8a55a8f7969b', '6480f61c-d210-5f48-96f4-607ff0a81795', 'Noah', 7, 'Foundation', array['Space','Art']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Meera Iyer', bio = 'Kabir builds little robots from scrap and plays chess every evening. We’d love to find a small group to learn with.', interests = array['Coding','Music']::text[], looking_for = array['Learning groups','Swapping ideas']::text[], place = 'Potheri', city = 'Chennai', country = 'India' where id = 'd8b60ff1-4d91-573d-849f-fbae159d6ff8';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('4ed51ad1-fef7-56b8-8f90-cd87ae845a68', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'Kabir', 10, 'Level A', array['Coding','Music']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Rahul Menon', bio = 'We volunteer at an animal shelter on weekends and keep a nature journal. Always up for a trail walk.', interests = array['Animals','Nature','Art']::text[], looking_for = array['Weekend outings','Playdates']::text[], place = 'Maraimalai Nagar', city = 'Chennai', country = 'India' where id = '4729c7fa-35ff-5641-8360-4e07a47d17fc';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('85f7f349-39ae-5aba-b2b3-4c92552c45ee', '4729c7fa-35ff-5641-8360-4e07a47d17fc', 'Diya', 9, 'Level A', array['Animals','Nature','Art']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Divya Raman', bio = 'Aarav plays cricket every morning and reads everything he can find. We want a regular meet-up group.', interests = array['Sports','Reading']::text[], looking_for = array['Learning groups','Playdates']::text[], place = 'Tambaram', city = 'Chennai', country = 'India' where id = 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('40942527-3004-5ea8-a59a-1f0949bb7b66', 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9', 'Aarav', 12, 'Level B', array['Sports','Reading']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Karthik Subramanian', bio = 'Isha is learning the keyboard and loves story circles. We’re new to homeschooling and keen to meet families.', interests = array['Music','Reading']::text[], looking_for = array['Playdates','Swapping ideas']::text[], place = 'Chengalpattu', city = 'Chennai', country = 'India' where id = '02d3faa9-a9a8-5df2-ba4b-b853ebf492f3';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('8907e585-94e5-5b58-b617-1f1a2c21cdfd', '02d3faa9-a9a8-5df2-ba4b-b853ebf492f3', 'Isha', 6, 'Foundation', array['Music','Reading']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Nisha Verma', bio = 'Rohan built his own telescope mount and is learning Python. We’d love to connect with older kids who enjoy science.', interests = array['Space','Coding']::text[], looking_for = array['Learning groups','Weekend outings']::text[], place = 'Urapakkam', city = 'Chennai', country = 'India' where id = '8a232bc0-4432-5b24-89d8-4f4efc4bee98';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('35ac7c87-da4f-5eaf-b1ef-ef7feba2f05b', '8a232bc0-4432-5b24-89d8-4f4efc4bee98', 'Rohan', 14, 'Level B', array['Space','Coding']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Farah Khan', bio = 'We garden together and paint almost every day. Looking for relaxed, creative get-togethers.', interests = array['Art','Nature']::text[], looking_for = array['Playdates','Weekend outings']::text[], place = 'Guduvanchery', city = 'Chennai', country = 'India' where id = '408967ee-4d7f-5ffc-9e6d-f0423c582ae0';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('86dfc47a-11f9-5183-8e6f-3420159816ab', '408967ee-4d7f-5ffc-9e6d-f0423c582ae0', 'Zaid', 7, 'Foundation', array['Art','Nature']::text[]) on conflict (id) do nothing;
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('6a846e85-5322-549b-8b65-a3354f59fe84', '408967ee-4d7f-5ffc-9e6d-f0423c582ae0', 'Zoya', 4, 'Foundation', array['Art','Animals']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Priya Nair', bio = 'Tara runs a tiny book club with her cousins and sketches everywhere we go.', interests = array['Reading','Art']::text[], looking_for = array['Learning groups','Swapping ideas']::text[], place = 'Kattankulathur', city = 'Chennai', country = 'India' where id = '6575cc14-4f05-5648-be31-26529bbf08d3';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('0501dcb4-00d4-5e9f-abdd-c44322d59d86', '6575cc14-4f05-5648-be31-26529bbf08d3', 'Tara', 11, 'Level A', array['Reading','Art']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Amit Deshmukh', bio = 'We cycle to the Kharghar hills most weekends. Veer would love friends who enjoy the outdoors.', interests = array['Sports','Nature']::text[], looking_for = array['Weekend outings','Playdates']::text[], place = 'Kharghar', city = 'Mumbai', country = 'India' where id = '16a60d62-4ca4-5b6a-b3fe-e918f198ef78';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('688ff33c-6248-551a-8c06-69e2e5abcb50', '16a60d62-4ca4-5b6a-b3fe-e918f198ef78', 'Veer', 9, 'Level A', array['Sports','Nature']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Pooja Kulkarni', bio = 'Anvi is learning Bharatanatyam and loves painting. We’d like to meet other creative families in Navi Mumbai.', interests = array['Music','Art']::text[], looking_for = array['Playdates','Learning groups']::text[], place = 'Navi Mumbai', city = 'Mumbai', country = 'India' where id = 'e1d1a811-f99f-52e0-aaa7-5eae3d60b109';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('520da135-051e-5d79-abd1-2d9b2ef5743b', 'e1d1a811-f99f-52e0-aaa7-5eae3d60b109', 'Anvi', 8, 'Level A', array['Music','Art']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Maria D’Souza', bio = 'Beach mornings, surf club and shell collecting. We would love to meet other homeschooling families nearby.', interests = array['Nature','Sports','Animals']::text[], looking_for = array['Weekend outings','Playdates']::text[], place = 'Panaji', city = 'Goa', country = 'India' where id = '68c74ac3-7b64-5939-821f-3ca1d1b679d6';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('e38d8a83-8f24-5eb3-80f3-1efd3ad0f662', '68c74ac3-7b64-5939-821f-3ca1d1b679d6', 'Liam', 9, 'Level A', array['Nature','Sports','Animals']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Rohan Naik', bio = 'Painting by the sea and ukulele on weekends. We would love to meet other homeschooling families nearby.', interests = array['Art','Music']::text[], looking_for = array['Playdates','Swapping ideas']::text[], place = 'Margao', city = 'Goa', country = 'India' where id = '39ce2038-957d-55e9-8f51-fb4e19a8a00a';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('2ef3eb7b-1f00-5c49-93ad-dedaaee22500', '39ce2038-957d-55e9-8f51-fb4e19a8a00a', 'Siya', 7, 'Foundation', array['Art','Music']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Anita Fernandes', bio = 'Library days, stargazing and a very full bookshelf. We would love to meet other homeschooling families nearby.', interests = array['Reading','Space']::text[], looking_for = array['Learning groups','Weekend outings']::text[], place = 'Calangute', city = 'Goa', country = 'India' where id = 'aac52d44-46c6-5483-8a5f-ac77a5a83a97';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('ad07b945-f390-52a8-8068-d1633e85fdd3', 'aac52d44-46c6-5483-8a5f-ac77a5a83a97', 'Noel', 12, 'Level B', array['Reading','Space']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Suresh Gowda', bio = 'Scratch, robotics kits and telescope nights. We would love to meet other homeschooling families nearby.', interests = array['Coding','Space']::text[], looking_for = array['Learning groups','Swapping ideas']::text[], place = 'Indiranagar', city = 'Bengaluru', country = 'India' where id = '8bffa290-7c09-5202-9d8d-35cb3e65b2f3';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('a572dac9-2edf-5812-9879-740646a9e9d2', '8bffa290-7c09-5202-9d8d-35cb3e65b2f3', 'Anika', 10, 'Level A', array['Coding','Space']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Lakshmi Rao', bio = 'Pet-sitting, clay and picture books. We would love to meet other homeschooling families nearby.', interests = array['Animals','Art','Reading']::text[], looking_for = array['Playdates','Weekend outings']::text[], place = 'Whitefield', city = 'Bengaluru', country = 'India' where id = '1d7792c4-c69b-516f-94d3-a1d9770fb28d';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('889d73da-f930-54eb-81e9-2eda4659f31c', '1d7792c4-c69b-516f-94d3-a1d9770fb28d', 'Vihaan', 6, 'Foundation', array['Animals','Art','Reading']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Neha Sharma', bio = 'Storytelling circles and piano practice. We would love to meet other homeschooling families nearby.', interests = array['Reading','Music']::text[], looking_for = array['Learning groups','Swapping ideas']::text[], place = 'Dwarka', city = 'Delhi', country = 'India' where id = '952a2cd5-d18c-5c43-bb6b-20d29626f0f1';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('88b5de0f-3232-53a9-ae37-ec8ad16376ff', '952a2cd5-d18c-5c43-bb6b-20d29626f0f1', 'Ira', 11, 'Level A', array['Reading','Music']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Vikram Singh', bio = 'Cycling, cricket and city-park picnics. We would love to meet other homeschooling families nearby.', interests = array['Sports','Nature']::text[], looking_for = array['Weekend outings','Playdates']::text[], place = 'Saket', city = 'Delhi', country = 'India' where id = '915ef936-ffed-5750-8f8e-ea9b39990702';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('ae74d679-c90a-534e-98f8-e5d3a39a456e', '915ef936-ffed-5750-8f8e-ea9b39990702', 'Kabir', 8, 'Level A', array['Sports','Nature']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Aditi Joshi', bio = 'Sketchbooks, Scratch games and rainy-day crafts. We would love to meet other homeschooling families nearby.', interests = array['Art','Coding']::text[], looking_for = array['Swapping ideas','Playdates']::text[], place = 'Koregaon Park', city = 'Pune', country = 'India' where id = '318eb2bf-f3d8-5a27-beca-574a7c9efa5d';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('7db646e8-d3f0-5c57-9e52-63e419e61d45', '318eb2bf-f3d8-5a27-beca-574a7c9efa5d', 'Myra', 9, 'Level A', array['Art','Coding']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Srinivas Reddy', bio = 'Python projects and badminton every evening. We would love to meet other homeschooling families nearby.', interests = array['Coding','Sports']::text[], looking_for = array['Learning groups','Weekend outings']::text[], place = 'Gachibowli', city = 'Hyderabad', country = 'India' where id = 'fe4090ce-1738-552e-b8b5-220dc6460846';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('6662d919-06ac-52e2-83ee-fd37d9b8af98', 'fe4090ce-1738-552e-b8b5-220dc6460846', 'Aditya', 13, 'Level B', array['Coding','Sports']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Emma Clarke', bio = 'Woodland walks and long library afternoons. We would love to meet other homeschooling families nearby.', interests = array['Nature','Reading']::text[], looking_for = array['Weekend outings','Swapping ideas']::text[], place = 'Hackney', city = 'London', country = 'United Kingdom' where id = 'b1c59747-9057-5a25-947e-2d8755eccabf';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('585a6f80-e38b-5cee-a8c9-c2f605960889', 'b1c59747-9057-5a25-947e-2d8755eccabf', 'Oliver', 8, 'Level A', array['Nature','Reading']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Wei Tan', bio = 'Violin lessons and planetarium visits. We would love to meet other homeschooling families nearby.', interests = array['Music','Space']::text[], looking_for = array['Playdates','Learning groups']::text[], place = 'Bishan', city = 'Singapore', country = 'Singapore' where id = '524b1322-726d-56ae-91c9-37810d4aeb2c';
-insert into public.profile_children (id, parent_id, first_name, age, level, interests) values ('7e9e4654-c727-5b6b-a5a9-a6159b0d7070', '524b1322-726d-56ae-91c9-37810d4aeb2c', 'Mei', 7, 'Foundation', array['Music','Space']::text[]) on conflict (id) do nothing;
-update public.profiles set display_name = 'Sunita Chauhan', bio = 'Sunita Chauhan runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = '81635a97-4c8e-5ce6-8c2c-790059a77342';
-update public.profiles set display_name = 'Curious Minds Club', bio = 'Curious Minds Club runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = 'cf243320-8a1f-5f03-9dff-5ee02c878ace';
-update public.profiles set display_name = 'Makers Circle', bio = 'Makers Circle runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = 'f020009d-adde-58d8-a9bd-2260cbe12748';
-update public.profiles set display_name = 'Green Trails Club', bio = 'Green Trails Club runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = '3f116a67-1935-535a-806d-ec1bfad3e14b';
-update public.profiles set display_name = 'Code Kids Chennai', bio = 'Code Kids Chennai runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = '5a22376b-4be5-59fc-8e87-bc4a7d9b2382';
-update public.profiles set display_name = 'Priya Raman', bio = 'Priya Raman runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = 'fa729e5c-985e-53e0-8374-96665f3a71ab';
-update public.profiles set display_name = 'Beat Street Studio', bio = 'Beat Street Studio runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = 'f2c3759d-03f8-5712-8365-453c854586db';
-update public.profiles set display_name = 'Rohan Mehta', bio = 'Rohan Mehta runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = '0f168bcc-6ee6-5436-84c6-bb641e934cb3';
-update public.profiles set display_name = 'Learn Together Online', bio = 'Learn Together Online runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = '4eb6d140-dfd3-5238-abe5-11d2a055fd64';
-update public.profiles set display_name = 'Smash Academy', bio = 'Smash Academy runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = '0fd75f89-4563-5b9f-9157-f4e7dc4219dc';
-update public.profiles set display_name = 'Anita Varghese', bio = 'Anita Varghese runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = 'f9516e30-fee3-5f81-b2e3-80d349e8b2e9';
-update public.profiles set display_name = 'Asha Patel', bio = 'Asha Patel runs workshops and gatherings for homeschooling families.', place = 'Potheri', city = 'Chennai', is_discoverable = false where id = '7b16e01b-b275-54b2-bbde-98fe0864ee9c';
+-- 2. Their profiles (the sign-up trigger has made the empty ones) and children.
+update public.profiles
+set display_name = family.name, place = family.place, city = family.city, country = family.country,
+    interests = family.interests, looking_for = family.looking_for, bio = family.bio
+from (values
+  ('2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'Sara Patel', 'Potheri', 'Chennai', 'India',
+   array['Space', 'Reading', 'Art', 'Nature'], array['Learning groups', 'Weekend outings'],
+   'We love following Arya’s big space questions and turning everyday things into creative play. We’d love to meet other curious families.'),
+  ('68c5f3e7-b379-5775-9ecb-18a813561771', 'Daniel', 'Guduvanchery', 'Chennai', 'India',
+   array['Coding', 'Nature', 'Sports'], array['Swapping ideas', 'Weekend outings'],
+   'Weekend tinkerers and trail walkers. Leo builds something new every week and we like sharing what works.'),
+  ('2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Preeti', 'Urapakkam', 'Chennai', 'India',
+   array['Reading', 'Animals'], array['Playdates', 'Learning groups'],
+   'Story-time lovers. We spend a lot of time in the park and would like regular meet-ups for the kids.'),
+  ('6480f61c-d210-5f48-96f4-607ff0a81795', 'Sneha', 'Kattankulathur', 'Chennai', 'India',
+   array['Space', 'Art'], array['Playdates', 'Weekend outings'],
+   'Arts, crafts and stargazing. Noah asks a new question about the sky every evening.'),
+  ('d8b60ff1-4d91-573d-849f-fbae159d6ff8', 'Meera Iyer', 'Potheri', 'Chennai', 'India',
+   array['Coding', 'Music'], array['Learning groups', 'Swapping ideas'],
+   'Kabir builds little robots from scrap and plays chess every evening. We’d love to find a small group to learn with.'),
+  ('4729c7fa-35ff-5641-8360-4e07a47d17fc', 'Rahul Menon', 'Maraimalai Nagar', 'Chennai', 'India',
+   array['Animals', 'Nature', 'Art'], array['Weekend outings', 'Playdates'],
+   'We volunteer at an animal shelter on weekends and keep a nature journal. Always up for a trail walk.'),
+  ('a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9', 'Divya Raman', 'Tambaram', 'Chennai', 'India',
+   array['Sports', 'Reading'], array['Learning groups', 'Playdates'],
+   'Aarav plays cricket every morning and reads everything he can find. We want a regular meet-up group.'),
+  ('02d3faa9-a9a8-5df2-ba4b-b853ebf492f3', 'Karthik Subramanian', 'Chengalpattu', 'Chennai', 'India',
+   array['Music', 'Reading'], array['Playdates', 'Swapping ideas'],
+   'Isha is learning the keyboard and loves story circles. We’re new to homeschooling and keen to meet families.'),
+  ('8a232bc0-4432-5b24-89d8-4f4efc4bee98', 'Nisha Verma', 'Urapakkam', 'Chennai', 'India',
+   array['Space', 'Coding'], array['Learning groups', 'Weekend outings'],
+   'Rohan built his own telescope mount and is learning Python. We’d love to connect with older kids who enjoy science.'),
+  ('408967ee-4d7f-5ffc-9e6d-f0423c582ae0', 'Farah Khan', 'Guduvanchery', 'Chennai', 'India',
+   array['Art', 'Nature'], array['Playdates', 'Weekend outings'],
+   'We garden together and paint almost every day. Looking for relaxed, creative get-togethers.'),
+  ('6575cc14-4f05-5648-be31-26529bbf08d3', 'Priya Nair', 'Kattankulathur', 'Chennai', 'India',
+   array['Reading', 'Art'], array['Learning groups', 'Swapping ideas'],
+   'Tara runs a tiny book club with her cousins and sketches everywhere we go.'),
+  ('16a60d62-4ca4-5b6a-b3fe-e918f198ef78', 'Amit Deshmukh', 'Kharghar', 'Mumbai', 'India',
+   array['Sports', 'Nature'], array['Weekend outings', 'Playdates'],
+   'We cycle to the Kharghar hills most weekends. Veer would love friends who enjoy the outdoors.'),
+  ('e1d1a811-f99f-52e0-aaa7-5eae3d60b109', 'Pooja Kulkarni', 'Navi Mumbai', 'Mumbai', 'India',
+   array['Music', 'Art'], array['Playdates', 'Learning groups'],
+   'Anvi is learning Bharatanatyam and loves painting. We’d like to meet other creative families in Navi Mumbai.'),
+  ('68c74ac3-7b64-5939-821f-3ca1d1b679d6', 'Maria D’Souza', 'Panaji', 'Goa', 'India',
+   array['Nature', 'Sports', 'Animals'], array['Weekend outings', 'Playdates'],
+   'Beach mornings, surf club and shell collecting. We would love to meet other homeschooling families nearby.'),
+  ('39ce2038-957d-55e9-8f51-fb4e19a8a00a', 'Rohan Naik', 'Margao', 'Goa', 'India',
+   array['Art', 'Music'], array['Playdates', 'Swapping ideas'],
+   'Painting by the sea and ukulele on weekends. We would love to meet other homeschooling families nearby.'),
+  ('aac52d44-46c6-5483-8a5f-ac77a5a83a97', 'Anita Fernandes', 'Calangute', 'Goa', 'India',
+   array['Reading', 'Space'], array['Learning groups', 'Weekend outings'],
+   'Library days, stargazing and a very full bookshelf. We would love to meet other homeschooling families nearby.'),
+  ('8bffa290-7c09-5202-9d8d-35cb3e65b2f3', 'Suresh Gowda', 'Indiranagar', 'Bengaluru', 'India',
+   array['Coding', 'Space'], array['Learning groups', 'Swapping ideas'],
+   'Scratch, robotics kits and telescope nights. We would love to meet other homeschooling families nearby.'),
+  ('1d7792c4-c69b-516f-94d3-a1d9770fb28d', 'Lakshmi Rao', 'Whitefield', 'Bengaluru', 'India',
+   array['Animals', 'Art', 'Reading'], array['Playdates', 'Weekend outings'],
+   'Pet-sitting, clay and picture books. We would love to meet other homeschooling families nearby.'),
+  ('952a2cd5-d18c-5c43-bb6b-20d29626f0f1', 'Neha Sharma', 'Dwarka', 'Delhi', 'India',
+   array['Reading', 'Music'], array['Learning groups', 'Swapping ideas'],
+   'Storytelling circles and piano practice. We would love to meet other homeschooling families nearby.'),
+  ('915ef936-ffed-5750-8f8e-ea9b39990702', 'Vikram Singh', 'Saket', 'Delhi', 'India',
+   array['Sports', 'Nature'], array['Weekend outings', 'Playdates'],
+   'Cycling, cricket and city-park picnics. We would love to meet other homeschooling families nearby.'),
+  ('318eb2bf-f3d8-5a27-beca-574a7c9efa5d', 'Aditi Joshi', 'Koregaon Park', 'Pune', 'India',
+   array['Art', 'Coding'], array['Swapping ideas', 'Playdates'],
+   'Sketchbooks, Scratch games and rainy-day crafts. We would love to meet other homeschooling families nearby.'),
+  ('fe4090ce-1738-552e-b8b5-220dc6460846', 'Srinivas Reddy', 'Gachibowli', 'Hyderabad', 'India',
+   array['Coding', 'Sports'], array['Learning groups', 'Weekend outings'],
+   'Python projects and badminton every evening. We would love to meet other homeschooling families nearby.'),
+  ('b1c59747-9057-5a25-947e-2d8755eccabf', 'Emma Clarke', 'Hackney', 'London', 'United Kingdom',
+   array['Nature', 'Reading'], array['Weekend outings', 'Swapping ideas'],
+   'Woodland walks and long library afternoons. We would love to meet other homeschooling families nearby.'),
+  ('524b1322-726d-56ae-91c9-37810d4aeb2c', 'Wei Tan', 'Bishan', 'Singapore', 'Singapore',
+   array['Music', 'Space'], array['Playdates', 'Learning groups'],
+   'Violin lessons and planetarium visits. We would love to meet other homeschooling families nearby.')
+) as family (id, name, place, city, country, interests, looking_for, bio)
+where profiles.id = family.id::uuid;
+
+-- Those who only host can't be found in Community.
+update public.profiles
+set display_name = host.name, bio = host.name || ' runs workshops and gatherings for homeschooling families.',
+    place = 'Potheri', city = 'Chennai', is_discoverable = false
+from (values
+  ('81635a97-4c8e-5ce6-8c2c-790059a77342', 'Sunita Chauhan'),
+  ('cf243320-8a1f-5f03-9dff-5ee02c878ace', 'Curious Minds Club'),
+  ('f020009d-adde-58d8-a9bd-2260cbe12748', 'Makers Circle'),
+  ('3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club'),
+  ('5a22376b-4be5-59fc-8e87-bc4a7d9b2382', 'Code Kids Chennai'),
+  ('fa729e5c-985e-53e0-8374-96665f3a71ab', 'Priya Raman'),
+  ('f2c3759d-03f8-5712-8365-453c854586db', 'Beat Street Studio'),
+  ('0f168bcc-6ee6-5436-84c6-bb641e934cb3', 'Rohan Mehta'),
+  ('4eb6d140-dfd3-5238-abe5-11d2a055fd64', 'Learn Together Online'),
+  ('0fd75f89-4563-5b9f-9157-f4e7dc4219dc', 'Smash Academy'),
+  ('f9516e30-fee3-5f81-b2e3-80d349e8b2e9', 'Anita Varghese'),
+  ('7b16e01b-b275-54b2-bbde-98fe0864ee9c', 'Asha Patel')
+) as host (id, name)
+where profiles.id = host.id::uuid;
+
+insert into public.profile_children (id, parent_id, first_name, age, level, interests) values
+  ('46194e97-4c17-5053-a56e-be461b93f1c4', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'Arya', 13, 'Level A', array['Space', 'Reading', 'Art', 'Nature']),
+  ('ec752df5-f459-57a7-a691-b80cf3fe0db8', '68c5f3e7-b379-5775-9ecb-18a813561771', 'Leo', 11, 'Level A', array['Coding', 'Nature', 'Sports']),
+  ('a01c97fe-74fe-5ef9-a07e-fec4328932aa', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Ananya', 8, 'Level A', array['Reading', 'Animals']),
+  ('4a63a1d4-5d63-5d0d-8695-8ac8160d3f68', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'Ankit', 5, 'Foundation', array['Music', 'Animals']),
+  ('2ad872cc-dcfd-5845-82c2-8a55a8f7969b', '6480f61c-d210-5f48-96f4-607ff0a81795', 'Noah', 7, 'Foundation', array['Space', 'Art']),
+  ('4ed51ad1-fef7-56b8-8f90-cd87ae845a68', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'Kabir', 10, 'Level A', array['Coding', 'Music']),
+  ('85f7f349-39ae-5aba-b2b3-4c92552c45ee', '4729c7fa-35ff-5641-8360-4e07a47d17fc', 'Diya', 9, 'Level A', array['Animals', 'Nature', 'Art']),
+  ('40942527-3004-5ea8-a59a-1f0949bb7b66', 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9', 'Aarav', 12, 'Level B', array['Sports', 'Reading']),
+  ('8907e585-94e5-5b58-b617-1f1a2c21cdfd', '02d3faa9-a9a8-5df2-ba4b-b853ebf492f3', 'Isha', 6, 'Foundation', array['Music', 'Reading']),
+  ('35ac7c87-da4f-5eaf-b1ef-ef7feba2f05b', '8a232bc0-4432-5b24-89d8-4f4efc4bee98', 'Rohan', 14, 'Level B', array['Space', 'Coding']),
+  ('86dfc47a-11f9-5183-8e6f-3420159816ab', '408967ee-4d7f-5ffc-9e6d-f0423c582ae0', 'Zaid', 7, 'Foundation', array['Art', 'Nature']),
+  ('6a846e85-5322-549b-8b65-a3354f59fe84', '408967ee-4d7f-5ffc-9e6d-f0423c582ae0', 'Zoya', 4, 'Foundation', array['Art', 'Animals']),
+  ('0501dcb4-00d4-5e9f-abdd-c44322d59d86', '6575cc14-4f05-5648-be31-26529bbf08d3', 'Tara', 11, 'Level A', array['Reading', 'Art']),
+  ('688ff33c-6248-551a-8c06-69e2e5abcb50', '16a60d62-4ca4-5b6a-b3fe-e918f198ef78', 'Veer', 9, 'Level A', array['Sports', 'Nature']),
+  ('520da135-051e-5d79-abd1-2d9b2ef5743b', 'e1d1a811-f99f-52e0-aaa7-5eae3d60b109', 'Anvi', 8, 'Level A', array['Music', 'Art']),
+  ('e38d8a83-8f24-5eb3-80f3-1efd3ad0f662', '68c74ac3-7b64-5939-821f-3ca1d1b679d6', 'Liam', 9, 'Level A', array['Nature', 'Sports', 'Animals']),
+  ('2ef3eb7b-1f00-5c49-93ad-dedaaee22500', '39ce2038-957d-55e9-8f51-fb4e19a8a00a', 'Siya', 7, 'Foundation', array['Art', 'Music']),
+  ('ad07b945-f390-52a8-8068-d1633e85fdd3', 'aac52d44-46c6-5483-8a5f-ac77a5a83a97', 'Noel', 12, 'Level B', array['Reading', 'Space']),
+  ('a572dac9-2edf-5812-9879-740646a9e9d2', '8bffa290-7c09-5202-9d8d-35cb3e65b2f3', 'Anika', 10, 'Level A', array['Coding', 'Space']),
+  ('889d73da-f930-54eb-81e9-2eda4659f31c', '1d7792c4-c69b-516f-94d3-a1d9770fb28d', 'Vihaan', 6, 'Foundation', array['Animals', 'Art', 'Reading']),
+  ('88b5de0f-3232-53a9-ae37-ec8ad16376ff', '952a2cd5-d18c-5c43-bb6b-20d29626f0f1', 'Ira', 11, 'Level A', array['Reading', 'Music']),
+  ('ae74d679-c90a-534e-98f8-e5d3a39a456e', '915ef936-ffed-5750-8f8e-ea9b39990702', 'Kabir', 8, 'Level A', array['Sports', 'Nature']),
+  ('7db646e8-d3f0-5c57-9e52-63e419e61d45', '318eb2bf-f3d8-5a27-beca-574a7c9efa5d', 'Myra', 9, 'Level A', array['Art', 'Coding']),
+  ('6662d919-06ac-52e2-83ee-fd37d9b8af98', 'fe4090ce-1738-552e-b8b5-220dc6460846', 'Aditya', 13, 'Level B', array['Coding', 'Sports']),
+  ('585a6f80-e38b-5cee-a8c9-c2f605960889', 'b1c59747-9057-5a25-947e-2d8755eccabf', 'Oliver', 8, 'Level A', array['Nature', 'Reading']),
+  ('7e9e4654-c727-5b6b-a5a9-a6159b0d7070', '524b1322-726d-56ae-91c9-37810d4aeb2c', 'Mei', 7, 'Foundation', array['Music', 'Space'])
+on conflict (id) do nothing;
 
 -- 3. Gatherings and workshops
 insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
