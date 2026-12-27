@@ -206,7 +206,7 @@ struct SyllabusSubjectView: View {
 
     private func openOrClose(_ chapter: SyllabusChapter) {
         withAnimation(motion) {
-            if openChapterIDs.remove(chapter.id) == nil { openChapterIDs.insert(chapter.id) }
+            openChapterIDs.toggle(chapter.id)
         }
     }
 

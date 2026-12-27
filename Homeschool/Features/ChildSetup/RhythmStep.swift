@@ -120,7 +120,7 @@ struct RhythmStep: View {
         let isWeekend = day == "Sat" || day == "Sun"
         let unselectedFill = isWeekend ? Theme.pillFill : Theme.surface
         return Button {
-            if isOn { child.learningDays.remove(day) } else { child.learningDays.insert(day) }
+            child.learningDays.toggle(day)
         } label: {
             Text(day.prefix(1))
                 .scaledFont(17, weight: .medium)

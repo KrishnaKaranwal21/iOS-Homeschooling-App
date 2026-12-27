@@ -50,7 +50,7 @@ struct InterestsCard: View {
     }
 
     private func toggle(_ name: String) {
-        if interests.contains(name) { interests.remove(name) } else { interests.insert(name) }
+        interests.toggle(name)
     }
 
     private func chip(_ title: String, symbol: String? = nil, isSelected: Bool = false) -> some View {

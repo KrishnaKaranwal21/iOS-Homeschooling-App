@@ -159,7 +159,7 @@ struct ChildProfileCard: View {
 
     private func toggleInterest(_ name: String) {
         var changed = child
-        if changed.interests.contains(name) { changed.interests.remove(name) } else { changed.interests.insert(name) }
+        changed.interests.toggle(name)
         state.updateChild(changed)
     }
 
