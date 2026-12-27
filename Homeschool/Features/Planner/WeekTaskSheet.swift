@@ -113,9 +113,13 @@ struct WeekTaskSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     if canPickFromSyllabus { sourcePicker }
-                    switch source {
-                    case .syllabus: syllabusCard
-                    case .own: ownTaskCard
+                    if source == .syllabus, let subject = syllabusSubject {
+                        SyllabusTopicCard(subject: subject, topicID: activity.syllabusTopicID, subjects: syllabusSubjects,
+                                          onChooseSubject: chooseSyllabusSubject,
+                                          onChooseTopic: { showTopicPicker = true })
+                    } else {
+                        OwnTaskCard(title: $activity.title, subject: $activity.subject, subjects: subjectOptions,
+                                    level: state.child.level)
                     }
                     Text("When").sectionTitle().padding(.top, 2)
                     scheduleCard
@@ -185,7 +189,7 @@ struct WeekTaskSheet: View {
         activity.subject = subjects.first { LearningProgress.subjectKey($0) == key } ?? subjects[0]
     }
 
-    // MARK: - What: from the syllabus or typed in
+    // MARK: - From the syllabus or typed in
 
     private var sourcePicker: some View {
         HStack(spacing: 4) {
@@ -209,101 +213,6 @@ struct WeekTaskSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private var ownTaskCard: some View {
-        greyCard("ACTIVITY", spacing: 10) {
-            // While the title is empty, the subject's first topic shows as an example. The field starts with one line
-            // and grows with the title, so the cursor sits on the same line as the example.
-            TextField(TaskIdeas.titles(for: activity.subject, level: state.child.level).first ?? "",
-                      text: $activity.title, axis: .vertical)
-                .scaledFont(28, weight: .bold, maxScale: 1.2)
-                .lineLimit(1...4)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel("Activity name")
-            subjectMenu(subjectOptions, selection: $activity.subject, symbol: ownTaskSymbol)
-        }
-    }
-
-    private var ownTaskSymbol: String {
-        switch activity.subject.lowercased() {
-        case "coding", "computer skills": "chevron.left.forwardslash.chevron.right"
-        case "maths": "function"
-        case "science": "flask"
-        case "art & craft": "paintpalette"
-        default: "book"
-        }
-    }
-
-    private var syllabusCard: some View {
-        let subject = syllabusSubject
-        let topic = subject?.topics.first { $0.id == activity.syllabusTopicID }
-        let subjectName = Binding(get: { subject?.name ?? activity.subject }, set: chooseSyllabusSubject)
-        return greyCard("SYLLABUS TOPIC", spacing: 12) {
-            subjectMenu(syllabusSubjects.map(\.name), selection: subjectName,
-                        symbol: SubjectCardPalette.symbol(for: subjectName.wrappedValue))
-            Button { showTopicPicker = true } label: {
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if let topic {
-                            if let chapter = subject?.chapters.first(where: { $0.topics.contains(topic) }) {
-                                Text(chapter.title)
-                                    .scaledFont(12, weight: .medium, maxScale: 1.25)
-                                    .foregroundStyle(WeekStyle.secondary).lineLimit(1)
-                            }
-                            Text(topic.title)
-                                .scaledFont(24, weight: .bold, maxScale: 1.2)
-                                .multilineTextAlignment(.leading)
-                        } else {
-                            Text("Choose a topic")
-                                .scaledFont(24, weight: .bold, maxScale: 1.2)
-                                .foregroundStyle(WeekStyle.secondary.opacity(0.7))
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true)
-                        .scaledFont(14, weight: .semibold)
-                        .foregroundStyle(WeekStyle.secondary)
-                }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.surface, in: .rect(cornerRadius: 12))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(topic.map { "Topic, \($0.title)" } ?? "Choose a topic")
-        }
-    }
-
-    private func greyCard<Content: View>(_ heading: String, spacing: CGFloat, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: spacing) {
-            Text(heading)
-                .scaledFont(11, weight: .semibold, maxScale: 1.2)
-                .foregroundStyle(WeekStyle.secondary).tracking(0.5)
-            content()
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.paleGray, in: .rect(cornerRadius: 16))
-    }
-
-    private func subjectMenu(_ subjects: [String], selection: Binding<String>, symbol: String) -> some View {
-        Menu {
-            Picker("Subject", selection: selection) {
-                ForEach(subjects, id: \.self) { Text($0).tag($0) }
-            }
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: symbol)
-                Text(selection.wrappedValue)
-                Image(systemName: "chevron.down").accessibilityHidden(true).scaledFont(11)
-            }
-            .scaledFont(14, weight: .medium, maxScale: 1.2)
-            .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(Color(hex: 0xECEAF6), in: Capsule())
-            .overlay(Capsule().strokeBorder(.white, lineWidth: 1))
-        }
-        .accessibilityLabel("Subject, \(selection.wrappedValue)")
     }
 
     // MARK: - When
