@@ -123,7 +123,7 @@ private struct ProgressLearningPage: View {
         .toolbar(.hidden, for: .navigationBar)
         // The planner is a full screen pushed onto Progress, not a sheet.
         .navigationDestination(isPresented: $showPlanner) {
-            DayPlannerSheet(initialDay: selectedDay) { selectedDate = $0 }
+            DayPlannerView(child: child, plan: plan, day: selectedDay) { selectedDate = $0 }
         }
         .sensoryFeedback(.success, trigger: completionFeedback)
         .sensoryFeedback(.selection, trigger: selectedBucketID)
