@@ -53,6 +53,8 @@ enum Theme {
 
     static let buttonFill  = Color(hex: 0x1B1D1C)
     static let buttonText  = Color.white
+    /// Dark grey for "Download" and "Add to calendar".
+    static let charcoal    = Color(hex: 0x333238)
     static let field       = Color(hex: 0xF0F0F3)
     static let pillFill    = Color(hex: 0xF2F2F7)
     static let loadingFill = Color(hex: 0xEEEEF0)
