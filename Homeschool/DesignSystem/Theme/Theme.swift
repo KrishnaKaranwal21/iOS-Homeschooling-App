@@ -39,13 +39,15 @@ enum Theme {
 
     // MARK: Brand colours
 
-    static let lavender    = Color(hex: 0xD0C8FA)
-    static let accent      = Color(hex: 0x7457C8)
-    static let accentFill  = Color(hex: 0x7561D2)
-    static let coral       = Color(hex: 0xF0937E)
-    static let pink        = Color(hex: 0xF7C9C9)
-    static let pinkLight   = Color(hex: 0xFFF0F0)
-    static let yellow      = Color(hex: 0xFFF7B0)
+    static let lavender      = Color(hex: 0xD0C8FA)
+    static let lavenderLight = Color(hex: 0xD9D2FF)
+    static let lavenderPale  = Color(hex: 0xE6E1FF)
+    static let accent        = Color(hex: 0x7457C8)
+    static let accentFill    = Color(hex: 0x7561D2)
+    static let coral         = Color(hex: 0xF0937E)
+    static let pink          = Color(hex: 0xF7C9C9)
+    static let pinkLight     = Color(hex: 0xFFF0F0)
+    static let yellow        = Color(hex: 0xFFF7B0)
 
     // MARK: Buttons, fields and borders
 

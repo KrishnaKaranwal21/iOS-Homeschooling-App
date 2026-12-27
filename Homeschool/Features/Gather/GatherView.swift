@@ -187,7 +187,7 @@ struct GatherView: View {
                             .foregroundStyle(selected ? Theme.ink : Theme.secondary)
                             .padding(.horizontal, 16)
                             .frame(height: 36)
-                            .background(Capsule().fill(selected ? Color(hex: 0xD9D2FF) : Theme.field))
+                            .background(Capsule().fill(selected ? Theme.lavenderLight : Theme.field))
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
