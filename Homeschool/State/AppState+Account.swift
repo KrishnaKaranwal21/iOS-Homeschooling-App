@@ -163,10 +163,10 @@ extension AppState {
             !childKeys.contains(key) && !childKeys.contains(where: { key.hasPrefix("history|\($0)|") })
         }
         chats.deleteSavedChats()
-        LocalArchive.remove("events", account: eventArchiveAccount)
-        restoringEvents = true
+        LocalArchive.remove("events", account: eventsAccountKey)
+        isReplacingEvents = true
         events = MockData.events.sorted { $0.start < $1.start }
-        restoringEvents = false
+        isReplacingEvents = false
         if let email = account?.email {
             snapshots.removeValue(forKey: AccountStore.normalized(email))
             bookingsByAccount.removeValue(forKey: AccountStore.normalized(email))

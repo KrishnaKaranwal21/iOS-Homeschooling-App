@@ -224,6 +224,18 @@ enum MockData {
     /// The same, from the new key back to the old one.
     static let previousSampleKeys: [String: String] = Dictionary(movedSampleKeys.map { ($1, $0) },
                                                                  uniquingKeysWith: { first, _ in first })
+
+    static var eventsByDate: [Event] { events.sorted { $0.start < $1.start } }
+
+    /// The booking a few sample events come with, so there is something to look at. Nil for every other event.
+    static func booking(for event: Event) -> Registration? {
+        let bookedTitles = ["Mini Science Fair", "Creative Art & Craft Day", "Nature Discovery Walk"]
+        guard bookedTitles.contains(event.title) else { return nil }
+        let registrant = Registrant(parentName: "Asha Patel", email: "asha.patel@example.com", mobile: "+91 98765 43210",
+                                    childName: "Maya", childAge: "10")
+        return Registration(eventID: event.id, registrant: registrant, registeredAt: event.start, amountPaid: event.price)
+    }
+
     static let parents = [
         Parent(name: "Sara Patel", role: "Mum to Arya, 13", tags: "Space · Creative play", distanceKm: 0.8,
                about: "Finding our rhythm with art and outdoor days.",

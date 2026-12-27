@@ -1,113 +1,165 @@
 import Foundation
-import OSLog
 
-private let gatherLog = Logger(subsystem: "KK.Homeschool", category: "gather")
-
-/// Gather on the server: gatherings, bookings and questions come down; hosting, booking, cancelling, asking and
-/// answering go up. Without a server session (the on-device prototype) Gather keeps the sample events.
+/// Gather on the server. Gatherings, bookings and questions come down; hosting, booking, cancelling, asking and
+/// answering go up. When nobody is signed in to the server, Gather keeps the sample events.
 extension AppState {
-    /// Replaces the Gather list with the server's, telling the parent about new answers and new questions.
+    // MARK: - Loading
+
+    /// Replaces the Gather list with the server's, and tells the parent about new answers and new questions.
     func syncGather() async {
         guard let me = AuthService.currentUserID else { return }
         let snapshot: GatherService.Snapshot
         do {
             snapshot = try await GatherService.load()
         } catch {
-            gatherLog.error("Loading gatherings failed: \(String(describing: error), privacy: .public)")
+            AppLog.failed("Loading gatherings", error, in: .gather)
             return
         }
+
         let before = events
-        // Pictures already on this phone are kept, so they aren't downloaded again.
-        let mapped = snapshot.events.map { row in
+        let after = snapshot.events.map { row in
             var event = Self.event(from: row, me: me, snapshot: snapshot)
             if let old = before.first(where: { $0.id == row.id }) {
-                if row.coverPath != nil || old.isHostedByMe { event.coverImage = old.coverImage }
-                let wanted = Set(snapshot.photos.filter { $0.eventID == row.id }.map(\.id))
-                event.photos = old.photos.filter { wanted.contains($0.id) || (old.isHostedByMe && wanted.isEmpty) }
+                Self.keepPictures(of: old, in: &event, row: row, snapshot: snapshot)
             }
             return event
         }
-        announceChanges(from: before, to: mapped)
-        restoringEvents = true      // server data: no need to archive every change on the phone
-        events = mapped.sorted { $0.start < $1.start }
-        restoringEvents = false
-        LocalArchive.save(events, category: "events", account: eventArchiveAccount)
-        registrations = Dictionary(snapshot.bookings.filter { $0.parentID == me }.map { booking in
-            (booking.eventID, Registration(eventID: booking.eventID, registrant: booking.registrant,
-                                           registeredAt: booking.createdAt ?? .now, amountPaid: booking.amountPaid,
-                                           accompanying: booking.accompanying, places: booking.places))
-        }, uniquingKeysWith: { first, _ in first })
+        announceChanges(from: before, to: after)
+        replaceEvents(with: after.sorted { $0.start < $1.start })
+        registrations = Self.registrations(from: snapshot.bookings, me: me)
         showFriendBookings(snapshot.friendBookings)
         await loadGatherPictures(snapshot)
         syncGatheringReminders()
         syncWidgets()
     }
 
-    /// "Asha joined Clay & create" for each gathering connections booked, newest first. The sample notifications
-    /// about gatherings that aren't on the server are dropped.
+    /// This parent's own bookings, by event.
+    private static func registrations(from bookings: [GatherService.BookingRow], me: UUID) -> [Event.ID: Registration] {
+        let mine = bookings.filter { $0.parentID == me }.map { booking in
+            (booking.eventID, Registration(eventID: booking.eventID, registrant: booking.registrant,
+                                           registeredAt: booking.createdAt ?? .now, amountPaid: booking.amountPaid,
+                                           accompanying: booking.accompanying, places: booking.places))
+        }
+        return Dictionary(mine, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Notifies about new answers to this parent's questions, and new questions on events they host.
+    private func announceChanges(from before: [Event], to after: [Event]) {
+        for event in after {
+            // On an event this phone hasn't seen before, every question would look new.
+            guard let old = before.first(where: { $0.id == event.id }) else { continue }
+            for question in event.questions {
+                let previous = old.questions.first { $0.id == question.id }
+                if question.askedByMe {
+                    if let previous, !previous.isAnswered, question.isAnswered { notifyAnswer(on: event) }
+                } else if event.isHostedByMe, previous == nil {
+                    notifyNewQuestion(question, on: event)
+                }
+            }
+        }
+    }
+
+    // MARK: - Connections who booked
+
+    static let joinedSymbol = "calendar.badge.plus"
+
+    /// Shows "Asha joined Clay & create" for each gathering a connection booked, the newest first. Also drops the sample
+    /// notifications about gatherings that aren't on the server.
     func showFriendBookings(_ bookings: [GatherService.FriendBooking]) {
-        let ids = Set(events.map(\.id))
+        let eventIDs = Set(events.map(\.id))
         notifications.removeAll { item in
             switch item.action {
-            case .openEvent(let id), .openEventQuestions(let id): return !ids.contains(id)
+            case .openEvent(let id), .openEventQuestions(let id): return !eventIDs.contains(id)
             default: return false
             }
         }
         notifications.removeAll { $0.symbol == Self.joinedSymbol }
-        let grouped = Dictionary(grouping: bookings.filter { ids.contains($0.eventID) }, by: \.eventID)
-        let items = grouped.compactMap { id, group -> (Date, AppNotification)? in
-            guard let event = events.first(where: { $0.id == id }), !event.isHostedByMe else { return nil }
-            let sorted = group.sorted { $0.bookedAt > $1.bookedAt }
-            let latest = sorted[0]
-            let first = latest.parentName.split(separator: " ").first.map(String.init) ?? "A connection"
-            let who = sorted.count == 1 ? first : "\(first) and \(sorted.count - 1) other\(sorted.count == 2 ? "" : "s")"
-            let detail = event.isRegistered ? "You're going too." : "Families you know are going. You might want to join too."
-            return (latest.bookedAt, AppNotification(
-                symbol: Self.joinedSymbol, title: "\(who) joined \(event.title)", detail: detail,
-                time: Self.relativeTime(latest.bookedAt), isNew: latest.bookedAt > .now.addingTimeInterval(-86_400),
-                action: .openEvent(id)))
+
+        var joined: [(date: Date, notification: AppNotification)] = []
+        for (eventID, group) in Dictionary(grouping: bookings, by: \.eventID) {
+            guard let event = events.first(where: { $0.id == eventID }), !event.isHostedByMe,
+                  let latest = group.max(by: { $0.bookedAt < $1.bookedAt }) else { continue }
+            joined.append((latest.bookedAt, Self.joinedNotification(for: event, latest: latest, count: group.count)))
         }
-        // Keep the newest at the top, among the other notifications.
-        for (_, item) in items.sorted(by: { $0.0 < $1.0 }) { addNotification(item) }
+        // Each one is added at the top, so the newest has to come last.
+        for item in joined.sorted(by: { $0.date < $1.date }) { addNotification(item.notification) }
     }
 
-    static let joinedSymbol = "calendar.badge.plus"
+    private static func joinedNotification(for event: Event, latest: GatherService.FriendBooking,
+                                           count: Int) -> AppNotification {
+        let firstName = latest.parentName.split(separator: " ").first.map(String.init) ?? "A connection"
+        let who: String
+        switch count {
+        case 1: who = firstName
+        case 2: who = "\(firstName) and 1 other"
+        default: who = "\(firstName) and \(count - 1) others"
+        }
+        let yesterday = Date.now.addingTimeInterval(-86_400)
+        return AppNotification(
+            symbol: joinedSymbol, title: "\(who) joined \(event.title)",
+            detail: event.isRegistered ? "You're going too." : "Families you know are going. You might want to join too.",
+            time: relativeTime(latest.bookedAt), isNew: latest.bookedAt > yesterday, action: .openEvent(event.id))
+    }
 
+    /// "Just now" for the last minute, then "5 minutes ago" and so on.
     static func relativeTime(_ date: Date) -> String {
+        guard date <= .now.addingTimeInterval(-60) else { return "Just now" }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
-        return date > .now.addingTimeInterval(-60) ? "Just now" : formatter.localizedString(for: date, relativeTo: .now)
+        return formatter.localizedString(for: date, relativeTo: .now)
     }
 
-    /// Downloads covers and gallery photos this phone doesn't have yet (from the cache when it can).
-    func loadGatherPictures(_ snapshot: GatherService.Snapshot) async {
+    // MARK: - Pictures
+
+    /// Keeps the pictures this phone already has, so they aren't downloaded again. The host's own pictures also stay
+    /// while the server doesn't have them yet.
+    private static func keepPictures(of old: Event, in event: inout Event, row: GatherService.EventRow,
+                                     snapshot: GatherService.Snapshot) {
+        if row.coverPath != nil || old.isHostedByMe { event.coverImage = old.coverImage }
+        let photoIDs = Set(snapshot.photos.filter { $0.eventID == row.id }.map(\.id))
+        event.photos = old.photos.filter { photoIDs.contains($0.id) || (old.isHostedByMe && photoIDs.isEmpty) }
+    }
+
+    /// Downloads the covers and photos this phone doesn't have yet.
+    private func loadGatherPictures(_ snapshot: GatherService.Snapshot) async {
         for row in snapshot.events {
-            if let path = row.coverPath, events.first(where: { $0.id == row.id })?.coverImage == nil,
-               let data = await GatherService.picture(path), let image = PickedImage(data: data),
-               let index = events.firstIndex(where: { $0.id == row.id }) {
-                events[index].coverImage = image
-            }
-            for photo in snapshot.photos where photo.eventID == row.id {
-                guard let event = events.first(where: { $0.id == row.id }),
-                      !event.photos.contains(where: { $0.id == photo.id }),
-                      let data = await GatherService.picture(photo.path), var image = PickedImage(data: data),
-                      let index = events.firstIndex(where: { $0.id == row.id }) else { continue }
-                image.id = photo.id
-                events[index].photos.append(image)
-            }
+            await loadCover(for: row)
+            for photo in snapshot.photos where photo.eventID == row.id { await loadPhoto(photo) }
         }
     }
 
-    /// Adds a photo to a gathering's gallery; on the server too when signed in.
+    private func loadCover(for row: GatherService.EventRow) async {
+        guard let path = row.coverPath, events.first(where: { $0.id == row.id })?.coverImage == nil,
+              let data = await GatherService.picture(path), let image = PickedImage(data: data),
+              // Looked up after the download, because the list can change while waiting.
+              let index = events.firstIndex(where: { $0.id == row.id }) else { return }
+        events[index].coverImage = image
+    }
+
+    private func loadPhoto(_ photo: GatherService.PhotoRow) async {
+        guard let event = events.first(where: { $0.id == photo.eventID }),
+              !event.photos.contains(where: { $0.id == photo.id }),
+              let data = await GatherService.picture(photo.path), var image = PickedImage(data: data),
+              let index = events.firstIndex(where: { $0.id == photo.eventID }) else { return }
+        image.id = photo.id
+        events[index].photos.append(image)
+    }
+
+    /// Adds a photo to a gathering's gallery, on the server too when signed in.
     func addGatherPhoto(_ photo: PickedImage, to eventID: Event.ID) {
         guard let index = events.firstIndex(where: { $0.id == eventID }) else { return }
         events[index].photos.append(photo)
         guard AuthService.currentUserID != nil else { return }
         Task {
-            do { try await GatherService.addPhoto(photo.data, id: photo.id, to: eventID) }
-            catch { print("Learnook gather: photo upload failed: \(error)") }
+            do {
+                try await GatherService.addPhoto(photo.data, id: photo.id, to: eventID)
+            } catch {
+                AppLog.failed("Photo upload", error, in: .gather)
+            }
         }
     }
+
+    // MARK: - Between the app's events and the server's
 
     /// A server gathering as the app's `Event`.
     static func event(from row: GatherService.EventRow, me: UUID, snapshot: GatherService.Snapshot) -> Event {
@@ -124,17 +176,19 @@ extension AppState {
         event.faqs = row.faqs
         event.price = row.price
         event.coverName = row.coverName
-        if let lat = row.latitude, let lon = row.longitude { event.venueCoordinate = EventCoordinate(latitude: lat, longitude: lon) }
+        if let latitude = row.latitude, let longitude = row.longitude {
+            event.venueCoordinate = EventCoordinate(latitude: latitude, longitude: longitude)
+        }
         event.isHostedByMe = row.hostID == me
         event.isRegistered = snapshot.bookings.contains { $0.eventID == row.id && $0.parentID == me }
         event.registeredCount = snapshot.counts[row.id] ?? 0
-        event.questions = snapshot.questions.filter { $0.eventID == row.id }.map { q in
-            var question = EventQuestion(asker: q.askerName.isEmpty ? "A parent" : q.askerName, text: q.question,
-                                         date: q.createdAt ?? .now, answer: q.answer, askedByMe: q.askerID == me)
-            question.id = q.id
-            return question
-        }
+        event.questions = snapshot.questions.filter { $0.eventID == row.id }.map { question(from: $0, me: me) }
         return event
+    }
+
+    private static func question(from row: GatherService.QuestionRow, me: UUID) -> EventQuestion {
+        EventQuestion(id: row.id, asker: row.askerName.isEmpty ? "A parent" : row.askerName, text: row.question,
+                      date: row.createdAt ?? .now, answer: row.answer, askedByMe: row.askerID == me)
     }
 
     /// The app's `Event` as a server row, for hosting.
@@ -147,26 +201,5 @@ extension AppState {
             longitude: event.venueCoordinate?.longitude, ages: event.ages,
             parentPresence: "\(event.parentPresence)", about: event.about, faqs: event.faqs, price: event.price,
             symbol: event.symbol, coverName: event.coverName)
-    }
-
-    /// New answers to this parent's questions, and new questions on events they host, after the first load.
-    private func announceChanges(from before: [Event], to after: [Event]) {
-        guard !before.isEmpty else { return }
-        for event in after {
-            guard let old = before.first(where: { $0.id == event.id }) else { continue }
-            for question in event.questions {
-                let previous = old.questions.first { $0.id == question.id }
-                if question.askedByMe, question.isAnswered, previous.map({ !$0.isAnswered }) ?? false {
-                    addNotification(AppNotification(symbol: "checkmark.bubble", title: "\(event.host) answered your question",
-                                                    detail: "About “\(event.title)”", time: "Just now", isNew: true,
-                                                    action: .openEventQuestions(event.id)))
-                } else if event.isHostedByMe, previous == nil, !question.askedByMe {
-                    addNotification(AppNotification(symbol: "bubble.left.and.text.bubble.right",
-                                                    title: "New question on \(event.title)",
-                                                    detail: "\(question.asker): “\(question.text)”", time: "Just now",
-                                                    isNew: true, action: .openEventQuestions(event.id)))
-                }
-            }
-        }
     }
 }

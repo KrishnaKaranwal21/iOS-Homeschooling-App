@@ -41,9 +41,9 @@ final class AppState {
     let generatedText = GeneratedTextStore()
 
     /// True while saved events load, so `events.didSet` does not write them straight back.
-    @ObservationIgnored var restoringEvents = true
+    @ObservationIgnored var isReplacingEvents = true
 
-    @ObservationIgnored var eventArchiveAccount = "local-family"
+    @ObservationIgnored var eventsAccountKey = "local-family"
 
     var account: Account? = AccountStore.current
 
@@ -72,8 +72,8 @@ final class AppState {
 
     var events: [Event] = MockData.events.sorted { $0.start < $1.start } {
         didSet {
-            guard !restoringEvents else { return }
-            LocalArchive.save(events, category: "events", account: eventArchiveAccount)
+            guard !isReplacingEvents else { return }
+            LocalArchive.save(events, category: "events", account: eventsAccountKey)
             syncGatheringReminders()
             syncWidgets()
         }

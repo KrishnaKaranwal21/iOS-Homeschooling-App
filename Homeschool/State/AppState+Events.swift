@@ -1,115 +1,29 @@
-import SwiftUI
+import Foundation
 
-/// Gather events: the catalogue, registrations, bookings and bookmarks.
+/// Gather events: the list, hosting new ones, saved events and reminders.
 extension AppState {
-    /// Loads this account's saved events (or the sample catalogue) and re-links the sample notifications to the
-    /// restored event ids.
+    // MARK: - The list of events
+
+    /// Loads this account's events, or the sample ones the first time.
     func restoreEvents() {
-        restoringEvents = true
-
-        eventArchiveAccount = account.map {
-            AccountStore.normalized($0.email)
-        } ?? "local-family"
-
-        let mockEvents = MockData.events.sorted { $0.start < $1.start }
-
-        let savedEvents = LocalArchive.load(
-            [Event].self,
-            category: "events",
-            account: eventArchiveAccount
-        ) ?? mockEvents
-
-        events = Self.movingPastSamples(savedEvents, catalogue: mockEvents).map { savedEvent in
-            var updatedEvent = savedEvent
-
-            if savedEvent.title == "Pond Life Walk",
-               let mockEvent = mockEvents.first(where: {
-                   $0.storageKey == savedEvent.storageKey
-               }) {
-                updatedEvent.coverName = mockEvent.coverName
-            }
-
-            return updatedEvent
-        }
-
-        restoringEvents = false
-
-        // Persist the updated cover without resetting other event data.
-        LocalArchive.save(
-            events,
-            category: "events",
-            account: eventArchiveAccount
-        )
-
-        notifications = MockData.notifications.map { notification in
-            var item = notification
-
-            switch item.action {
-            case .openEvent(let id), .openEventQuestions(let id):
-                if let old = MockData.events.first(where: { $0.id == id }),
-                   let restored = events.first(where: {
-                       $0.storageKey == old.storageKey
-                   }) {
-                    if case .openEventQuestions = item.action {
-                        item.action = .openEventQuestions(restored.id)
-                    } else {
-                        item.action = .openEvent(restored.id)
-                    }
-                }
-            default:
-                break
-            }
-
-            return item
-        }
+        eventsAccountKey = AccountStore.contentKey(for: account)
+        let samples = MockData.eventsByDate
+        let saved = LocalArchive.load([Event].self, category: "events", account: eventsAccountKey) ?? samples
+        let moved = Self.movingPastSamples(saved, catalogue: samples)
+        replaceEvents(with: moved.map { Self.withNewCover($0, samples: samples) })
+        notifications = MockData.notifications.map(pointingToSavedEvent)
     }
 
-    /// Reschedules reminders for the events the family registered for or saved.
-    func syncGatheringReminders() {
-        gatheringReminders.sync(events: events.filter { $0.isRegistered || bookmarkedKeys.contains($0.storageKey) },
-                                enabled: preferences.notifyGatherings && stage == .main)
+    /// Replaces the whole list and saves it once, instead of after every change.
+    func replaceEvents(with newEvents: [Event]) {
+        isReplacingEvents = true
+        events = newEvents
+        isReplacingEvents = false
+        saveEvents()
     }
 
-    /// Creates a local event booking, updates its attending flag, and persists registrant and booking data; no
-    /// payment gateway is called.
-    func register(_ event: Event, as registrant: Registrant, accompanying: Bool = true, places: Int = 1) {
-        guard let index = events.firstIndex(where: { $0.id == event.id }) else { return }
-        guard registrations[event.id] == nil else { return }
-        events[index].updateRegistration(true)
-        registrations[event.id] = Registration(eventID: event.id, registrant: registrant,
-                                               registeredAt: .now,
-                                               amountPaid: event.price.map { $0 * places },
-                                               accompanying: accompanying, places: places)
-
-        savedRegistrant = registrant
-        storedRegistrant = Self.encode(registrant)
-        saveBookings()
-        if let me = AuthService.currentUserID {
-            let booking = GatherService.BookingRow(id: UUID(), eventID: event.id, parentID: me, registrant: registrant,
-                                                   places: places, accompanying: accompanying,
-                                                   amountPaid: event.price.map { $0 * places }, createdAt: nil)
-            Task { do { try await GatherService.book(booking) } catch { print("Learnook gather: booking failed: \(error)") } }
-        }
-    }
-
-    /// Free registrations can be cancelled at any time. Paid ones cannot, and are not refunded.
-    func canCancel(_ event: Event) -> Bool {
-        guard event.isRegistered else { return false }
-        return !(registrations[event.id]?.isPaid ?? !event.isFree)
-    }
-
-    /// Removes an eligible free booking, updates the event count, and saves the changed booking collection.
-    @discardableResult
-    func cancelRegistration(for event: Event) -> Bool {
-        guard canCancel(event),
-              let index = events.firstIndex(where: { $0.id == event.id }), events[index].isRegistered else { return false }
-        events[index].updateRegistration(false)
-        registrations[event.id] = nil
-        saveBookings()
-        if AuthService.currentUserID != nil {
-            Task { try? await GatherService.cancelBooking(eventID: event.id) }
-        }
-        return true
+    func saveEvents() {
+        LocalArchive.save(events, category: "events", account: eventsAccountKey)
     }
 
     /// Saved copies of sample gatherings from before they moved (`MockData.sampleMoveDays`) take the new dates.
@@ -125,114 +39,89 @@ extension AppState {
         }
     }
 
-    /// Bookmarks saved before the sample gatherings moved, on the new keys.
-    static func movingSampleKeys(_ keys: Set<String>) -> Set<String> {
-        Set(keys.map { MockData.movedSampleKeys[$0] ?? $0 })
+    /// One sample gathering got a different cover after the first version of the app.
+    private static func withNewCover(_ event: Event, samples: [Event]) -> Event {
+        guard event.title == "Pond Life Walk",
+              let sample = samples.first(where: { $0.storageKey == event.storageKey }) else { return event }
+        var updated = event
+        updated.coverName = sample.coverName
+        return updated
     }
 
-    /// Derives the account namespace used to separate locally stored event bookings.
-    var bookingAccountKey: String {
-        account.map { AccountStore.normalized($0.email) } ?? "local-family"
-    }
-
-    /// Exposes the encoded account-to-event booking map through a typed computed property.
-    var bookingsByAccount: [String: [String: Registration]] {
-        get { Self.decode([String: [String: Registration]].self, from: storedBookings) ?? [:] }
-        set { storedBookings = Self.encode(newValue) }
-    }
-
-    /// Stores current event bookings under stable event keys and the active account while retaining out-of-
-    /// catalogue bookings.
-    func saveBookings() {
-        // Retain bookings for events outside the current catalog as well.
-        var saved = bookingsByAccount[bookingAccountKey] ?? [:]
-        for event in events {
-            // Stores or removes the event booking using its stable title-and-start key rather than its regenerated
-            // UUID.
-            saved[event.storageKey] = registrations[event.id]
+    /// The sample notifications name events by id, and saved events keep the id from the launch that saved them.
+    private func pointingToSavedEvent(_ notification: AppNotification) -> AppNotification {
+        var updated = notification
+        switch notification.action {
+        case .openEvent(let id): updated.action = .openEvent(savedID(ofSample: id))
+        case .openEventQuestions(let id): updated.action = .openEventQuestions(savedID(ofSample: id))
+        default: break
         }
-        bookingsByAccount[bookingAccountKey] = saved
+        return updated
     }
 
-    /// Loads this account's bookings and marks the matching events as registered. New accounts get sample
-    /// bookings on the demo events.
-    func restoreBookings() {
-        registrations = [:]
-
-        let saved = bookingsByAccount[bookingAccountKey] ?? [:]
-
-        let demoEventTitles: Set<String> = [
-            "Mini Science Fair",
-            "Creative Art & Craft Day",
-            "Nature Discovery Walk"
-        ]
-
-        let sampleRegistrant = Registrant(
-            parentName: "Asha Patel",
-            email: "asha.patel@example.com",
-            mobile: "+91 98765 43210",
-            childName: "Maya",
-            childAge: "10",
-            notes: ""
-        )
-        for index in events.indices {
-            let event = events[index]
-            // A booking saved before the sample gatherings moved is still under the old date's key.
-            if var booking = saved[event.storageKey] ?? MockData.previousSampleKeys[event.storageKey].flatMap({ saved[$0] }) {
-                booking = booking.forEvent(event.id)
-                registrations[event.id] = booking
-                events[index].updateRegistration(true)
-            } else if demoEventTitles.contains(event.title) {
-                let booking = Registration(
-                    eventID: event.id,
-                    registrant: sampleRegistrant,
-                    registeredAt: event.start,
-                    amountPaid: event.price
-                )
-                registrations[event.id] = booking
-                events[index].updateRegistration(true)
-            } else {
-                events[index].updateRegistration(false)
-            }
-        }
-        saveBookings()
+    private func savedID(ofSample id: Event.ID) -> Event.ID {
+        guard let sample = MockData.events.first(where: { $0.id == id }),
+              let saved = events.first(where: { $0.storageKey == sample.storageKey }) else { return id }
+        return saved.id
     }
 
-    /// Adds a hosted or supplied event to the local Gather catalogue and preserves chronological ordering.
+    // MARK: - Hosting
+
+    /// Adds an event to Gather, in date order. An event this parent hosts also goes to the server.
     func add(_ event: Event) {
-        events.append(event)
-        events.sort { $0.start < $1.start }
-        if let me = AuthService.currentUserID, event.isHostedByMe {
-            let row = Self.row(from: event, host: me)
-            let cover = event.coverImage?.data
-            Task {
-                do {
-                    try await GatherService.host(row)
-                    if let cover { try await GatherService.uploadCover(cover, for: row.id) }
-                } catch { print("Learnook gather: hosting failed: \(error)") }
-            }
-            return
+        events = (events + [event]).sorted { $0.start < $1.start }
+        guard event.isHostedByMe else { return }
+        if let me = AuthService.currentUserID {
+            publish(event, host: me)
+        } else {
+            simulateIncomingQuestion(for: event.id)
         }
-        // PROTOTYPE ONLY: a family asks the new host a question a little later.
-        if event.isHostedByMe { simulateIncomingQuestion(for: event.id) }
     }
 
-    /// Derives the saved-event list from the current catalogue and bookmark set instead of storing duplicate event
-    /// objects.
+    private func publish(_ event: Event, host: UUID) {
+        let row = Self.row(from: event, host: host)
+        let cover = event.coverImage?.data
+        Task {
+            do {
+                try await GatherService.host(row)
+                if let cover { try await GatherService.uploadCover(cover, for: row.id) }
+            } catch {
+                AppLog.failed("Hosting", error, in: .gather)
+            }
+        }
+    }
+
+    // MARK: - Saved events and reminders
+
     var savedEvents: [Event] {
         events.filter { isBookmarked($0) }
     }
 
-    /// Checks a stable event key against the shared saved-event set.
     func isBookmarked(_ event: Event) -> Bool {
         bookmarkedKeys.contains(event.storageKey)
     }
 
-    /// Adds or removes the stable event key and saves the sorted bookmark keys for future launches.
     func toggleBookmark(_ event: Event) {
-        if !bookmarkedKeys.insert(event.storageKey).inserted {
+        if isBookmarked(event) {
             bookmarkedKeys.remove(event.storageKey)
+        } else {
+            bookmarkedKeys.insert(event.storageKey)
         }
         storedBookmarks = Self.encode(bookmarkedKeys.sorted())
+    }
+
+    /// Reads saved bookmarks. The ones from before the sample gatherings moved get the new keys.
+    static func bookmarks(from data: Data) -> Set<String> {
+        movingSampleKeys(Set(decode([String].self, from: data) ?? []))
+    }
+
+    static func movingSampleKeys(_ keys: Set<String>) -> Set<String> {
+        Set(keys.map { MockData.movedSampleKeys[$0] ?? $0 })
+    }
+
+    /// Schedules reminders again for the events the family booked or saved.
+    func syncGatheringReminders() {
+        gatheringReminders.sync(events: events.filter { $0.isRegistered || isBookmarked($0) },
+                                enabled: preferences.notifyGatherings && stage == .main)
     }
 }

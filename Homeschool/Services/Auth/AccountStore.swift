@@ -76,11 +76,18 @@ enum AccountStore {
         select(nil)
     }
 
-    /// Pure string clean-up with no shared state, so it is safe to call from any isolation context.
-    /// (The project defaults every type to the main actor, which made this helper main-actor-only.)
+    /// The same spelling of an email everywhere, so one account is never saved twice.
     nonisolated static func normalized(_ email: String) -> String {
-        email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        email.trimmed.lowercased()
     }
+
+    /// The name an account's events, chats and bookings are saved under.
+    static func contentKey(for account: Account?) -> String {
+        account.map { normalized($0.email) } ?? noAccountKey
+    }
+
+    /// The name used for content made without an account.
+    static let noAccountKey = "local-family"
 
     static func exists(_ email: String) -> Bool {
         all[normalized(email)] != nil
