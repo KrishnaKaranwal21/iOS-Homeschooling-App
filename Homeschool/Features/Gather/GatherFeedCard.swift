@@ -55,7 +55,7 @@ struct GatherFeedCard: View {
                         .foregroundStyle(Theme.ink).lineLimit(2, reservesSpace: sizeClass == .regular)
                         .multilineTextAlignment(.leading)
                     HStack(spacing: 7) {
-                        Text(event.feedDateText())
+                        Text(event.feedDateText)
                             .scaledFont(12, maxScale: 1.35).foregroundStyle(Theme.secondary)
                             .lineLimit(1).minimumScaleFactor(0.85)
                         EventModeBadge(mode: event.mode)
