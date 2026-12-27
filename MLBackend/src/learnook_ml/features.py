@@ -1,12 +1,12 @@
-"""Event log to training rows.
+"""Turns a learning event log into training rows.
 
-One row per planned task that has an outcome. Its features are what the app knows on the morning of the task's day:
-the learner profile from every event before that midnight (`learner_profile.py`, a copy of the Swift type) plus the
-task and its day. Labels: `completed` (1 or 0) and, when the family said how long it took, `pace` (time taken ÷
-planned time, from the quick answer).
+There is one row for every planned task whose outcome is known. Its features are what the app knows on the morning of
+the task's day: the learner profile from every event before that midnight (`learner_profile.py`), plus the task and its
+day. The answers to learn are `completed` (1 or 0) and, when the family said how long the task took, `pace` (time taken
+÷ planned time).
 
-FEATURE_NAMES and their order are the Core ML model's input contract. The app builds the same inputs in
-`Homeschool/Services/Planning/LearnerFeatures.swift`; change both together.
+FEATURE_NAMES and their order are the contract with the app, which builds the same inputs in
+`Homeschool/Services/Planning/LearnerFeatures.swift`. Change both together.
 
 Usage: python -m learnook_ml.features [--data data/sim] [--out data/rows.csv]
 """
@@ -14,11 +14,11 @@ Usage: python -m learnook_ml.features [--data data/sim] [--out data/rows.csv]
 import argparse
 import csv
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from .config import PACE_RATIO
-from .learner_profile import DAY_NAMES, TaskTracker, in_time_order, parse_day
+from .learner_profile import DAY_NAMES, LearnerProfile, TaskHistory, TaskTracker, in_time_order, parse_day, parse_time
 
 FEATURE_NAMES = (
     "plannedMinutes",       # the task's planned minutes
@@ -34,22 +34,16 @@ FEATURE_NAMES = (
     "subjectHardShare",     # LearnerProfile.hardShare(subject:)
     "resolvedTasks",        # LearnerProfile.resolvedTasks
     "daysUntilExam",        # days to the exam date, NO_EXAM_DAYS when there is none
-    "isRevision",           # 1 for a revision of a finished topic (taskType "revision"), else 0
+    "isRevision",           # 1 for a revision of a finished topic, else 0
 )
 
 #: Stands for "no exam date" and caps far-away dates.
 NO_EXAM_DAYS = 365
 
 
-def days_until_exam(exam_date: str | None, day: date) -> int:
-    exam = parse_day(exam_date) if exam_date else None
-    if exam is None:
-        return NO_EXAM_DAYS
-    return min(NO_EXAM_DAYS, max(0, (exam - day).days))
-
-
-def task_features(profile, subject: str, day: date, planned_minutes: int, help_minutes: int,
+def task_features(profile: LearnerProfile, subject: str, day: date, planned_minutes: int, help_minutes: int,
                   day_tasks: int, day_minutes: int, exam_date: str | None, is_revision: bool = False) -> list:
+    """The model's inputs for one task, in the order of FEATURE_NAMES."""
     weekday = day.weekday()
     return [
         float(planned_minutes),
@@ -65,77 +59,72 @@ def task_features(profile, subject: str, day: date, planned_minutes: int, help_m
         profile.hard_share(subject),
         float(profile.resolved_tasks),
         float(days_until_exam(exam_date, day)),
-        1.0 if is_revision else 0.0,
+        float(is_revision),
     ]
 
 
+def days_until_exam(exam_date: str | None, day: date) -> int:
+    exam = parse_day(exam_date or "")
+    if exam is None:
+        return NO_EXAM_DAYS
+    return min(NO_EXAM_DAYS, max(0, (exam - day).days))
+
+
 def time_zone(offset: str) -> timezone:
-    """"+05:30" → a fixed-offset time zone."""
-    sign = -1 if offset.startswith("-") else 1
-    hours, minutes = offset.lstrip("+-").split(":")
-    return timezone(sign * timedelta(hours=int(hours), minutes=int(minutes)))
+    """The time zone for an offset like "+05:30"."""
+    return datetime.strptime(offset, "%z").tzinfo
 
 
 def rows_from_log(events: list, child: dict) -> list:
-    """Training rows for one child. `child` carries `id`, `timeZone` ("+05:30") and an optional `examDate`."""
-    tz = time_zone(child.get("timeZone", "+05:30"))
-    ordered = in_time_order(events)
-    if not ordered:
-        return []
-
-    final = TaskTracker()
-    help_minutes: dict[str, int] = {}
-    task_type: dict[str, str] = {}
-    for event in ordered:
-        final.apply(event, tz)
-        if event.get("helpMinutes") is not None and event["kind"] == "planned":
-            help_minutes[event["taskID"]] = event["helpMinutes"]
-        if event.get("taskType") and event["kind"] == "planned":
-            task_type[event["taskID"]] = event["taskType"]
-    last_day = max(datetime.fromisoformat(e["occurredAt"]).astimezone(tz).date() for e in ordered)
-
-    # A task has an outcome when it was finished, removed, or its day passed before the log ends.
-    by_day: dict[str, list] = {}
-    for task_id, task in final.tasks.items():
-        if task.is_withdrawn and task.completed_at is None:
-            continue
-        if task.completed_at is None and not task.is_removed and task.scheduled_day >= last_day.isoformat():
-            continue
-        by_day.setdefault(task.scheduled_day, []).append((task_id, task))
-
-    rows = []
+    """Training rows for one child. `child` has an `id`, a `timeZone` ("+05:30") and maybe an `examDate`."""
+    zone = time_zone(child.get("timeZone", "+05:30"))
+    events = in_time_order(events)
     tracker = TaskTracker()
-    position = 0
-    for day_text in sorted(by_day):
-        day = parse_day(day_text)
-        if day is None:
-            continue
-        morning = datetime(day.year, day.month, day.day, tzinfo=tz)
-        while position < len(ordered) and datetime.fromisoformat(ordered[position]["occurredAt"]) < morning:
-            tracker.apply(ordered[position], tz)
-            position += 1
+    replayed = 0
+    rows = []
+    for day, tasks in tasks_by_day(events, zone):
+        # Everything that happened before this day, and nothing later.
+        morning = datetime(day.year, day.month, day.day, tzinfo=zone)
+        while replayed < len(events) and parse_time(events[replayed]) < morning:
+            tracker.apply(events[replayed], zone)
+            replayed += 1
         profile = tracker.profile(morning)
-        tasks = sorted(by_day[day_text], key=lambda item: item[0])
-        day_minutes = sum(task.minutes for _, task in tasks)
-        for task_id, task in tasks:
-            features = task_features(profile, task.subject, day, task.minutes, help_minutes.get(task_id, 0),
-                                     len(tasks), day_minutes, child.get("examDate"),
-                                     task_type.get(task_id) == "revision")
-            completed = task.completed_at is not None
-            pace = PACE_RATIO[task.time_taken] if completed and task.time_taken else None
-            rows.append({"childID": child["id"], "taskID": task_id, "day": day_text,
+        day_minutes = sum(task.minutes for task in tasks.values())
+        for task_id, task in sorted(tasks.items()):
+            features = task_features(profile, task.subject, day, task.minutes, task.help_minutes,
+                                     len(tasks), day_minutes, child.get("examDate"), task.task_type == "revision")
+            has_pace = task.completed_at is not None and task.time_taken is not None
+            rows.append({"childID": child["id"], "taskID": task_id, "day": day.isoformat(),
                          **dict(zip(FEATURE_NAMES, features)),
-                         "completed": int(completed), "pace": "" if pace is None else pace})
+                         "completed": int(task.completed_at is not None),
+                         "pace": PACE_RATIO[task.time_taken] if has_pace else ""})
     return rows
 
 
+def tasks_by_day(events: list, zone: timezone) -> list[tuple[date, dict[str, TaskHistory]]]:
+    """Every task whose outcome is known at the end of the log, by the day it was planned for, oldest day first."""
+    if not events:
+        return []
+    tracker = TaskTracker()
+    for event in events:
+        tracker.apply(event, zone)
+    last_day = parse_time(events[-1]).astimezone(zone).date().isoformat()
+
+    days: dict[str, dict[str, TaskHistory]] = {}
+    for task_id, task in tracker.tasks.items():
+        if task.has_outcome(last_day):
+            days.setdefault(task.scheduled_day, {})[task_id] = task
+    return [(parse_day(text), days[text]) for text in sorted(days) if parse_day(text) is not None]
+
+
 def load_simulation(folder: Path) -> tuple[list, dict]:
+    """The children, and the events of each child by the child's ID."""
     children = json.loads((folder / "children.json").read_text(encoding="utf-8"))
     events: dict[str, list] = {child["id"]: [] for child in children}
     with (folder / "events.jsonl").open(encoding="utf-8") as lines:
         for line in lines:
             event = json.loads(line)
-            events.setdefault(event["childID"], []).append(event)
+            events[event["childID"]].append(event)
     return children, events
 
 
@@ -145,15 +134,14 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("data/rows.csv"))
     args = parser.parse_args()
     children, events = load_simulation(args.data)
-    columns = ["childID", "taskID", "day", *FEATURE_NAMES, "completed", "pace"]
     count = 0
     with args.out.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=columns)
+        writer = csv.DictWriter(file, fieldnames=["childID", "taskID", "day", *FEATURE_NAMES, "completed", "pace"])
         writer.writeheader()
         for child in children:
-            for row in rows_from_log(events[child["id"]], child):
-                writer.writerow(row)
-                count += 1
+            rows = rows_from_log(events[child["id"]], child)
+            writer.writerows(rows)
+            count += len(rows)
     print(f"{count} rows from {len(children)} children → {args.out}")
 
 
