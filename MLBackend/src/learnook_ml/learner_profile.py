@@ -16,7 +16,7 @@ from . import config
 from .syllabus import subject_key
 
 DAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-PACE_RATIO = dict(config.LIMITS.pace_ratio)
+PACE_RATIO = config.PACE_RATIO
 
 
 def parse_time(value: str) -> datetime:
@@ -157,14 +157,14 @@ class LearnerProfile:
             if parsed is None:
                 return 0.0
             age = (today - parsed).days
-            return 0.5 ** (max(0, age) / config.DATA.half_life_days)
+            return 0.5 ** (max(0, age) / config.HALF_LIFE_DAYS)
 
         def stats(subject: str) -> SubjectStats:
             return self.subjects.setdefault(subject_key(subject), SubjectStats())
 
         def note_recent(day: str, success: bool) -> None:
             parsed = parse_day(day)
-            if parsed is not None and 1 <= (today - parsed).days <= config.DATA.recent_days:
+            if parsed is not None and 1 <= (today - parsed).days <= config.RECENT_DAYS:
                 recent[0 if success else 1] += 1
 
         by_date: dict[str, list] = {}
@@ -231,8 +231,8 @@ class LearnerProfile:
 
     @property
     def has_enough_history(self) -> bool:
-        return self.resolved_tasks >= config.DATA.min_resolved_tasks and \
-            self.history_days >= config.DATA.cold_start_weeks * 7
+        return self.resolved_tasks >= config.MIN_RESOLVED_TASKS and \
+            self.history_days >= config.MIN_HISTORY_DAYS
 
     @property
     def overall_completion(self) -> float:

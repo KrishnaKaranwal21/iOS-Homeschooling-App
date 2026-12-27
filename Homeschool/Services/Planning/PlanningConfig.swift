@@ -1,7 +1,7 @@
 import Foundation
 
 /// Starting values for the adaptive planner, to be tuned on pilot data.
-/// They mirror `MLBackend/src/learnook_ml/config.py`; change both together.
+/// `MLBackend/src/learnook_ml/config.py` repeats the ones that training needs; change both together.
 enum PlanningConfig {
     /// Evidence loses half its weight every three weeks.
     static let halfLifeDays = 21.0
