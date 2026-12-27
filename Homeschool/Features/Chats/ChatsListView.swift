@@ -4,7 +4,6 @@ import LocalAuthentication
 /// All conversations: search, filter chips and a swipeable list.
 struct ChatsListView: View {
     @Environment(AppState.self) private var state
-    @Environment(\.openTab) private var openTab
 
     @State private var query = ""
     @State private var showLabelEditor = false
@@ -20,7 +19,6 @@ struct ChatsListView: View {
     @State private var showLocked = false
 
     private let accent = Color(hex: 0xD9D2FF)
-    private let unreadTime = Color(hex: 0x5B6B2F)
 
     private var selectedLabel: ChatLabel { state.chats.selectedLabel }
 
@@ -371,95 +369,16 @@ struct ChatsListView: View {
         Button {
             openID = thread.id
         } label: {
-            HStack(spacing: 14) {
-                ChatAvatar(thread: thread, size: 56)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(thread.title)
-                            .scaledFont(17, weight: thread.hasUnread ? .semibold : .regular, maxScale: 1.2)
-                            .foregroundStyle(Theme.ink)
-                            .lineLimit(1)
-                        if thread.isFavourite {
-                            Image(systemName: "star.fill")
-                                .scaledFont(11)
-                                .foregroundStyle(Theme.tabIconInactive)
-                        }
-                        ForEach(labelColors(for: thread), id: \.self) { color in
-                            Circle().fill(color).frame(width: 9, height: 9)
-                                .overlay(Circle().stroke(Theme.ink.opacity(0.12), lineWidth: 0.5))
-                        }
-                    }
-                    HStack(spacing: 5) {
-                        if let last = thread.messages.last, last.isMine {
-                            ReadTicks(status: last.status)
-                        }
-                        Text(thread.preview)
-                            .scaledFont(15, maxScale: 1.2)
-                            .foregroundStyle(Theme.secondary)
-                            .lineLimit(1)
-                    }
-                }
-
-                Spacer(minLength: 6)
-
-                VStack(alignment: .trailing, spacing: 6) {
-                    // A new chat has no messages, so no time to show yet.
-                    if !thread.messages.isEmpty {
-                        Text(ChatFormat.listTime(thread.lastDate))
-                            .scaledFont(13, maxScale: 1.2)
-                            .foregroundStyle(thread.hasUnread && !thread.isMuted ? unreadTime : Theme.secondary)
-                    }
-                    HStack(spacing: 6) {
-                        if thread.isPinned {
-                            Image(systemName: "pin.fill")
-                                .scaledFont(12)
-                                .foregroundStyle(Theme.secondary)
-                        }
-                        if thread.isMuted {
-                            Image(systemName: "bell.slash")
-                                .scaledFont(14)
-                                .foregroundStyle(Theme.secondary)
-                        }
-                        if thread.hasUnread {
-                            unreadBadge(thread)
-                        }
-                    }
-                    .frame(height: 24)
-                }
-            }
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
+            ChatRow(thread: thread)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Opens the conversation")
     }
 
-    private func labelColors(for thread: ChatThread) -> [Color] {
-        state.chats.customLabels
-            .filter { thread.labelIDs.contains($0.id) }
-            .prefix(3)
-            .map(\.color)
-    }
-
-    @ViewBuilder
-    private func unreadBadge(_ thread: ChatThread) -> some View {
-        if thread.unreadCount > 0 {
-            Text("\(thread.unreadCount)")
-                .scaledFont(13, weight: .semibold, maxScale: 1.1)
-                .foregroundStyle(Theme.ink)
-                .frame(minWidth: 24, minHeight: 24)
-                .padding(.horizontal, thread.unreadCount > 9 ? 4 : 0)
-                .background(Capsule().fill(thread.isMuted ? Theme.dotInactive : accent))
-        } else {
-            Circle().fill(accent).frame(width: 14, height: 14)
-        }
-    }
-
     @ViewBuilder private var emptyState: some View {
         if state.chats.threads.isEmpty {
-            welcomeCallout
+            ChatsWelcomeCard { showNewChat = true }
         } else {
             VStack(spacing: 10) {
                 Spacer()
@@ -481,55 +400,6 @@ struct ChatsListView: View {
             .padding(.horizontal, 32)
             .frame(maxWidth: .infinity)
             .safeAreaInset(edge: .bottom, spacing: 0) { manageButton }
-        }
-    }
-
-    /// Shown when there are no conversations at all.
-    private var welcomeCallout: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                HomeMascotView()
-                    .frame(width: 120)
-                    .accessibilityHidden(true)
-
-                Text("Your conversations start here")
-                    .sectionTitle()
-
-                Text("Connect with parents studying the same NIOS level or join a local gathering to start a conversation.")
-                    .scaledFont(16, maxScale: 1.3)
-                    .foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                HStack(spacing: 10) {
-                    Button { showNewChat = true } label: {
-                        Text("Find parents")
-                            .scaledFont(15, weight: .semibold, maxScale: 1.2)
-                            .foregroundStyle(Color.white)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 44)
-                            .background(Capsule().fill(Theme.buttonFill))
-                    }
-                    .buttonStyle(.plain)
-
-                    Button { openTab(.gather) } label: {
-                        Text("Join a gathering")
-                            .scaledFont(15, weight: .semibold, maxScale: 1.2)
-                            .foregroundStyle(Theme.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 44)
-                            .background(Capsule().fill(Theme.surface))
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.top, 4)
-            }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(hex: 0xE6E1FF), in: .rect(cornerRadius: 28))
-            .padding(.horizontal, 18)
-            .padding(.top, 12)
         }
     }
 }
