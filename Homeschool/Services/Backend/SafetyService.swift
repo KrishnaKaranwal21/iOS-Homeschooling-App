@@ -29,6 +29,18 @@ enum SafetyService {
         }
     }
 
+    /// Saves a report about an event on this device, and sends it to the team when the parent is signed in there.
+    static func report(_ event: Event, reason: EventReportReason, details: String) throws {
+        let key = "gather.eventReports"
+        let saved = UserDefaults.standard.data(forKey: key) ?? Data()
+        var reports = saved.isEmpty ? [] : try JSONDecoder().decode([EventReport].self, from: saved)
+        reports.append(EventReport(eventKey: event.storageKey, eventTitle: event.title, reason: reason,
+                                   details: details, createdAt: .now))
+        UserDefaults.standard.set(try JSONEncoder().encode(reports), forKey: key)
+        Task { try? await report(.event, id: event.id, reason: reason.rawValue, details: details) }
+    }
+
+    /// Sends a report to the team. Without a sign-in to the server nothing is sent.
     static func report(_ target: Target, id: UUID, reason: String, details: String = "") async throws {
         guard let client = Backend.client, let me = AuthService.currentUserID else { return }
         try await client.from("reports").insert(ReportRow(reporterID: me, targetType: target.rawValue, targetID: id,
