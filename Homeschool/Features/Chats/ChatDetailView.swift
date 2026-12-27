@@ -210,8 +210,7 @@ struct ChatDetailView: View {
                     ForEach(days, id: \.day) { group in
                         dayPill(group.day)
                         ForEach(group.messages) { message in
-                            bubble(message, in: thread)
-                                .id(message.id)
+                            MessageBubble(message: message, thread: thread, player: player)
                         }
                     }
 
@@ -263,102 +262,6 @@ struct ChatDetailView: View {
             .frame(height: 28)
             .background(Capsule().fill(Theme.field))
             .padding(.vertical, 8)
-    }
-
-    private func bubble(_ message: ChatMessage, in thread: ChatThread) -> some View {
-        let mine = message.isMine
-        let shape = UnevenRoundedRectangle(
-            topLeadingRadius: 22,
-            bottomLeadingRadius: mine ? 22 : 6,
-            bottomTrailingRadius: mine ? 6 : 22,
-            topTrailingRadius: 22,
-            style: .continuous)
-
-        return HStack {
-            if mine { Spacer(minLength: 56) }
-            VStack(alignment: .leading, spacing: 4) {
-                if thread.isGroup, !mine, let sender = message.sender {
-                    Text(sender)
-                        .scaledFont(13, weight: .semibold, maxScale: 1.2)
-                        .foregroundStyle(Theme.tabSelected)
-                }
-                if let picked = message.image {
-                    if thread.hidesMedia {
-                        // Media visibility is set to hidden in this chat's info.
-                        VStack(spacing: 6) {
-                            Image(systemName: "eye.slash")
-                            Text("Photo hidden")
-                                .scaledFont(13, maxScale: 1.2)
-                        }
-                        .foregroundStyle(Theme.secondary)
-                        .frame(width: 220, height: 120)
-                        .background(Theme.ink.opacity(0.05), in: .rect(cornerRadius: 16))
-                    } else {
-                        picked.image
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 220, height: 220)
-                            .clipShape(.rect(cornerRadius: 16))
-                            .accessibilityLabel("Photo")
-                    }
-                }
-                if message.audioData != nil {
-                    VoiceBubble(message: message, player: player)
-                }
-                if let path = message.mediaPath {
-                    // Still downloading from the server.
-                    let isVoice = path.hasSuffix(".m4a")
-                    HStack(spacing: 8) {
-                        ProgressView()
-                        Text(isVoice ? "Voice message" : "Photo").scaledFont(14, maxScale: 1.2)
-                    }
-                    .foregroundStyle(Theme.secondary)
-                    .frame(width: isVoice ? 200 : 220, height: isVoice ? 44 : 160)
-                    .background(Theme.ink.opacity(0.05), in: .rect(cornerRadius: 16))
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(isVoice ? "Voice message, loading" : "Photo, loading")
-                }
-                if !message.text.isEmpty {
-                    Text(message.text)
-                        .scaledFont(17, maxScale: 1.3)
-                        .foregroundStyle(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                HStack(spacing: 4) {
-                    Spacer(minLength: 0)
-                    if message.isStarred {
-                        Image(systemName: "star.fill")
-                            .scaledFont(10)
-                            .foregroundStyle(Theme.secondary)
-                            .accessibilityLabel("Starred")
-                    }
-                    Text(ChatFormat.clock(message.date))
-                        .scaledFont(12, maxScale: 1.2)
-                        .foregroundStyle(Theme.secondary)
-                    if mine { ReadTicks(status: message.status) }
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(shape.fill(mine ? Theme.pink : Color(hex: 0xF0F1F4)))
-            .contextMenu {
-                Button { state.chats.toggleStar(message.id, in: threadID) } label: {
-                    Label(message.isStarred ? "Unstar" : "Star", systemImage: message.isStarred ? "star.slash" : "star")
-                }
-                if !message.text.isEmpty {
-                    Button { UIPasteboard.general.string = message.text } label: {
-                        Label("Copy", systemImage: "doc.on.doc")
-                    }
-                }
-                Button(role: .destructive) {
-                    state.chats.deleteMessage(message.id, in: threadID)
-                } label: {
-                    Label("Delete for me", systemImage: "trash")
-                }
-            }
-            if !mine { Spacer(minLength: 56) }
-        }
-        .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
     }
 
     // MARK: Composer
