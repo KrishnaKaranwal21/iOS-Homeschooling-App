@@ -78,9 +78,7 @@ extension Child {
         examWindow.map { Calendar.current.wholeDays(from: .now, to: $0.lastDate) }
     }
 
-    /// Whole days from today to the first exam day. Negative once it has passed; nil without an exam date.
-    var daysUntilExam: Int? { daysUntilExam(from: .now) }
-
+    /// Whole days from `day` to the first exam day. Negative once it has passed; nil without an exam date.
     func daysUntilExam(from day: Date) -> Int? {
         examDate.map { Calendar.current.wholeDays(from: day, to: $0) }
     }

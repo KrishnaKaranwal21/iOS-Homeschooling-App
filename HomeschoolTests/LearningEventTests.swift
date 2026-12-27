@@ -102,7 +102,7 @@ final class LearningEventTests: XCTestCase {
         child.examDate = nil
         let childData = try JSONEncoder().encode(child)
         let decoded = try JSONDecoder().decode(Child.self, from: childData)
-        expect(decoded.examDate == nil && decoded.daysUntilExam == nil, "Children saved before exam dates have none")
+        expect(decoded.examDate == nil && decoded.daysUntilExam(from: .now) == nil, "Children saved before exam dates have none")
     }
 
     /// The Swift encoding must stay inside MLBackend/schema/learning_event.schema.json.
