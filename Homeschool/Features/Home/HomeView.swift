@@ -133,11 +133,15 @@ struct HomeView: View {
                     .padding(.horizontal, 18).padding(.vertical, 8)
                 }
                 if let removedActivity {
-                    ActivityRemovalNotice(activity: removedActivity, onUndo: undoRemoval)
+                    UndoNotice(symbol: "arrow.uturn.backward.circle", symbolSize: 21,
+                               title: "Removed from \(removedActivity.date.formatted(.dateTime.weekday(.wide)))",
+                               detail: removedActivity.title, detailLineLimit: 1,
+                               undoIdentifier: "home.undoRemoval", onUndo: undoRemoval)
                         .padding(.horizontal, 18).padding(.vertical, 8)
                 }
                 if let dayOffUndo {
-                    DayOffNotice(message: dayOffUndo.message) {
+                    UndoNotice(symbol: "bed.double", title: "Day off", detail: dayOffUndo.message,
+                               undoIdentifier: "home.undoDayOff") {
                         withAnimation(motion) {
                             state.undoDayOff(dayOffUndo.before, for: child.id)
                             self.dayOffUndo = nil
