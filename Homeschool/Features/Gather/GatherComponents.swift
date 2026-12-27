@@ -1,24 +1,5 @@
 import SwiftUI
 
-// MARK: - GatherInfoRow
-
-struct GatherInfoRow: View {
-    let icon: String
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon)
-                .scaledFont(14, maxScale: 1.3)
-                .frame(width: 18)
-            Text(text)
-                .scaledFont(14, maxScale: 1.3)
-                .lineLimit(1)
-        }
-        .foregroundStyle(Theme.gatherText)
-    }
-}
-
 // MARK: - GatherSegmented
 
 /// Native segmented control. On iOS 26 and newer it renders as Liquid Glass with a white sliding
@@ -99,66 +80,5 @@ struct GatherTimeField: View {
                 .padding(8)
                 .presentationCompactAdaptation(.popover)
         }
-    }
-}
-
-// MARK: - DashedLine
-
-struct DashedLine: Shape {
-    let vertical: Bool
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        if vertical {
-            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        } else {
-            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        }
-        return path
-    }
-}
-
-// MARK: - EventAttendingBadge
-
-/// "Attending" / "Hosting" pill shown on an event cover.
-/// A white pill with dark text stays readable over any event cover.
-struct EventAttendingBadge: View {
-    var title = "Going"
-    var symbol = "checkmark.circle.fill"
-    var tint = Color(hex: 0x3F9E7E)
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: symbol)
-                .foregroundStyle(tint)
-            Text(title)
-                .foregroundStyle(Color(hex: 0x2B2840))
-                .lineLimit(1)
-        }
-        .scaledFont(13, weight: .semibold, maxScale: 1.3)
-        .fixedSize()
-        .padding(.horizontal, 11).padding(.vertical, 8)
-        .background(Capsule().fill(Color.white))
-        .overlay(Capsule().stroke(Color(hex: 0xDDD7F5), lineWidth: 1))
-        .shadow(color: .black.opacity(0.15), radius: 4, y: 1)
-        .environment(\.colorScheme, .light)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - EventModeBadge
-
-struct EventModeBadge: View {
-    let mode: Event.Mode
-
-    var body: some View {
-        Label(mode.rawValue, systemImage: mode == .online ? "video.fill" : "mappin")
-            .scaledFont(11, weight: .semibold, maxScale: 1.25)
-            .foregroundStyle(Theme.ink)
-            .padding(.horizontal, 8).padding(.vertical, 4)
-            .background(Theme.field, in: Capsule())
-            .fixedSize()
     }
 }

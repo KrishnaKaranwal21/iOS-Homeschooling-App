@@ -22,7 +22,7 @@ struct GatherConfirmationSheet: View {
                 VStack(alignment: .leading, spacing: 20) {
                     EventWaveCover(event: current)
                         .overlay(alignment: .bottomLeading) {
-                            EventAttendingBadge().offset(y: 6)
+                            EventAttendingBadge(title: "Going").offset(y: 6)
                         }
                         .padding(.horizontal, 12).padding(.bottom, 12)
                     Text(current.title)
