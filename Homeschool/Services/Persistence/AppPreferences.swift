@@ -38,6 +38,13 @@ import Observation
         notifiedInsights = Self.load("pref.notifiedInsights", defaults)
     }
 
+    /// Forgets which alerts about these children were dismissed or sent. An alert's id contains the child's id.
+    func forgetInsights(about childIDs: [Child.ID]) {
+        func isAboutThem(_ insightID: String) -> Bool { childIDs.contains { insightID.contains($0.uuidString) } }
+        dismissedInsights = dismissedInsights.filter { !isAboutThem($0.key) }
+        notifiedInsights = notifiedInsights.filter { !isAboutThem($0.key) }
+    }
+
     private static func store(_ value: [String: Date], _ key: String, _ defaults: UserDefaults) {
         defaults.set(try? JSONEncoder().encode(value), forKey: key)
     }

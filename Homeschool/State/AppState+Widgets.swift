@@ -15,7 +15,7 @@ extension AppState {
     func applyWidgetTicks() {
         let ticks = WidgetStore.pendingTicks()
         guard !ticks.isEmpty else { return }
-        for tick in ticks where children.contains(where: { $0.id == tick.childID }) {
+        for tick in ticks where findChild(tick.childID) != nil {
             setLearningActivity(tick.taskID, done: tick.isDone, at: tick.at, for: tick.childID)
         }
         WidgetStore.clearTicks(ticks)
@@ -30,7 +30,7 @@ extension AppState {
         case "today":
             if let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
                 .first(where: { $0.name == "child" })?.value.flatMap(UUID.init(uuidString:)),
-               children.contains(where: { $0.id == id }) {
+               findChild(id) != nil {
                 selectedChildID = id
             }
             openTab(.home)

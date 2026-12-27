@@ -34,7 +34,7 @@ extension AppState {
     func restoreFromCloud() async throws -> Int {
         let backup = try await CloudBackupService.download()
         var restored = 0
-        var family = children.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
+        var family = children.filter { !$0.name.isBlank }
         for child in backup.children where !family.contains(where: { $0.id == child.id }) {
             family.append(child)
             restored += 1
@@ -44,9 +44,7 @@ extension AppState {
             weeklyPlans[childID.uuidString] = plan
         }
         for (childID, events) in backup.events { learningEvents.merge(events, for: childID) }
-        if !children.contains(where: { $0.id == selectedChildID }), let first = children.first {
-            selectedChildID = first.id
-        }
+        if findChild(selectedChildID) == nil { selectedChildID = children[0].id }
         return restored
     }
 }

@@ -1,116 +1,60 @@
-import SwiftUI
+import Foundation
 
-/// Parent account, profile completeness and switching between accounts on one device.
+/// The parent's account: profile details, signing in and out, switching accounts and deleting one.
 extension AppState {
-    /// Reloads the active account from the local AccountStore into observable app state.
-    func refreshAccount() {
-        account = AccountStore.current
-    }
+    // MARK: - Profile
 
-    /// Trims and saves the active parent name and mobile number, then updates observable account data.
+    /// Saves the parent's name and mobile number. Returns false when there is no account.
     @discardableResult
     func updateAccount(name: String, mobile: String) -> Bool {
-        guard var current = account ?? AccountStore.current else { return false }
-        current.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        current.mobile = mobile.trimmingCharacters(in: .whitespacesAndNewlines)
-        AccountStore.update(current)
-        account = current
-        Task { await syncCommunity() }
+        guard var updated = account ?? AccountStore.current else { return false }
+        updated.name = name.trimmed
+        updated.mobile = mobile.trimmed
+        saveAccount(updated)
         return true
     }
 
     /// Saves what other parents see on the community profile.
     func updateCommunityProfile(bio: String? = nil, lookingFor: [String]? = nil) {
-        guard var current = account else { return }
-        if let bio { current.bio = bio }
-        if let lookingFor { current.lookingFor = lookingFor }
-        AccountStore.update(current)
-        account = current
+        guard var updated = account else { return }
+        if let bio { updated.bio = bio }
+        if let lookingFor { updated.lookingFor = lookingFor }
+        saveAccount(updated)
+    }
+
+    private func saveAccount(_ updated: Account) {
+        AccountStore.update(updated)
+        account = updated
         Task { await syncCommunity() }
     }
 
-    /// What is still missing before someone can host: the parent's name and mobile, and each child's name, level and birth date.
+    /// What is still missing before someone can host: the parent's name and mobile, and each child's name, level and
+    /// birth date.
     var missingProfileItems: [String] {
         var missing: [String] = []
-        if (account?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty { missing.append("Your name") }
-        if (account?.mobile ?? "").trimmingCharacters(in: .whitespaces).isEmpty { missing.append("Your mobile number") }
+        if (account?.name ?? "").isBlank { missing.append("Your name") }
+        if (account?.mobile ?? "").isBlank { missing.append("Your mobile number") }
         for child in children {
-            let label = child.name.trimmingCharacters(in: .whitespaces).isEmpty ? "your child" : child.name
-            if child.name.trimmingCharacters(in: .whitespaces).isEmpty { missing.append("Your child’s name") }
+            let label = child.name.isBlank ? "your child" : child.name
+            if child.name.isBlank { missing.append("Your child’s name") }
             if child.level.isEmpty { missing.append("NIOS level for \(label)") }
             if child.birthDate == nil { missing.append("Date of birth for \(label)") }
         }
         return missing
     }
 
-    /// What one account keeps: its children, the saved events and the last registration details.
-    private struct FamilySnapshot: Codable {
-        /// Stores the account child profiles as encoded Data inside its family snapshot.
-        var children: Data
-        /// Stores the selected child UUID string within the account-specific snapshot.
-        var selectedChildID: String
-        /// Stores the account liked event keys as encoded Data within its snapshot.
-        var bookmarks: Data
-        /// Stores the last account registrant as encoded Data for later form prefilling.
-        var registrant: Data
-    }
-
-    /// Exposes all local family snapshots keyed by normalised account email.
-    private var snapshots: [String: FamilySnapshot] {
-        get { Self.decode([String: FamilySnapshot].self, from: storedSnapshots) ?? [:] }
-        set { storedSnapshots = Self.encode(newValue) }
-    }
-
-    /// Saves the current account family profile, selected child, bookmarks, and registrant under its normalised
-    /// email.
-    private func saveSnapshot() {
-        guard let email = account?.email else { return }
-        snapshots[AccountStore.normalized(email)] = FamilySnapshot(
-            children: Self.encode(children),
-            selectedChildID: selectedChildID.uuidString,
-            bookmarks: Self.encode(bookmarkedKeys.sorted()),
-            registrant: savedRegistrant.map { Self.encode($0) } ?? Data())
-    }
-
-    /// Loads an account's own family details. Returns false when it has none yet.
-    @discardableResult
-    private func restoreSnapshot(for email: String) -> Bool {
-        guard let snapshot = snapshots[AccountStore.normalized(email)],
-              let saved = Self.decode([Child].self, from: snapshot.children), !saved.isEmpty else {
-            clearFamily()
-            return false
-        }
-        children = saved
-        let savedID = UUID(uuidString: snapshot.selectedChildID)
-        selectedChildID = saved.contains { $0.id == savedID } ? (savedID ?? saved[0].id) : saved[0].id
-        bookmarkedKeys = Self.movingSampleKeys(Set(Self.decode([String].self, from: snapshot.bookmarks) ?? []))
-        storedBookmarks = Self.encode(bookmarkedKeys.sorted())
-        savedRegistrant = Self.decode(Registrant.self, from: snapshot.registrant)
-        storedRegistrant = snapshot.registrant
-        return true
-    }
-
-    /// Empties the family details, for a different account that starts from scratch.
-    private func clearFamily() {
-        children = [Child.empty]
-        selectedChildID = children[0].id
-        bookmarkedKeys = []
-        savedRegistrant = nil
-        storedBookmarks = Data()
-        storedRegistrant = Data()
-        registrations = [:]
-        for index in events.indices { events[index].updateRegistration(false) }
-    }
+    // MARK: - Signing in and out
 
     /// Called after a successful login. An account that already has family details goes straight to Home.
+    /// A returning parent also gets the sample chats; a new account starts without any.
     func finishLogin(returning: Bool) {
-        refreshAccount()
-        defer { Task { await syncCommunity() } }
+        account = AccountStore.current
         restoreEvents()
-        let hadFamily = account.map { restoreSnapshot(for: $0.email) } ?? false
+        let hasFamily = account.map { restoreSnapshot(for: $0.email) } ?? false
         restoreBookings()
-        setReturningUser(returning)
-        advance(to: hadFamily ? .main : .setup)
+        chats.reload(withSamples: returning)
+        advance(to: hasFamily ? .main : .setup)
+        Task { await syncCommunity() }
     }
 
     /// Other accounts saved on this device.
@@ -141,45 +85,43 @@ extension AppState {
         stage = .login
     }
 
-    /// Removes the account and everything saved on this device, then starts again from onboarding.
+    // MARK: - Deleting the account
+
+    /// Deletes the account and everything saved for it, on this device and on the server, then starts again from
+    /// onboarding.
     func deleteAccount() {
-        // The account on the server goes too (profile, social rows, any cloud backup).
         Task { try? await AuthService.deleteAccount() }
-        let childKeys = Set(children.map { $0.id.uuidString })
-        // Everything learned about the children goes too: the learning log, pilot membership, alert history and
-        // any alerts or exam reminders still waiting to be shown.
-        for child in children {
-            learningEvents.removeAll(for: child.id)
-            pilot.remove(child.id)
-        }
-        let isTheirs: (String) -> Bool = { key in childKeys.contains { key.contains($0) } }
-        preferences.dismissedInsights = preferences.dismissedInsights.filter { !isTheirs($0.key) }
-        preferences.notifiedInsights = preferences.notifiedInsights.filter { !isTheirs($0.key) }
-        Task {
-            await InsightNotifications.cancelAll()
-            await ExamReminders.sync(children: [])
-        }
-        weeklyPlans = weeklyPlans.filter { key, _ in
-            !childKeys.contains(key) && !childKeys.contains(where: { key.hasPrefix("history|\($0)|") })
-        }
+        forgetLearning()
         chats.deleteSavedChats()
+        replaceEvents(with: MockData.eventsByDate)
         LocalArchive.remove("events", account: eventsAccountKey)
-        isReplacingEvents = true
-        events = MockData.events.sorted { $0.start < $1.start }
-        isReplacingEvents = false
         if let email = account?.email {
-            snapshots.removeValue(forKey: AccountStore.normalized(email))
+            removeSnapshot(for: email)
             bookingsByAccount.removeValue(forKey: AccountStore.normalized(email))
             AccountStore.delete(email)
         }
         account = nil
-        storedChildren = Data()
-        storedRegistrant = Data()
-        storedBookmarks = Data()
         savedRegistrant = nil
+        storedRegistrant = Data()
         bookmarkedKeys = []
+        storedBookmarks = Data()
         registrations = [:]
         chats.reload(withSamples: false)
         resetOnboarding()
+    }
+
+    /// Deletes everything the app learned about the children: plans, learning log, pilot membership and alerts.
+    private func forgetLearning() {
+        let childIDs = children.map(\.id)
+        for id in childIDs {
+            learningEvents.removeAll(for: id)
+            pilot.remove(id)
+        }
+        removeWeeks(of: childIDs)
+        preferences.forgetInsights(about: childIDs)
+        Task {
+            await InsightNotifications.cancelAll()
+            await ExamReminders.sync(children: [])
+        }
     }
 }
