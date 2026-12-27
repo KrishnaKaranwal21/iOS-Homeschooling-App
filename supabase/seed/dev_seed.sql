@@ -181,196 +181,180 @@ insert into public.profile_children (id, parent_id, first_name, age, level, inte
 on conflict (id) do nothing;
 
 -- 3. Gatherings and workshops
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('1579a488-5b9e-5b43-a7d2-5f93a7d3ef81', '81635a97-4c8e-5ce6-8c2c-790059a77342', 'Sunita Chauhan', 'Workshop host', 'Habit Training', 'Study', 'Workshop',
-  '2027-01-16T10:00:00+05:30', '2027-01-16T11:30:00+05:30', 'inPerson', 'SRM Nagar, Potheri', 'Potheri Community Hall
-SRM Nagar, Potheri', 'India', 'Ages 8–14', 'required',
-  'Build small routines that stick. A relaxed, hands-on morning of habit games and a simple plan to try at home.
+insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode,
+  locality, location, ages, parent_presence, price, symbol, cover_name, about, faqs) values
+  ('1579a488-5b9e-5b43-a7d2-5f93a7d3ef81', '81635a97-4c8e-5ce6-8c2c-790059a77342', 'Sunita Chauhan', 'Workshop host',
+   'Habit Training', 'Study', 'Workshop', '2027-01-16T10:00:00+05:30', '2027-01-16T11:30:00+05:30', 'inPerson',
+   'SRM Nagar, Potheri', 'Potheri Community Hall
+SRM Nagar, Potheri',
+   'Ages 8–14', 'required', 200, 'book', 'cover-habit',
+   'Build small routines that stick. A relaxed, hands-on morning of habit games and a simple plan to try at home.
 
-Explore how everyday routines can support your child’s learning. Through habit games and shared ideas, think about the small steps your family can practise together. Bring your questions and leave with a simple routine to try at home.', '[]'::jsonb, 200, 'book', 'cover-habit')
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('ca85b658-abbc-5565-b3b1-15ace464c5f5', 'cf243320-8a1f-5f03-9dff-5ee02c878ace', 'Curious Minds Club', 'Workshop host', 'Little Scientists'' Lab', 'Study', 'Workshop',
-  '2027-01-23T10:00:00+05:30', '2027-01-23T12:00:00+05:30', 'inPerson', 'Potheri', 'Community hall
-Potheri', 'India', 'Ages 6–10', 'optional',
-  'Big discoveries for little explorers. Join a hands-on science session built around curiosity and simple experiments you can repeat at home.
+Explore how everyday routines can support your child’s learning. Through habit games and shared ideas, think about the small steps your family can practise together. Bring your questions and leave with a simple routine to try at home.',
+   '[]'),
+  ('ca85b658-abbc-5565-b3b1-15ace464c5f5', 'cf243320-8a1f-5f03-9dff-5ee02c878ace', 'Curious Minds Club', 'Workshop host',
+   'Little Scientists'' Lab', 'Study', 'Workshop', '2027-01-23T10:00:00+05:30', '2027-01-23T12:00:00+05:30', 'inPerson',
+   'Potheri', 'Community hall
+Potheri',
+   'Ages 6–10', 'optional', null, 'book', 'cover-science',
+   'Big discoveries for little explorers. Join a hands-on science session built around curiosity and simple experiments you can repeat at home.
 
-Encourage your child to ask questions, notice what changes and share what they discover. The focus is on exploring ideas together and making room for the next “why?” rather than rushing to an answer.', '[]'::jsonb, null, 'book', 'cover-science')
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('1e37498e-e0cd-550b-8db3-5664e897f92e', 'f020009d-adde-58d8-a9bd-2260cbe12748', 'Makers Circle', 'Workshop host', 'Clay & create', 'Art', 'Workshop',
-  '2027-01-17T11:00:00+05:30', '2027-01-17T13:00:00+05:30', 'inPerson', 'Potheri', 'Studio 4
-Potheri', 'India', 'Ages 12+', 'dropOffOnly',
-  'Shape, press and paint your own clay pieces in a relaxed, hands-on workshop. All materials are provided.
+Encourage your child to ask questions, notice what changes and share what they discover. The focus is on exploring ideas together and making room for the next “why?” rather than rushing to an answer.',
+   '[]'),
+  ('1e37498e-e0cd-550b-8db3-5664e897f92e', 'f020009d-adde-58d8-a9bd-2260cbe12748', 'Makers Circle', 'Workshop host',
+   'Clay & create', 'Art', 'Workshop', '2027-01-17T11:00:00+05:30', '2027-01-17T13:00:00+05:30', 'inPerson',
+   'Potheri', 'Studio 4
+Potheri',
+   'Ages 12+', 'dropOffOnly', 350, 'paintpalette', 'cover-clay',
+   'Shape, press and paint your own clay pieces in a relaxed, hands-on workshop. All materials are provided.
 
-Explore what you can make with your hands, try different shapes and give your creation its own personality. This session is a chance to experiment, enjoy the process and create something that feels like yours.', '[]'::jsonb, 350, 'paintpalette', 'cover-clay')
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('c1dc7fe7-b4d0-5c42-a3e7-16ca71eadce0', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host', 'Nature explorers', 'Nature', 'Gathering',
-  '2027-01-21T09:00:00+05:30', '2027-01-21T11:00:00+05:30', 'inPerson', 'Potheri', 'Riverside Park
-Potheri', 'India', 'Family friendly', 'required',
-  'Join us for a family-friendly walk and a little time discovering the world outside. Bring along the items your family needs for a comfortable outing.
+Explore what you can make with your hands, try different shapes and give your creation its own personality. This session is a chance to experiment, enjoy the process and create something that feels like yours.',
+   '[]'),
+  ('c1dc7fe7-b4d0-5c42-a3e7-16ca71eadce0', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host',
+   'Nature explorers', 'Nature', 'Gathering', '2027-01-21T09:00:00+05:30', '2027-01-21T11:00:00+05:30', 'inPerson',
+   'Potheri', 'Riverside Park
+Potheri',
+   'Family friendly', 'required', null, 'leaf', 'cover-nature',
+   'Join us for a family-friendly walk and a little time discovering the world outside. Bring along the items your family needs for a comfortable outing.
 
-Slow down, look closely and share what catches your child’s attention along the way. There is room for curious questions, small discoveries and getting to know other families while you explore together.', '[]'::jsonb, null, 'leaf', 'cover-nature')
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('1e7ca1ed-3dfa-5e67-b844-e3eb097ca09f', '5a22376b-4be5-59fc-8e87-bc4a7d9b2382', 'Code Kids Chennai', 'Parent host', 'Little Coders Meetup', 'Study', 'Gathering',
-  '2027-01-30T16:00:00+05:30', '2027-01-30T17:30:00+05:30', 'inPerson', 'Guduvanchery', 'Library room 2
-Guduvanchery', 'India', 'Ages 10+', 'dropOffOnly',
-  'Show what you are building, swap ideas and try a new puzzle together at Little Coders Meetup. A gathering for curious learners who enjoy making things with code.
+Slow down, look closely and share what catches your child’s attention along the way. There is room for curious questions, small discoveries and getting to know other families while you explore together.',
+   '[]'),
+  ('1e7ca1ed-3dfa-5e67-b844-e3eb097ca09f', '5a22376b-4be5-59fc-8e87-bc4a7d9b2382', 'Code Kids Chennai', 'Parent host',
+   'Little Coders Meetup', 'Study', 'Gathering', '2027-01-30T16:00:00+05:30', '2027-01-30T17:30:00+05:30', 'inPerson',
+   'Guduvanchery', 'Library room 2
+Guduvanchery',
+   'Ages 10+', 'dropOffOnly', null, 'book', 'coder_kids',
+   'Show what you are building, swap ideas and try a new puzzle together at Little Coders Meetup. A gathering for curious learners who enjoy making things with code.
 
-Bring your questions and the ideas you would like to explore. Share your approach, hear how others think through a problem and enjoy the process of building and learning alongside one another.', '[]'::jsonb, null, 'book', 'coder_kids')
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('a54adb4c-3b1a-51a8-95d3-b148f49189ed', 'fa729e5c-985e-53e0-8374-96665f3a71ab', 'Priya Raman', 'Parent host', 'Sketch & Colour Morning', 'Art', 'Gathering',
-  '2027-01-23T10:00:00+05:30', '2027-01-23T12:00:00+05:30', 'inPerson', 'Guduvanchery', 'Library garden
-Guduvanchery', 'India', 'Ages 5–12', 'optional',
-  'Bring a sketchbook and join other families for a relaxed morning of drawing and colouring outdoors. Pencils and paints are shared.
+Bring your questions and the ideas you would like to explore. Share your approach, hear how others think through a problem and enjoy the process of building and learning alongside one another.',
+   '[]'),
+  ('a54adb4c-3b1a-51a8-95d3-b148f49189ed', 'fa729e5c-985e-53e0-8374-96665f3a71ab', 'Priya Raman', 'Parent host',
+   'Sketch & Colour Morning', 'Art', 'Gathering', '2027-01-23T10:00:00+05:30', '2027-01-23T12:00:00+05:30', 'inPerson',
+   'Guduvanchery', 'Library garden
+Guduvanchery',
+   'Ages 5–12', 'optional', null, 'paintpalette', null,
+   'Bring a sketchbook and join other families for a relaxed morning of drawing and colouring outdoors. Pencils and paints are shared.
 
-There is no right or wrong here. Children draw what they see, swap ideas and enjoy making something together.', '[]'::jsonb, null, 'paintpalette', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('8f363283-eb9c-5ee5-bd34-e5e0d3d5ddb0', 'f2c3759d-03f8-5712-8365-453c854586db', 'Beat Street Studio', 'Workshop host', 'Rhythm & Drums Workshop', 'Music', 'Workshop',
-  '2027-01-24T16:00:00+05:30', '2027-01-24T17:30:00+05:30', 'inPerson', 'Potheri', 'Music room
-Potheri', 'India', 'Ages 7–14', 'dropOffOnly',
-  'Learn simple beats, clapping patterns and group rhythms on hand drums. No experience needed, and instruments are provided.
+There is no right or wrong here. Children draw what they see, swap ideas and enjoy making something together.',
+   '[]'),
+  ('8f363283-eb9c-5ee5-bd34-e5e0d3d5ddb0', 'f2c3759d-03f8-5712-8365-453c854586db', 'Beat Street Studio', 'Workshop host',
+   'Rhythm & Drums Workshop', 'Music', 'Workshop', '2027-01-24T16:00:00+05:30', '2027-01-24T17:30:00+05:30', 'inPerson',
+   'Potheri', 'Music room
+Potheri',
+   'Ages 7–14', 'dropOffOnly', 300, 'music.note', null,
+   'Learn simple beats, clapping patterns and group rhythms on hand drums. No experience needed, and instruments are provided.
 
-By the end of the session the group plays a short piece together.', '[]'::jsonb, 300, 'music.note', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('2d773f99-521f-5cbb-b4df-476becb881fc', '0f168bcc-6ee6-5436-84c6-bb641e934cb3', 'Rohan Mehta', 'Parent host', 'Sunday Cricket & Games', 'Sports', 'Gathering',
-  '2027-01-24T06:30:00+05:30', '2027-01-24T08:00:00+05:30', 'inPerson', 'Potheri', 'Municipal ground
-Potheri', 'India', 'Ages 8–15', 'optional',
-  'A friendly morning of cricket and relay games for homeschooled children. Teams are mixed by age so everyone gets a turn.
+By the end of the session the group plays a short piece together.',
+   '[]'),
+  ('2d773f99-521f-5cbb-b4df-476becb881fc', '0f168bcc-6ee6-5436-84c6-bb641e934cb3', 'Rohan Mehta', 'Parent host',
+   'Sunday Cricket & Games', 'Sports', 'Gathering', '2027-01-24T06:30:00+05:30', '2027-01-24T08:00:00+05:30', 'inPerson',
+   'Potheri', 'Municipal ground
+Potheri',
+   'Ages 8–15', 'optional', null, 'figure.run', null,
+   'A friendly morning of cricket and relay games for homeschooled children. Teams are mixed by age so everyone gets a turn.
 
-Bring water and a cap. Parents are welcome to cheer from the side.', '[]'::jsonb, null, 'figure.run', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('011bdf12-9558-5bb3-b562-e116804b561a', '4eb6d140-dfd3-5238-abe5-11d2a055fd64', 'Learn Together Online', 'Parent host', 'Maths Games Club', 'Study', 'Gathering',
-  '2027-01-25T17:00:00+05:30', '2027-01-25T18:00:00+05:30', 'online', 'Online', 'https://meet.example.com/maths-games', 'India', 'Ages 8–13', 'optional',
-  'An online hour of puzzles, number games and friendly challenges. Join from home with a pencil and paper.
+Bring water and a cap. Parents are welcome to cheer from the side.',
+   '[]'),
+  ('011bdf12-9558-5bb3-b562-e116804b561a', '4eb6d140-dfd3-5238-abe5-11d2a055fd64', 'Learn Together Online', 'Parent host',
+   'Maths Games Club', 'Study', 'Gathering', '2027-01-25T17:00:00+05:30', '2027-01-25T18:00:00+05:30', 'online',
+   'Online', 'https://meet.example.com/maths-games',
+   'Ages 8–13', 'optional', null, 'book', null,
+   'An online hour of puzzles, number games and friendly challenges. Join from home with a pencil and paper.
 
-Children work in small groups and share how they solved each puzzle.', '[]'::jsonb, null, 'book', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('edb99b6b-295b-5842-a703-9922b7316502', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host', 'Pond Life Walk', 'Nature', 'Gathering',
-  '2027-01-27T08:00:00+05:30', '2027-01-27T10:00:00+05:30', 'inPerson', 'Chengalpattu', 'Lake edge
-Chengalpattu', 'India', 'Family friendly', 'required',
-  'A slow walk around the lake to look for frogs, dragonflies and water plants. Bring a notebook to record what you find.
+Children work in small groups and share how they solved each puzzle.',
+   '[]'),
+  ('edb99b6b-295b-5842-a703-9922b7316502', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host',
+   'Pond Life Walk', 'Nature', 'Gathering', '2027-01-27T08:00:00+05:30', '2027-01-27T10:00:00+05:30', 'inPerson',
+   'Chengalpattu', 'Lake edge
+Chengalpattu',
+   'Family friendly', 'required', null, 'leaf', 'PondLifeWalk',
+   'A slow walk around the lake to look for frogs, dragonflies and water plants. Bring a notebook to record what you find.
 
-We stop often, so little legs are welcome.', '[]'::jsonb, null, 'leaf', 'PondLifeWalk')
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('1186f28a-fff1-5994-9ae3-0206d87cb693', 'f020009d-adde-58d8-a9bd-2260cbe12748', 'Makers Circle', 'Workshop host', 'Watercolour for Beginners', 'Art', 'Workshop',
-  '2027-01-11T07:00:00+05:30', '2027-01-11T09:00:00+05:30', 'inPerson', 'Tambaram', 'Studio 2
-Tambaram', 'India', 'Ages 9+', 'dropOffOnly',
-  'Learn wet-on-wet washes, simple blending and how to paint a sky. Paper, paints and brushes are provided.
+We stop often, so little legs are welcome.',
+   '[]'),
+  ('1186f28a-fff1-5994-9ae3-0206d87cb693', 'f020009d-adde-58d8-a9bd-2260cbe12748', 'Makers Circle', 'Workshop host',
+   'Watercolour for Beginners', 'Art', 'Workshop', '2027-01-11T07:00:00+05:30', '2027-01-11T09:00:00+05:30', 'inPerson',
+   'Tambaram', 'Studio 2
+Tambaram',
+   'Ages 9+', 'dropOffOnly', 400, 'paintpalette', null,
+   'Learn wet-on-wet washes, simple blending and how to paint a sky. Paper, paints and brushes are provided.
 
-Everyone takes home a finished painting.', '[]'::jsonb, 400, 'paintpalette', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('753cccb5-c837-522d-9ba9-8266a0e28582', 'cf243320-8a1f-5f03-9dff-5ee02c878ace', 'Curious Minds Club', 'Workshop host', 'Science at Home: Kitchen Chemistry', 'Study', 'Workshop',
-  '2027-02-01T11:00:00+05:30', '2027-02-01T12:30:00+05:30', 'online', 'Online', 'https://meet.example.com/kitchen-chemistry', 'India', 'Ages 6–11', 'required',
-  'Try safe experiments with things you already have in the kitchen, guided live by a science teacher. A short list of items is shared after you register.
+Everyone takes home a finished painting.',
+   '[]'),
+  ('753cccb5-c837-522d-9ba9-8266a0e28582', 'cf243320-8a1f-5f03-9dff-5ee02c878ace', 'Curious Minds Club', 'Workshop host',
+   'Science at Home: Kitchen Chemistry', 'Study', 'Workshop', '2027-02-01T11:00:00+05:30', '2027-02-01T12:30:00+05:30', 'online',
+   'Online', 'https://meet.example.com/kitchen-chemistry',
+   'Ages 6–11', 'required', 150, 'book', null,
+   'Try safe experiments with things you already have in the kitchen, guided live by a science teacher. A short list of items is shared after you register.
 
-Children predict, test and talk about what they see.', '[]'::jsonb, 150, 'book', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('3006646f-38a6-57b7-b207-5bc93774e022', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'Meera Iyer', 'Parent host', 'Family Singalong', 'Music', 'Gathering',
-  '2027-02-06T17:00:00+05:30', '2027-02-06T18:30:00+05:30', 'inPerson', 'Guduvanchery', 'Community hall
-Guduvanchery', 'India', 'All ages', 'required',
-  'Sing, clap and play along with simple instruments. Bring a favourite song to share if you like.
+Children predict, test and talk about what they see.',
+   '[]'),
+  ('3006646f-38a6-57b7-b207-5bc93774e022', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'Meera Iyer', 'Parent host',
+   'Family Singalong', 'Music', 'Gathering', '2027-02-06T17:00:00+05:30', '2027-02-06T18:30:00+05:30', 'inPerson',
+   'Guduvanchery', 'Community hall
+Guduvanchery',
+   'All ages', 'required', null, 'music.note', null,
+   'Sing, clap and play along with simple instruments. Bring a favourite song to share if you like.
 
-A gentle evening for families to meet and make music together.', '[]'::jsonb, null, 'music.note', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('02613ed8-4d4e-5c29-902f-696506b20064', '0fd75f89-4563-5b9f-9157-f4e7dc4219dc', 'Smash Academy', 'Workshop host', 'Badminton Skills Camp', 'Sports', 'Workshop',
-  '2027-02-07T07:00:00+05:30', '2027-02-07T09:00:00+05:30', 'inPerson', 'Maraimalai Nagar', 'Indoor court
-Maraimalai Nagar', 'India', 'Ages 8–14', 'dropOffOnly',
-  'A coached session on grip, footwork and basic rallies, with short games at the end. Rackets are available to borrow.
+A gentle evening for families to meet and make music together.',
+   '[]'),
+  ('02613ed8-4d4e-5c29-902f-696506b20064', '0fd75f89-4563-5b9f-9157-f4e7dc4219dc', 'Smash Academy', 'Workshop host',
+   'Badminton Skills Camp', 'Sports', 'Workshop', '2027-02-07T07:00:00+05:30', '2027-02-07T09:00:00+05:30', 'inPerson',
+   'Maraimalai Nagar', 'Indoor court
+Maraimalai Nagar',
+   'Ages 8–14', 'dropOffOnly', 250, 'figure.run', 'badminton_skills',
+   'A coached session on grip, footwork and basic rallies, with short games at the end. Rackets are available to borrow.
 
-Suitable for beginners.', '[]'::jsonb, 250, 'figure.run', 'badminton_skills')
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('b3c6d43b-4c3e-5c30-8589-061cc6ae8a19', 'f9516e30-fee3-5f81-b2e3-80d349e8b2e9', 'Anita Varghese', 'Parent host', 'Reading Circle: Short Stories', 'Study', 'Gathering',
-  '2027-02-13T16:00:00+05:30', '2027-02-13T17:00:00+05:30', 'inPerson', 'Potheri', 'Library room 1
-Potheri', 'India', 'Ages 7–12', 'optional',
-  'Each child brings a short story or picks one from the shelf, reads a page aloud and talks about their favourite part.
+Suitable for beginners.',
+   '[]'),
+  ('b3c6d43b-4c3e-5c30-8589-061cc6ae8a19', 'f9516e30-fee3-5f81-b2e3-80d349e8b2e9', 'Anita Varghese', 'Parent host',
+   'Reading Circle: Short Stories', 'Study', 'Gathering', '2027-02-13T16:00:00+05:30', '2027-02-13T17:00:00+05:30', 'inPerson',
+   'Potheri', 'Library room 1
+Potheri',
+   'Ages 7–12', 'optional', null, 'book', null,
+   'Each child brings a short story or picks one from the shelf, reads a page aloud and talks about their favourite part.
 
-A calm, friendly hour for readers of every level.', '[]'::jsonb, null, 'book', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('94e47cd6-58f3-58bb-a3d8-c822f9631516', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host', 'Butterfly Garden Visit', 'Nature', 'Gathering',
-  '2027-02-14T09:00:00+05:30', '2027-02-14T11:00:00+05:30', 'inPerson', 'Tambaram', 'Botanical garden
-Tambaram', 'India', 'Family friendly', 'required',
-  'Explore a garden full of butterflies and flowering plants. We learn to tell a few common species apart and sketch our favourites.
+A calm, friendly hour for readers of every level.',
+   '[]'),
+  ('94e47cd6-58f3-58bb-a3d8-c822f9631516', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host',
+   'Butterfly Garden Visit', 'Nature', 'Gathering', '2027-02-14T09:00:00+05:30', '2027-02-14T11:00:00+05:30', 'inPerson',
+   'Tambaram', 'Botanical garden
+Tambaram',
+   'Family friendly', 'required', 100, 'leaf', null,
+   'Explore a garden full of butterflies and flowering plants. We learn to tell a few common species apart and sketch our favourites.
 
-Wear a hat and bring water.', '[]'::jsonb, 100, 'leaf', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('c9720f6d-e8fb-5e02-a0bb-825cd0ed09b6', 'cf243320-8a1f-5f03-9dff-5ee02c878ace', 'Curious Minds Club', 'Workshop host', 'Mini Science Fair', 'Study', 'Gathering',
-  '2026-12-27T10:00:00+05:30', '2026-12-27T13:00:00+05:30', 'inPerson', 'Potheri', 'Community Hall
-Potheri', 'India', 'Ages 7–13', 'required',
-  'A fun science fair where children presented their experiments, explored simple scientific concepts and learned from one another.', '[]'::jsonb, null, 'flask', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('f8ba6ddd-b14e-5336-b280-a3f984dcf56b', 'f020009d-adde-58d8-a9bd-2260cbe12748', 'Makers Circle', 'Workshop host', 'Creative Art & Craft Day', 'Art', 'Workshop',
-  '2027-01-03T10:00:00+05:30', '2027-01-03T12:00:00+05:30', 'inPerson', 'Potheri', 'Studio 4
-Potheri', 'India', 'Ages 6–12', 'optional',
-  'A creative morning filled with painting, paper crafts and hands-on activities.', '[]'::jsonb, null, 'paintpalette', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('32632cbe-1995-5d1e-bcb3-7eb86257a727', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host', 'Nature Discovery Walk', 'Nature', 'Gathering',
-  '2027-01-11T07:00:00+05:30', '2027-01-11T09:00:00+05:30', 'inPerson', 'Potheri', 'Riverside Park
-Potheri', 'India', 'Family friendly', 'required',
-  'Families explored local plants, insects and birds during a guided nature walk.', '[]'::jsonb, null, 'leaf', null)
-on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
-  locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
-insert into public.events (id, host_id, host_name, host_role, title, category, kind, starts_at, ends_at, mode, locality,
-  location, country, ages, parent_presence, about, faqs, price, symbol, cover_name)
-values ('5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '7b16e01b-b275-54b2-bbde-98fe0864ee9c', 'Asha Patel', 'Parent host', 'Backyard Bird Watch', 'Nature', 'Gathering',
-  '2027-01-24T07:30:00+05:30', '2027-01-24T09:00:00+05:30', 'inPerson', 'Potheri', 'Lake View Park
-Potheri', 'India', 'Ages 6–12', 'required',
-  'An early-morning walk to spot and sketch local birds. We share binoculars and a simple bird checklist.
+Wear a hat and bring water.',
+   '[]'),
+  ('c9720f6d-e8fb-5e02-a0bb-825cd0ed09b6', 'cf243320-8a1f-5f03-9dff-5ee02c878ace', 'Curious Minds Club', 'Workshop host',
+   'Mini Science Fair', 'Study', 'Gathering', '2026-12-27T10:00:00+05:30', '2026-12-27T13:00:00+05:30', 'inPerson',
+   'Potheri', 'Community Hall
+Potheri',
+   'Ages 7–13', 'required', null, 'flask', null,
+   'A fun science fair where children presented their experiments, explored simple scientific concepts and learned from one another.',
+   '[]'),
+  ('f8ba6ddd-b14e-5336-b280-a3f984dcf56b', 'f020009d-adde-58d8-a9bd-2260cbe12748', 'Makers Circle', 'Workshop host',
+   'Creative Art & Craft Day', 'Art', 'Workshop', '2027-01-03T10:00:00+05:30', '2027-01-03T12:00:00+05:30', 'inPerson',
+   'Potheri', 'Studio 4
+Potheri',
+   'Ages 6–12', 'optional', null, 'paintpalette', null,
+   'A creative morning filled with painting, paper crafts and hands-on activities.',
+   '[]'),
+  ('32632cbe-1995-5d1e-bcb3-7eb86257a727', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'Green Trails Club', 'Parent host',
+   'Nature Discovery Walk', 'Nature', 'Gathering', '2027-01-11T07:00:00+05:30', '2027-01-11T09:00:00+05:30', 'inPerson',
+   'Potheri', 'Riverside Park
+Potheri',
+   'Family friendly', 'required', null, 'leaf', null,
+   'Families explored local plants, insects and birds during a guided nature walk.',
+   '[]'),
+  ('5b6a23b4-2195-5171-a3a9-d81becbdcc9f', '7b16e01b-b275-54b2-bbde-98fe0864ee9c', 'Asha Patel', 'Parent host',
+   'Backyard Bird Watch', 'Nature', 'Gathering', '2027-01-24T07:30:00+05:30', '2027-01-24T09:00:00+05:30', 'inPerson',
+   'Potheri', 'Lake View Park
+Potheri',
+   'Ages 6–12', 'required', null, 'leaf', null,
+   'An early-morning walk to spot and sketch local birds. We share binoculars and a simple bird checklist.
 
-Take your time observing the birds around you and recording what you notice in your notebook. Families can compare discoveries, ask questions and enjoy a gentle start to the day outdoors. Check the FAQs below for what to bring and the rainy-day plan.', '[{"question": "What should we bring?", "answer": "Water, a hat and a notebook. Binoculars are shared, but bring your own if you have a pair."}, {"question": "What if it rains?", "answer": "We move to the community hall next door and look at bird photos and nests instead."}]'::jsonb, null, 'leaf', null)
+Take your time observing the birds around you and recording what you notice in your notebook. Families can compare discoveries, ask questions and enjoy a gentle start to the day outdoors. Check the FAQs below for what to bring and the rainy-day plan.',
+   '[{"question": "What should we bring?", "answer": "Water, a hat and a notebook. Binoculars are shared, but bring your own if you have a pair."}, {"question": "What if it rains?", "answer": "We move to the community hall next door and look at bird photos and nests instead."}]')
 on conflict (id) do update set title = excluded.title, about = excluded.about, location = excluded.location,
   locality = excluded.locality, ages = excluded.ages, faqs = excluded.faqs, host_name = excluded.host_name;
 
