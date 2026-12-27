@@ -1,133 +1,126 @@
 import SwiftUI
-import LocalAuthentication
 
-/// All conversations: search, filter chips and a swipeable list.
+// MARK: - ChatsSheet
+
+/// The sheets that open from the chat list.
+enum ChatsSheet: Hashable, Identifiable {
+    case newChat, lockedChats, newList, reorderLists
+    case sendToAll(in: ChatLabel)
+    case lists(of: ChatThread.ID)
+    var id: Self { self }
+}
+
+// MARK: - ChatsListView
+
+/// The Chats tab: a search field, the lists as filters, and the chats. Swipe or hold a chat for more.
 struct ChatsListView: View {
     @Environment(AppState.self) private var state
 
-    @State private var query = ""
-    @State private var showLabelEditor = false
-    @State private var editingLabel: ChatLabel?
-    @State private var broadcastLabel: ChatLabel?
-    @State private var labelsThread: ThreadRef?
-    @State private var openID: ChatThread.ID?
-    @State private var showNewChat = false
-    @State private var deleteTarget: ChatThread.ID?
-    @State private var isConfirmingDelete = false
-    @State private var manageLabelID: String?
-    @State private var showReorder = false
-    @State private var showLocked = false
+    @State private var searchText = ""
+    @State private var sheet: ChatsSheet?
+    /// The chat that is open, and the page of a list that is open.
+    @State private var openChatID: ChatThread.ID?
+    @State private var openListID: String?
+    @State private var chatToDelete: ChatThread.ID?
+    @State private var confirmDelete = false
 
-    private let accent = Color(hex: 0xD9D2FF)
+    private var selectedList: ChatLabel { state.chats.selectedLabel }
 
-    private var selectedLabel: ChatLabel { state.chats.selectedLabel }
-
-    private var threads: [ChatThread] {
-        state.chats.threads(for: selectedLabel).filter { thread in
-            query.isEmpty
-                || thread.title.localizedCaseInsensitiveContains(query)
-                || thread.messages.contains { $0.text.localizedCaseInsensitiveContains(query) }
+    /// The chats in the selected list that match the search.
+    private var visibleChats: [ChatThread] {
+        let chats = state.chats.threads(for: selectedList)
+        guard !searchText.isEmpty else { return chats }
+        return chats.filter { chat in
+            chat.title.localizedCaseInsensitiveContains(searchText)
+                || chat.messages.contains { $0.text.localizedCaseInsensitiveContains(searchText) }
         }
     }
 
-    // MARK: Body
-
     var body: some View {
+        let chats = visibleChats
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
                 header
                 searchField
-                chips
+                ChatFilterBar(sheet: $sheet, openListID: $openListID)
             }
             .padding(.horizontal, TabPageLayout.horizontalInset)
             .padding(.top, TabPageLayout.topInset)
             .padding(.bottom, 8)
 
-            labelStrip
-            lockedRow
-
-            if threads.isEmpty {
-                emptyState
-            } else {
-                list
-            }
+            if !selectedList.isBuiltIn && !chats.isEmpty { sendToAllRow(count: chats.count) }
+            if selectedList.id == ChatLabel.allID && searchText.isEmpty { lockedChatsRow }
+            if chats.isEmpty { emptyPage } else { list(of: chats) }
         }
         .background(Theme.background)
         .toolbar(.hidden, for: .navigationBar)
-        // Chats with real parents come from the server; pull down to check.
+        // Chats with real parents come from the server. Pulling down checks again.
         .task { await state.syncChats() }
         .refreshable { await state.syncChats() }
-        .navigationDestination(item: $openID) { id in
-            ChatDetailView(threadID: id)
-        }
-        .navigationDestination(item: $manageLabelID) { ManageListView(labelID: $0) }
-        .overlay(alignment: .bottom) {
-            if let toast = state.chats.toast {
-                ChatToastView(toast: toast) {
-                    state.chats.toast = nil
-                    showReorder = true
-                }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 12)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-        }
+        .navigationDestination(item: $openChatID) { ChatDetailView(threadID: $0) }
+        .navigationDestination(item: $openListID) { ManageListView(labelID: $0) }
+        .overlay(alignment: .bottom) { toast }
         .animation(.snappy, value: state.chats.toast)
         .onAppear {
-            openPendingChat()
+            openRequestedChat()
             state.chats.purgeExpired()
         }
-        .onChange(of: state.chats.pendingOpenID) { openPendingChat() }
-        .sheet(isPresented: $showNewChat) {
-            NewChatSheet { id in
-                showNewChat = false
-                // Wait for the sheet to close before opening the chat.
-                Task { try? await Task.sleep(for: .milliseconds(350)); openID = id }
-            }
-        }
-        .sheet(isPresented: $showLabelEditor) { LabelEditorSheet(editing: nil) }
-        .sheet(isPresented: $showReorder) { ReorderListsSheet() }
-        .sheet(isPresented: $showLocked) {
-            LockedChatsView { id in
-                showLocked = false
-                Task { try? await Task.sleep(for: .milliseconds(350)); openID = id }
-            }
-        }
-        .sheet(item: $editingLabel) { label in LabelEditorSheet(editing: label) }
-        .sheet(item: $broadcastLabel) { label in BroadcastSheet(label: label) }
-        .sheet(item: $labelsThread) { ref in ThreadLabelsSheet(threadID: ref.id) }
-        .confirmationDialog("Delete this chat?",
-                            isPresented: $isConfirmingDelete,
-                            titleVisibility: .visible,
-                            presenting: deleteTarget) { id in
-            Button("Delete chat", role: .destructive) {
-                state.chats.delete(id)
-                deleteTarget = nil
-            }
-            Button("Cancel", role: .cancel) { deleteTarget = nil }
+        .onChange(of: state.chats.pendingOpenID) { openRequestedChat() }
+        .sheet(item: $sheet) { content(of: $0) }
+        .confirmationDialog("Delete this chat?", isPresented: $confirmDelete, titleVisibility: .visible,
+                            presenting: chatToDelete) { id in
+            Button("Delete chat", role: .destructive) { state.chats.delete(id) }
+            Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("The messages will be removed from this device.")
         }
     }
 
-    /// Opens a chat that another screen asked for, such as "Message host".
-    private func openPendingChat() {
-        guard let id = state.chats.pendingOpenID else { return }
-        state.chats.pendingOpenID = nil
-        Task { try? await Task.sleep(for: .milliseconds(300)); openID = id }
+    @ViewBuilder
+    private func content(of sheet: ChatsSheet) -> some View {
+        switch sheet {
+        case .newChat: NewChatSheet(onOpen: openFromSheet)
+        case .lockedChats: LockedChatsView(onOpen: openFromSheet)
+        case .newList: LabelEditorSheet(editing: nil)
+        case .reorderLists: ReorderListsSheet()
+        case .sendToAll(let list): BroadcastSheet(label: list)
+        case .lists(let chatID): ThreadLabelsSheet(threadID: chatID)
+        }
     }
 
-    // MARK: Header
+    // MARK: - Opening a chat
+
+    /// Closes the sheet first, then opens the chat that was chosen in it.
+    private func openFromSheet(_ id: ChatThread.ID) {
+        sheet = nil
+        open(id, after: .milliseconds(350))
+    }
+
+    /// Opens a chat that another screen asked for, such as "Message host".
+    private func openRequestedChat() {
+        guard let id = state.chats.pendingOpenID else { return }
+        state.chats.pendingOpenID = nil
+        open(id, after: .milliseconds(300))
+    }
+
+    private func open(_ id: ChatThread.ID, after delay: Duration) {
+        Task {
+            try? await Task.sleep(for: delay)
+            openChatID = id
+        }
+    }
+
+    // MARK: - Top of the page
 
     private var header: some View {
         TabPageHeader(title: "Chats") {
-            Button { showNewChat = true } label: {
+            Button { sheet = .newChat } label: {
                 Text("New chat")
                     .scaledFont(15, weight: .semibold, maxScale: 1.2)
                     .foregroundStyle(Theme.ink)
                     .padding(.horizontal, 18)
                     .frame(height: 40)
-                    .background(Capsule().fill(accent))
+                    .background(Capsule().fill(Theme.lavenderLight))
             }
             .buttonStyle(.plain)
         }
@@ -137,12 +130,12 @@ struct ChatsListView: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Theme.secondary)
-            TextField("Search chats", text: $query)
+            TextField("Search chats", text: $searchText)
                 .scaledFont(16, maxScale: 1.3)
                 .foregroundStyle(Theme.ink)
                 .submitLabel(.search)
-            if !query.isEmpty {
-                Button { query = "" } label: {
+            if !searchText.isEmpty {
+                Button { searchText = "" } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.dotInactive)
                 }
                 .buttonStyle(.plain)
@@ -154,135 +147,40 @@ struct ChatsListView: View {
         .background(Capsule().fill(Theme.field))
     }
 
-    /// A horizontal bar of filters. Tap to filter, long-press to edit, move, remove or send to everyone under it.
-    private var chips: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(state.chats.labels) { label in
-                    chip(label)
-                }
-
-                Button { showLabelEditor = true } label: {
-                    Image(systemName: "plus")
-                        .scaledFont(16, weight: .medium)
-                        .foregroundStyle(Theme.secondary)
-                        .frame(width: 46, height: 36)
-                        .background(Capsule().fill(Theme.field))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Add a list")
-            }
-            .padding(.horizontal, 18)
-        }
-        .scrollIndicators(.hidden)
-        .padding(.horizontal, -18)
-    }
-
-    private func chip(_ label: ChatLabel) -> some View {
-        let selected = state.chats.selectedLabelID == label.id
-        let canBroadcast = !label.isBuiltIn || label.id == ChatLabel.favourites.id
-
-        return Button { state.chats.selectedLabelID = label.id } label: {
-            HStack(spacing: 6) {
-                if !label.isBuiltIn {
-                    Circle().fill(label.color).frame(width: 10, height: 10)
-                        .overlay(Circle().stroke(Theme.ink.opacity(0.12), lineWidth: 0.5))
-                }
-                if label.id == ChatLabel.favourites.id {
-                    Image(systemName: "star.fill").scaledFont(11)
-                }
-                Text(label.name)
-                    .scaledFont(15, weight: selected ? .semibold : .regular, maxScale: 1.2)
-                    .lineLimit(1)
-            }
-            .foregroundStyle(selected ? Theme.ink : Theme.secondary)
-            .padding(.horizontal, 16)
-            .frame(height: 36)
-            .background(Capsule().fill(selected ? Theme.lavender : Theme.field))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .contextMenu {
-            if label.id != ChatLabel.allID {
-                Button { state.chats.setMuted(!state.chats.isMuted(label), for: label) } label: {
-                    Label(state.chats.isMuted(label) ? "Unmute" : "Mute",
-                          systemImage: state.chats.isMuted(label) ? "bell" : "bell.slash")
-                }
-            }
-            if canManage(label) {
-                Button { manageLabelID = label.id } label: { Label("Edit", systemImage: "pencil") }
-            }
-            if canBroadcast {
-                Button { broadcastLabel = label } label: {
-                    Label("Send to everyone here", systemImage: "paperplane")
-                }
-            }
-            Divider()
-            Button { showReorder = true } label: {
-                Label("Reorder lists", systemImage: "line.3.horizontal")
-            }
-        }
-    }
-
-    /// Lists whose members can be edited: the ones made by the parent, and Favourites.
-    private func canManage(_ label: ChatLabel) -> Bool {
-        !label.isBuiltIn || label.id == ChatLabel.favourites.id
-    }
-
-    /// Shown above the list while a custom label is selected.
-    @ViewBuilder private var labelStrip: some View {
-        if !selectedLabel.isBuiltIn && !threads.isEmpty {
-            HStack(spacing: 10) {
-                Text("\(threads.count) \(threads.count == 1 ? "chat" : "chats") in \(selectedLabel.name)")
-                    .scaledFont(14, weight: .medium, maxScale: 1.2)
-                    .foregroundStyle(Theme.secondary)
-                Spacer()
-                Button { broadcastLabel = selectedLabel } label: {
-                    Label("Send to all", systemImage: "paperplane.fill")
-                        .scaledFont(13, weight: .semibold, maxScale: 1.15)
-                        .foregroundStyle(Theme.ink)
-                        .padding(.horizontal, 12)
-                        .frame(height: 30)
-                        .background(Capsule().fill(accent))
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 6)
-        }
-    }
-
-    /// "Manage Tp": opens the list's page to add or remove chats and mute it.
-    @ViewBuilder private var manageButton: some View {
-        if canManage(selectedLabel) {
-            Button { manageLabelID = selectedLabel.id } label: {
-                Text("Manage \(selectedLabel.name)")
-                    .scaledFont(16, weight: .semibold, maxScale: 1.3)
-                    .foregroundStyle(Theme.tabSelected)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .contentShape(.rect)
+    /// Above the chats of a list the parent made: how many there are, and one message for all of them.
+    private func sendToAllRow(count: Int) -> some View {
+        HStack(spacing: 10) {
+            Text("\(count) \(count == 1 ? "chat" : "chats") in \(selectedList.name)")
+                .scaledFont(14, weight: .medium, maxScale: 1.2)
+                .foregroundStyle(Theme.secondary)
+            Spacer()
+            Button { sheet = .sendToAll(in: selectedList) } label: {
+                Label("Send to all", systemImage: "paperplane.fill")
+                    .scaledFont(13, weight: .semibold, maxScale: 1.15)
+                    .foregroundStyle(Theme.ink)
+                    .padding(.horizontal, 12)
+                    .frame(height: 30)
+                    .background(Capsule().fill(Theme.lavenderLight))
             }
             .buttonStyle(.plain)
         }
+        .padding(.horizontal, 18)
+        .padding(.bottom, 6)
     }
 
-    /// Chats locked with "Chat lock" are kept out of the list. They open after unlocking the phone.
-    @ViewBuilder private var lockedRow: some View {
-        let locked = state.chats.lockedThreads
-        if selectedLabel.id == ChatLabel.allID, !locked.isEmpty, query.isEmpty {
-            Button {
-                Task { if await ChatAuth.unlock(reason: "Open your locked chats") { showLocked = true } }
-            } label: {
+    /// Chats with "Chat lock" are kept out of the list. They open after unlocking the phone.
+    @ViewBuilder
+    private var lockedChatsRow: some View {
+        let count = state.chats.lockedThreads.count
+        if count > 0 {
+            Button(action: openLockedChats) {
                 HStack(spacing: 14) {
-                    Image(systemName: "lock.fill")
-                        .foregroundStyle(Theme.ink)
-                        .frame(width: 48, height: 48)
-                        .background(Circle().fill(Theme.lavender))
+                    RoundRowIcon(symbol: "lock.fill")
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Locked chats")
                             .scaledFont(17, weight: .semibold, maxScale: 1.25)
                             .foregroundStyle(Theme.ink)
-                        Text(locked.count == 1 ? "1 chat" : "\(locked.count) chats")
+                        Text(count == 1 ? "1 chat" : "\(count) chats")
                             .scaledFont(14, maxScale: 1.25)
                             .foregroundStyle(Theme.secondary)
                     }
@@ -299,65 +197,27 @@ struct ChatsListView: View {
         }
     }
 
-    // MARK: List
+    private func openLockedChats() {
+        Task {
+            if await ChatAuth.unlock(reason: "Open your locked chats") { sheet = .lockedChats }
+        }
+    }
 
-    private var list: some View {
-        List {
-            ForEach(threads) { thread in
-                row(thread)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 18, bottom: 0, trailing: 18))
-                    .listRowSeparatorTint(Theme.ink.opacity(0.07))
-                    .alignmentGuide(.listRowSeparatorLeading) { _ in 74 }
-                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                        if thread.hasUnread {
-                            Button { state.chats.markRead(thread.id) } label: {
-                                Label("Read", systemImage: "envelope.open")
-                            }
-                            .tint(Theme.tabSelected)
-                        } else {
-                            Button { state.chats.markUnread(thread.id) } label: {
-                                Label("Unread", systemImage: "envelope.badge")
-                            }
-                            .tint(Theme.tabSelected)
-                        }
-                        Button { state.chats.togglePin(thread.id) } label: {
-                            Label(thread.isPinned ? "Unpin" : "Pin", systemImage: thread.isPinned ? "pin.slash" : "pin")
-                        }
-                        .tint(Color(hex: 0xB5AED0))
-                    }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) { deleteTarget = thread.id; isConfirmingDelete = true } label: {
-                            Label("Delete", systemImage: "trash")
-                        }
-                        Button { state.chats.toggleMute(thread.id) } label: {
-                            Label(thread.isMuted ? "Unmute" : "Mute",
-                                  systemImage: thread.isMuted ? "bell" : "bell.slash")
-                        }
-                        .tint(Color(hex: 0x8E8E93))
-                    }
-                    .contextMenu {
-                        Button { labelsThread = ThreadRef(id: thread.id) } label: {
-                            Label("Lists…", systemImage: "tag")
-                        }
-                        Button { state.chats.toggleFavourite(thread.id) } label: {
-                            Label(thread.isFavourite ? "Remove from favourites" : "Add to favourites",
-                                  systemImage: thread.isFavourite ? "star.slash" : "star")
-                        }
-                        Button { state.chats.togglePin(thread.id) } label: {
-                            Label(thread.isPinned ? "Unpin chat" : "Pin chat", systemImage: "pin")
-                        }
-                        Button { state.chats.toggleMute(thread.id) } label: {
-                            Label(thread.isMuted ? "Unmute" : "Mute", systemImage: "bell.slash")
-                        }
-                        Button { state.chats.markUnread(thread.id) } label: {
-                            Label("Mark as unread", systemImage: "envelope.badge")
-                        }
-                        Button(role: .destructive) { deleteTarget = thread.id; isConfirmingDelete = true } label: {
-                            Label("Delete chat", systemImage: "trash")
-                        }
-                    }
-            }
+    // MARK: - The chats
+
+    private func list(of chats: [ChatThread]) -> some View {
+        List(chats) { chat in
+            Button { openChatID = chat.id } label: { ChatRow(thread: chat) }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint("Opens the conversation")
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 18, bottom: 0, trailing: 18))
+                .listRowSeparatorTint(Theme.ink.opacity(0.07))
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 74 }
+                .swipeActions(edge: .leading) { leadingActions(for: chat) }
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) { trailingActions(for: chat) }
+                .contextMenu { menu(for: chat) }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
@@ -365,42 +225,108 @@ struct ChatsListView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { manageButton }
     }
 
-    private func row(_ thread: ChatThread) -> some View {
-        Button {
-            openID = thread.id
-        } label: {
-            ChatRow(thread: thread)
+    @ViewBuilder
+    private func leadingActions(for chat: ChatThread) -> some View {
+        Group {
+            if chat.hasUnread {
+                Button("Read", systemImage: "envelope.open") { state.chats.markRead(chat.id) }
+            } else {
+                Button("Unread", systemImage: "envelope.badge") { state.chats.markUnread(chat.id) }
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens the conversation")
+        .tint(Theme.tabSelected)
+        Button(chat.isPinned ? "Unpin" : "Pin", systemImage: chat.isPinned ? "pin.slash" : "pin") {
+            state.chats.togglePin(chat.id)
+        }
+        .tint(Theme.tabIconInactive)
     }
 
-    @ViewBuilder private var emptyState: some View {
-        if state.chats.threads.isEmpty {
-            ChatsWelcomeCard { showNewChat = true }
-        } else {
-            VStack(spacing: 10) {
-                Spacer()
-                Image(systemName: query.isEmpty ? "tray" : "magnifyingglass")
-                    .scaledFont(40)
-                    .foregroundStyle(Theme.tabIconInactive)
-                Text(query.isEmpty ? "Nothing here yet" : "No results for “\(query)”")
-                    .sectionTitle()
-                Text(query.isEmpty
-                     ? (selectedLabel.isBuiltIn
-                        ? "Chats that match this filter will show up here."
-                        : "Tap Manage \(selectedLabel.name) below to add people or groups.")
-                     : "Try a name or a word from a message.")
-                    .pageSubtitle()
-                    .multilineTextAlignment(.center)
-                Spacer()
-                Spacer()
-            }
-            .padding(.horizontal, 32)
-            .frame(maxWidth: .infinity)
-            .safeAreaInset(edge: .bottom, spacing: 0) { manageButton }
+    @ViewBuilder
+    private func trailingActions(for chat: ChatThread) -> some View {
+        Button("Delete", systemImage: "trash", role: .destructive) { askToDelete(chat) }
+        Button(chat.isMuted ? "Unmute" : "Mute", systemImage: chat.isMuted ? "bell" : "bell.slash") {
+            state.chats.toggleMute(chat.id)
         }
+        .tint(Theme.systemGray)
+    }
+
+    @ViewBuilder
+    private func menu(for chat: ChatThread) -> some View {
+        Button("Lists…", systemImage: "tag") { sheet = .lists(of: chat.id) }
+        Button(chat.isFavourite ? "Remove from favourites" : "Add to favourites",
+               systemImage: chat.isFavourite ? "star.slash" : "star") { state.chats.toggleFavourite(chat.id) }
+        Button(chat.isPinned ? "Unpin chat" : "Pin chat", systemImage: "pin") { state.chats.togglePin(chat.id) }
+        Button(chat.isMuted ? "Unmute" : "Mute", systemImage: "bell.slash") { state.chats.toggleMute(chat.id) }
+        Button("Mark as unread", systemImage: "envelope.badge") { state.chats.markUnread(chat.id) }
+        Button("Delete chat", systemImage: "trash", role: .destructive) { askToDelete(chat) }
+    }
+
+    private func askToDelete(_ chat: ChatThread) {
+        chatToDelete = chat.id
+        confirmDelete = true
+    }
+
+    /// "Manage Walks": opens the page of the selected list, to add or remove chats.
+    @ViewBuilder
+    private var manageButton: some View {
+        if selectedList.canBeManaged {
+            Button { openListID = selectedList.id } label: {
+                Text("Manage \(selectedList.name)")
+                    .scaledFont(16, weight: .semibold, maxScale: 1.3)
+                    .foregroundStyle(Theme.tabSelected)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder
+    private var toast: some View {
+        if let toast = state.chats.toast {
+            ChatToastView(toast: toast) {
+                state.chats.toast = nil
+                sheet = .reorderLists
+            }
+            .padding(.horizontal, 18)
+            .padding(.bottom, 12)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
+    }
+
+    // MARK: - Nothing to show
+
+    @ViewBuilder
+    private var emptyPage: some View {
+        if state.chats.threads.isEmpty {
+            ChatsWelcomeCard { sheet = .newChat }
+        } else if !searchText.isEmpty {
+            emptyMessage("No results for “\(searchText)”", symbol: "magnifyingglass",
+                         text: "Try a name or a word from a message.")
+        } else {
+            emptyMessage("Nothing here yet", symbol: "tray",
+                         text: selectedList.isBuiltIn ? "Chats that match this filter will show up here."
+                             : "Tap Manage \(selectedList.name) below to add people or groups.")
+        }
+    }
+
+    private func emptyMessage(_ title: String, symbol: String, text: String) -> some View {
+        VStack(spacing: 10) {
+            Spacer()
+            Image(systemName: symbol)
+                .scaledFont(40)
+                .foregroundStyle(Theme.tabIconInactive)
+            Text(title)
+                .sectionTitle()
+            Text(text)
+                .pageSubtitle()
+                .multilineTextAlignment(.center)
+            Spacer()
+            Spacer()
+        }
+        .padding(.horizontal, 32)
+        .frame(maxWidth: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) { manageButton }
     }
 }
 

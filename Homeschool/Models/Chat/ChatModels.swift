@@ -131,7 +131,7 @@ struct ChatToast: Identifiable, Equatable {
 // MARK: - ChatLabel
 
 /// A filter chip above the chat list. Built-in ones filter by chat type; custom ones are tags the parent creates.
-struct ChatLabel: Identifiable, Codable, Equatable {
+struct ChatLabel: Identifiable, Codable, Hashable {
     var id: String
     var name: String
     /// Index into `ChatLabel.palette`. Only custom labels show their colour.
@@ -152,6 +152,9 @@ struct ChatLabel: Identifiable, Codable, Equatable {
     static let defaultBar: [ChatLabel] = [.all, .unread, .groups, .favourites]
 
     var isBuiltIn: Bool { Self.builtIns.contains { $0.id == id } }
+
+    /// The parent chooses which chats are in it. The other built-in lists fill themselves.
+    var canBeManaged: Bool { !isBuiltIn || id == Self.favourites.id }
 
     static let palette: [Color] = [
         Color(hex: 0xD0C8FA), Color(hex: 0xF7C9C9), Color(hex: 0xD8EBA0),
