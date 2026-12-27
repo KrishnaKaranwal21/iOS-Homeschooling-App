@@ -43,16 +43,16 @@ struct PilotView: View {
         ProfileCard(symbol: "flask", title: "Help test Smart planning",
                     subtitle: "A small group of families helps us check whether Smart planning really helps children learn.") {
             VStack(alignment: .leading, spacing: 14) {
-                point("doc.text", "What you share",
-                      "Each child’s learning log: which tasks were planned, ticked, moved or removed, your “How did it go?” answers, dates and subjects. Also their level, hours, help hours, learning days and days to the exam.")
-                point("eye.slash", "Never shared",
-                      "Names, dates of birth, interests, photos, chats, your account, or anything you type yourself, like task names, steps and notes. Each child gets a random pilot number instead of their name.")
-                point("square.and.arrow.up", "You send it yourself",
-                      "Nothing is sent automatically. When the team asks, you make a file here and send it the way they asked, for example by email. You can look at it first.")
-                point("arrow.left.arrow.right", "A fair comparison",
-                      "To see whether Smart planning helps, each child gets either the smart plan or the usual plan during the pilot. With more than one child, they may get different plans. You’ll see which one each child has.")
-                point("hand.raised", "Leave any time",
-                      "Leaving puts every child back on your usual setting at once.")
+                ProfilePoint(symbol: "doc.text", title: "What you share",
+                             text: "Each child’s learning log: which tasks were planned, ticked, moved or removed, your “How did it go?” answers, dates and subjects. Also their level, hours, help hours, learning days and days to the exam.")
+                ProfilePoint(symbol: "eye.slash", title: "Never shared",
+                             text: "Names, dates of birth, interests, photos, chats, your account, or anything you type yourself, like task names, steps and notes. Each child gets a random pilot number instead of their name.")
+                ProfilePoint(symbol: "square.and.arrow.up", title: "You send it yourself",
+                             text: "Nothing is sent automatically. When the team asks, you make a file here and send it the way they asked, for example by email. You can look at it first.")
+                ProfilePoint(symbol: "arrow.left.arrow.right", title: "A fair comparison",
+                             text: "To see whether Smart planning helps, each child gets either the smart plan or the usual plan during the pilot. With more than one child, they may get different plans. You’ll see which one each child has.")
+                ProfilePoint(symbol: "hand.raised", title: "Leave any time",
+                             text: "Leaving puts every child back on your usual setting at once.")
             }
         }
     }
@@ -124,22 +124,5 @@ struct PilotView: View {
             }
             .buttonStyle(.plain)
         }
-    }
-
-    private func point(_ symbol: String, _ title: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .scaledFont(14, weight: .semibold)
-                .foregroundStyle(Theme.gatherAccent)
-                .frame(width: 32, height: 32)
-                .background(Theme.lilac, in: .rect(cornerRadius: 10))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).scaledFont(16, weight: .semibold, maxScale: 1.25).foregroundStyle(Theme.ink)
-                Text(text).scaledFont(14, maxScale: 1.3).foregroundStyle(Theme.gatherText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }
