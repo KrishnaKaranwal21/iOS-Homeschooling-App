@@ -27,7 +27,7 @@ struct EventDetailView: View {
     @State var showProfilePrompt = false
     @State var openProfileAfterPrompt = false
 
-    var current: Event { state.events.first { $0.id == event.id } ?? event }
+    var current: Event { state.latest(event) }
     var myQuestions: [EventQuestion] { current.questions.filter(\.askedByMe) }
 
     var body: some View {

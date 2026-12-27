@@ -113,7 +113,7 @@ struct EventPhotosSection: View {
     @State private var errorMessage: String?
 
     private var currentEvent: Event {
-        state.events.first { $0.id == event.id } ?? event
+        state.latest(event)
     }
 
     private var photos: [PickedImage] {

@@ -14,6 +14,11 @@ extension AppState {
         notifications = MockData.notifications.map(pointingToSavedEvent)
     }
 
+    /// The event as it is now. A page keeps the copy it was opened with, which doesn't change with the list.
+    func latest(_ event: Event) -> Event {
+        events.first { $0.id == event.id } ?? event
+    }
+
     /// Replaces the whole list and saves it once, instead of after every change.
     func replaceEvents(with newEvents: [Event]) {
         isReplacingEvents = true

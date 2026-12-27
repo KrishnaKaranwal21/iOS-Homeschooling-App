@@ -14,7 +14,7 @@ struct BookingTicketView: View {
     @State private var errorMessage: String?
     @State private var savedNotice = false
 
-    private var current: Event { state.events.first { $0.id == event.id } ?? event }
+    private var current: Event { state.latest(event) }
     private var registration: Registration? { state.registrations[event.id] }
     private var exportName: String { "HomeSchool-Ticket-\(registration?.code ?? "booking")" }
 

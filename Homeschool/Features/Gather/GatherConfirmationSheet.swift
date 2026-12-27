@@ -15,7 +15,7 @@ struct GatherConfirmationSheet: View {
     @State private var showProfile = false
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    private var current: Event { state.events.first { $0.id == event.id } ?? event }
+    private var current: Event { state.latest(event) }
 
     var body: some View {
         NavigationStack {
