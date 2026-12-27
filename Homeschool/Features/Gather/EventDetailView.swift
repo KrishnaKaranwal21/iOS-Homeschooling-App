@@ -271,8 +271,4 @@ struct EventDetailView: View {
         .shadow(color: .black.opacity(0.12), radius: 16, y: 5)
         .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 8)
     }
-
-    func initials(_ name: String) -> String {
-        name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
-    }
 }

@@ -9,4 +9,9 @@ nonisolated extension StringProtocol {
 
     /// The first letter as a capital, for the circle that stands for a person: "A" for "asha".
     var firstLetter: String { String(prefix(1)).uppercased() }
+
+    /// The first letters of the first two words, as capitals: "AR" for "Asha Rao".
+    var initials: String {
+        split(separator: " ").prefix(2).map(\.firstLetter).joined()
+    }
 }

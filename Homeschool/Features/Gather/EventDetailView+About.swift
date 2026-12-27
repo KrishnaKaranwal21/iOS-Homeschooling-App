@@ -4,7 +4,7 @@ import SwiftUI
 extension EventDetailView {
     var organizerCard: some View {
         HStack(spacing: 16) {
-            Text(initials(current.host))
+            Text(current.host.initials)
                 .scaledFont(20, weight: .bold, maxScale: 1.2).foregroundStyle(Theme.ink)
                 .frame(width: 52, height: 52).background(Theme.lavender, in: .rect(cornerRadius: 15))
             VStack(alignment: .leading, spacing: 5) {
