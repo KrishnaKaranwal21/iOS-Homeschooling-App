@@ -182,45 +182,50 @@ enum GatherService {
             .eq("id", value: questionID).execute()
     }
 
+    private struct FAQUpdate: Encodable { let faqs: [EventFAQ] }
+
+    static func updateFAQs(of eventID: UUID, to faqs: [EventFAQ]) async throws {
+        guard let client else { return }
+        try await client.from("events").update(FAQUpdate(faqs: faqs)).eq("id", value: eventID).execute()
+    }
+
+    // MARK: - Pictures
+
     private struct CoverUpdate: Encodable {
         let coverPath: String
         enum CodingKeys: String, CodingKey { case coverPath = "cover_path" }
     }
 
+    /// Where the pictures of the gatherings are. This phone keeps a copy of each under the same name.
+    private static let bucket = "event-media"
+    private static func cacheKey(_ path: String) -> String { "\(bucket)/\(path)" }
+
     /// Uploads the host's cover photo and points the gathering at it.
     static func uploadCover(_ data: Data, for eventID: UUID) async throws {
         guard let client else { return }
         let path = "\(eventID.uuidString.lowercased())/cover.jpg"
-        _ = try await client.storage.from("event-media")
+        _ = try await client.storage.from(bucket)
             .upload(path, data: data, options: FileOptions(contentType: "image/jpeg", upsert: true))
         try await client.from("events").update(CoverUpdate(coverPath: path)).eq("id", value: eventID).execute()
-        MediaCache.store(data, for: "event-media/" + path)
+        MediaCache.store(data, for: cacheKey(path))
     }
 
     /// Adds a photo to a gathering's gallery (host or a family with a place).
     static func addPhoto(_ data: Data, id: UUID, to eventID: UUID) async throws {
         guard let client, let me = AuthService.currentUserID else { return }
         let path = "\(eventID.uuidString.lowercased())/photos/\(id.uuidString.lowercased()).jpg"
-        _ = try await client.storage.from("event-media")
+        _ = try await client.storage.from(bucket)
             .upload(path, data: data, options: FileOptions(contentType: "image/jpeg"))
         try await client.from("event_photos")
             .insert(PhotoRow(id: id, eventID: eventID, uploaderID: me, path: path, createdAt: nil)).execute()
-        MediaCache.store(data, for: "event-media/" + path)
+        MediaCache.store(data, for: cacheKey(path))
     }
 
     /// A gathering picture, from this phone's cache or downloaded once.
     static func picture(_ path: String) async -> Data? {
-        let key = "event-media/" + path
-        if let cached = MediaCache.data(for: key) { return cached }
-        guard let client, let data = try? await client.storage.from("event-media").download(path: path) else { return nil }
-        MediaCache.store(data, for: key)
+        if let cached = MediaCache.data(for: cacheKey(path)) { return cached }
+        guard let client, let data = try? await client.storage.from(bucket).download(path: path) else { return nil }
+        MediaCache.store(data, for: cacheKey(path))
         return data
-    }
-
-    private struct FAQUpdate: Encodable { let faqs: [EventFAQ] }
-
-    static func updateFAQs(of eventID: UUID, to faqs: [EventFAQ]) async throws {
-        guard let client else { return }
-        try await client.from("events").update(FAQUpdate(faqs: faqs)).eq("id", value: eventID).execute()
     }
 }
