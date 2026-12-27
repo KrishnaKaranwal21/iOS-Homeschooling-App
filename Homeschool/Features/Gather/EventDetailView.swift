@@ -9,7 +9,6 @@ struct EventDetailView: View {
     @State var reportedQuestionID = UUID()
     @State var showContactHost = false
     @State var showOrganizerBanner = true
-    @State var expandedFAQs = false
     @State var expandedQuestions = false
     @State var hosting = HostEventFlow()
 
@@ -48,9 +47,13 @@ struct EventDetailView: View {
                         }
                         .id("questions")
                     }
-                    faqSection
+                    EventFAQSection(event: current) { showContactHost = true }
                     if !current.isHostedByMe && !myQuestions.isEmpty {
-                        DisclosureGroup(isExpanded: $expandedQuestions) { myQuestionsSection } label: {
+                        DisclosureGroup(isExpanded: $expandedQuestions) {
+                            EventMyQuestions(questions: myQuestions.sorted { $0.date > $1.date }, host: current.host) {
+                                showContactHost = true
+                            }
+                        } label: {
                             Text("Your questions").font(.headline).foregroundStyle(Theme.ink)
                         }
                         .tint(Theme.accent).id("myQuestions")
