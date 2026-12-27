@@ -22,34 +22,12 @@ enum ProfilePage {
 
 // MARK: - ProfileView
 
-/// The family's profile. The main page is a small menu. Details live one tap away.
-/// What other parents see on the community profile is edited here too.
+/// One page of the family's profile, with its heading and the floating back button.
 struct ProfileView: View {
-    @Environment(AppState.self) var state
-    @Environment(\.dismiss) var dismiss
-
-    struct EditTarget: Identifiable {
-        let id = UUID()
-        let child: Child
-        let page: ChildSetupPage
-    }
-
-    let page: ProfilePage
-
-    init(page: ProfilePage = .hub) {
-        self.page = page
-    }
-
-    @State var editTarget: EditTarget?
-    @State var showAdd = false
-    @State var showLocationPicker = false
-    @State var showRename = false
-    @State var renameID: Child.ID?
-    @State var renameText = ""
-    @State var showRemove = false
-    @State var showCannotRemove = false
-    @State var removeID: Child.ID?
-    @State var removeName = ""
+    @Environment(AppState.self) private var state
+    @Environment(\.dismiss) private var dismiss
+    var page = ProfilePage.hub
+    @State private var showLocationPicker = false
 
     var body: some View {
         ScrollView {
@@ -63,16 +41,7 @@ struct ProfileView: View {
                         .foregroundStyle(Theme.ink)
                         .accessibilityAddTraits(.isHeader)
                 }
-                switch page {
-                case .hub:           ProfileHub()
-                case .parent:        ParentPage()
-                case .children:      childrenTab
-                case .notifications: NotificationsPage()
-                case .privacy:       PrivacyPage(showLocationPicker: $showLocationPicker)
-                case .help:          HelpPage()
-                case .about:         AboutPage()
-                case .account:       AccountPage()
-                }
+                pageContent
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -86,46 +55,34 @@ struct ProfileView: View {
         .toolbarVisibility(.hidden, for: .navigationBar)
         // The tab bar (Home, Progress, Gather ...) is hidden here too, so Profile has the whole screen.
         .toolbarVisibility(.hidden, for: .tabBar)
-        .fullScreenCover(item: $editTarget) { target in
-            EditChildFlow(child: target.child, page: target.page)
-        }
-        .fullScreenCover(isPresented: $showAdd) { AddChildFlow() }
         .sheet(isPresented: $showLocationPicker) {
             LocationPickerSheet(allowsWorld: false, selection: state.homeLocation,
                                 home: state.homeLocation) { state.homeLocation = $0 }
         }
-        .alert("Edit name", isPresented: $showRename) {
-            TextField("Name", text: $renameText)
-                .textInputAutocapitalization(.words)
-            Button("Cancel", role: .cancel) {}
-            Button("Save") { saveName() }
-        } message: {
-            Text("A nickname is absolutely fine.")
-        }
-        .alert("Can't remove this child", isPresented: $showCannotRemove) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Add another child first. At least one child is needed.")
-        }
-        .alert("Remove \(removeName)?", isPresented: $showRemove) {
-            Button("Remove", role: .destructive) {
-                if let id = removeID { state.removeChild(id) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Their plan, subjects and progress will be deleted from this device. This can't be undone.")
-        }
         .onChange(of: state.locationService.status) { _, status in
-            // If location access was refused, the switch goes back off and a city is needed.
-            if status == .denied, state.usesLiveLocation {
-                state.usesLiveLocation = false
-                showLocationPicker = true
-            }
+            // Without access to the location, the switch goes back off and the family chooses a city.
+            guard status == .denied, state.usesLiveLocation else { return }
+            state.usesLiveLocation = false
+            showLocationPicker = true
+        }
+    }
+
+    @ViewBuilder
+    private var pageContent: some View {
+        switch page {
+        case .hub: ProfileHub()
+        case .parent: ParentPage()
+        case .children: ChildrenPage()
+        case .notifications: NotificationsPage()
+        case .privacy: PrivacyPage(showLocationPicker: $showLocationPicker)
+        case .help: HelpPage()
+        case .about: AboutPage()
+        case .account: AccountPage()
         }
     }
 
     /// Just a round back button floating over the page. It has no bar behind it.
-    var backButton: some View {
+    private var backButton: some View {
         Button { dismiss() } label: {
             Image(systemName: "chevron.left").accessibilityHidden(true)
                 .scaledFont(17, weight: .semibold)
