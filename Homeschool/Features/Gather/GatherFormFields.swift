@@ -1,9 +1,15 @@
 import SwiftUI
 
+extension View {
+    /// The look of a field in the forms for hosting an event and answering a question.
+    func formField(minHeight: CGFloat = 52) -> some View {
+        scaledFont(16, maxScale: 1.3).gatherField(minHeight: minHeight)
+    }
+}
+
 // MARK: - GatherSegmented
 
-/// Native segmented control. On iOS 26 and newer it renders as Liquid Glass with a white sliding
-/// highlight, matching the "Tuesday / Whole week" switch on the Progress page.
+/// Apple's own segmented control for a few choices, such as "Free" and "Paid".
 struct GatherSegmented<Value: Hashable>: View {
     let options: [Value]
     @Binding var selection: Value
@@ -25,7 +31,7 @@ struct GatherSegmented<Value: Hashable>: View {
 
 // MARK: - GatherDateField
 
-/// Tap to open a calendar. Choosing a day saves it and closes the calendar.
+/// Shows a day and opens a calendar. Choosing another day closes the calendar.
 struct GatherDateField: View {
     @Binding var date: Date
     @State private var isPresented = false
@@ -37,9 +43,8 @@ struct GatherDateField: View {
                 Spacer()
                 Text(date.formatted(.dateTime.month(.abbreviated).day().year()))
             }
-            .scaledFont(16, maxScale: 1.3)
             .foregroundStyle(Theme.ink)
-            .gatherField()
+            .formField()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -51,13 +56,13 @@ struct GatherDateField: View {
                 .frame(width: 330)
                 .presentationCompactAdaptation(.popover)
         }
-        // Choosing a day saves it and closes the calendar.
         .onChange(of: date) { isPresented = false }
     }
 }
 
 // MARK: - GatherTimeField
 
+/// Shows a time and opens a wheel to change it.
 struct GatherTimeField: View {
     @Binding var date: Date
     @State private var isPresented = false
@@ -65,10 +70,9 @@ struct GatherTimeField: View {
     var body: some View {
         Button { isPresented = true } label: {
             Text(date.formatted(date: .omitted, time: .shortened))
-                .scaledFont(16, maxScale: 1.3)
                 .foregroundStyle(Theme.ink)
                 .frame(maxWidth: .infinity)
-                .gatherField()
+                .formField()
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
