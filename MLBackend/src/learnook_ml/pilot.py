@@ -1,12 +1,10 @@
-"""Phase 6 pilot: read the anonymised files families send (Settings > Privacy > Learning pilot in the app) and
-compare the smart plan with the usual plan, child by child, on the measures in section 9 of
-Docs/AdaptivePlanner-HybridPlan.md.
+"""Reads the files that pilot families send (Settings > Privacy > Learning pilot in the app) and compares the smart plan
+with the usual plan, on the measures in section 9 of Docs/AdaptivePlanner-HybridPlan.md. The files hold no names.
 
-The file format is PilotExport.swift; change both together. Only the pilot period counts: tasks scheduled from the
-day the family joined up to the day before the export.
+The file format is PilotExport.swift; change both together. Only the pilot counts: tasks planned from the day the family
+joined up to the day before the export.
 
-    python -m learnook_ml.pilot data/pilot/*.json            # table by arm
-    python -m learnook_ml.pilot data/pilot/*.json --json out.json
+Usage: python -m learnook_ml.pilot data/pilot/*.json [--json data/pilot-summary.json]
 """
 
 import argparse
@@ -15,14 +13,13 @@ import statistics
 from dataclasses import asdict, dataclass
 from datetime import date, timedelta
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
-from .learner_profile import TaskTracker, in_time_order, parse_day, parse_time
+from .learner_profile import TaskHistory, TaskTracker, in_time_order, parse_day, parse_time
 from .syllabus import subject_key, subjects_for
 
 FORMAT = "learnook-pilot"
 VERSION = 1
-#: Children with less pilot time than this are reported but left out of the comparison.
+#: Children with less time in the pilot are reported but left out of the comparison.
 MIN_PILOT_DAYS = 14
 METRICS = ("completion_share", "carry_over_rate", "removals_per_week", "subject_coverage", "topics_per_week")
 
@@ -30,10 +27,11 @@ METRICS = ("completion_share", "carry_over_rate", "removals_per_week", "subject_
 @dataclass
 class ChildResult:
     pilot_id: str
+    #: "adaptive" for the smart plan, "rules" for the usual plan.
     arm: str
     level: str
     pilot_days: int
-    #: Left out of the comparison, and why (None when included).
+    #: Why the child is left out of the comparison, None when included.
     excluded: str | None
     #: Share of planned minutes finished, over tasks whose day has passed.
     completion_share: float | None
@@ -50,87 +48,100 @@ class ChildResult:
     weeks_to_exam: float | None
 
 
+# --- One child ---
+
+
+def child_result(child: dict, exported_on: date, smart_planning: bool) -> ChildResult:
+    joined = date.fromisoformat(child["joinedOn"])
+    pilot_days = max(0, (exported_on - joined).days)
+    weeks = max(pilot_days, 1) / 7
+    tasks = replayed_tasks(child["events"])
+    subjects = {subject_key(name) for name in child["subjects"]}
+
+    def is_in_pilot(task: TaskHistory) -> bool:
+        day = parse_day(task.scheduled_day)
+        return day is not None and joined <= day < exported_on
+
+    pilot_tasks = [task for task in tasks if is_in_pilot(task)]
+    # A task the planner dropped says nothing about the child.
+    counted = [task for task in pilot_tasks if task.completed_at is not None or not task.is_withdrawn]
+    finished = [task for task in counted if task.completed_at is not None]
+    new_topics = {task.topic_id for task in finished if task.topic_id and task.task_type == "new"}
+    topics_per_week = len(new_topics) / weeks
+    topics_left = remaining_topics(child["level"], subjects, tasks)
+    days_to_exam = child.get("daysUntilExam")
+
+    return ChildResult(
+        pilot_id=child["pilotID"], arm=child["arm"], level=child["level"], pilot_days=pilot_days,
+        excluded=reason_to_exclude(smart_planning, pilot_days),
+        completion_share=share(sum(task.minutes for task in finished), sum(task.minutes for task in counted)),
+        carry_over_rate=share(sum(1 for task in counted if task.missed_days), len(counted)),
+        removals_per_week=sum(1 for task in pilot_tasks if task.is_removed) / weeks,
+        subject_coverage=subject_coverage(finished, subjects, joined, exported_on),
+        topics_per_week=topics_per_week,
+        weeks_to_finish=share(topics_left, topics_per_week),
+        weeks_to_exam=None if days_to_exam is None else days_to_exam / 7)
+
+
+def replayed_tasks(events: list) -> list[TaskHistory]:
+    """Every task as it stands at the end of the log."""
+    tracker = TaskTracker()
+    time_zone = None
+    for event in in_time_order(events):
+        time_zone = time_zone or parse_time(event).tzinfo  # the family's own, from the first event
+        tracker.apply(event, time_zone)
+    return list(tracker.tasks.values())
+
+
+def share(part: float, whole: float) -> float | None:
+    """`part` ÷ `whole`, None when there is nothing to divide by."""
+    return part / whole if whole else None
+
+
+def reason_to_exclude(smart_planning: bool, pilot_days: int) -> str | None:
+    if not smart_planning:
+        return "Smart planning was off, so both arms had the usual plan"
+    if pilot_days < MIN_PILOT_DAYS:
+        return f"under {MIN_PILOT_DAYS} days in the pilot"
+    return None
+
+
+def subject_coverage(finished: list[TaskHistory], subjects: set, joined: date, end: date) -> float | None:
+    """The share of the subjects with a finished task, averaged over the weeks of the pilot."""
+    done_by_week: dict[date, set] = {}
+    week = monday_of(joined)
+    while week < end:
+        done_by_week[week] = set()
+        week += timedelta(weeks=1)
+    if not subjects or not done_by_week:
+        return None
+    for task in finished:
+        done_by_week[monday_of(parse_day(task.scheduled_day))].add(subject_key(task.subject))
+    return statistics.fmean(len(done & subjects) / len(subjects) for done in done_by_week.values())
+
+
+def monday_of(day: date) -> date:
+    return day - timedelta(days=day.weekday())
+
+
+def remaining_topics(level: str, subjects: set, tasks: list[TaskHistory]) -> int:
+    """Topics of the child's subjects that were never finished, before the pilot either."""
+    finished = {task.topic_id for task in tasks if task.completed_at is not None}
+    return sum(1 for subject in subjects_for(level) if subject_key(subject.name) in subjects
+               for topic in subject.planning_topics if topic not in finished)
+
+
+# --- All children ---
+
+
 def load(path: Path) -> dict:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("format") != FORMAT or data.get("version") != VERSION:
         raise ValueError(f"{path}: not a {FORMAT} v{VERSION} file")
     return data
 
 
-def child_result(child: dict, exported_on: date, smart_planning: bool) -> ChildResult:
-    joined = date.fromisoformat(child["joinedOn"])
-    end = exported_on  # tasks before this day have an outcome
-    pilot_days = max(0, (end - joined).days)
-    weeks = max(pilot_days, 1) / 7
-
-    events = in_time_order(child["events"])
-    tz = parse_time(events[0]).tzinfo if events else ZoneInfo("UTC")
-    tracker = TaskTracker()
-    task_type: dict = {}
-    for event in events:
-        tracker.apply(event, tz)
-        if event.get("taskType"):
-            task_type[event["taskID"]] = event["taskType"]
-
-    def in_pilot(day: str) -> bool:
-        value = parse_day(day)
-        return value is not None and joined <= value < end
-
-    planned = finished = 0
-    carried = resolved = 0
-    removals = 0
-    done_by_week: dict = {}
-    new_topics = set()
-    for task_id, task in tracker.tasks.items():
-        if task.is_removed and in_pilot(task.scheduled_day):
-            removals += 1
-        if not in_pilot(task.scheduled_day) or (task.is_withdrawn and task.completed_at is None):
-            continue
-        resolved += 1
-        planned += task.minutes
-        if task.missed_days:
-            carried += 1
-        if task.completed_at is not None:
-            finished += task.minutes
-            day = parse_day(task.scheduled_day)
-            week = day - timedelta(days=day.weekday())
-            done_by_week.setdefault(week, set()).add(subject_key(task.subject))
-            if task.topic_id and task_type.get(task_id, "new") == "new":
-                new_topics.add(task.topic_id)
-
-    chosen = {subject_key(name) for name in child["subjects"]}
-    weeks_in_pilot = []
-    week = joined - timedelta(days=joined.weekday())
-    while week < end:
-        weeks_in_pilot.append(week)
-        week += timedelta(days=7)
-    coverage = None
-    if chosen and weeks_in_pilot:
-        coverage = statistics.fmean(len(done_by_week.get(w, set()) & chosen) / len(chosen) for w in weeks_in_pilot)
-
-    # Pace against the exam: every verified topic of the child's subjects not finished yet (ever).
-    finished_ever = {task.topic_id for task in tracker.tasks.values() if task.completed_at is not None and task.topic_id}
-    syllabus = [s for s in subjects_for(child["level"]) if subject_key(s.name) in chosen]
-    remaining = sum(1 for s in syllabus for topic in s.planning_topics if topic not in finished_ever)
-    pace = len(new_topics) / weeks
-    weeks_to_finish = remaining / pace if pace > 0 else None
-    days_to_exam = child.get("daysUntilExam")
-
-    excluded = None
-    if not smart_planning:
-        excluded = "Smart planning was off, so both arms had the usual plan"
-    elif pilot_days < MIN_PILOT_DAYS:
-        excluded = f"under {MIN_PILOT_DAYS} days in the pilot"
-
-    return ChildResult(
-        pilot_id=child["pilotID"], arm=child["arm"], level=child["level"], pilot_days=pilot_days, excluded=excluded,
-        completion_share=finished / planned if planned else None,
-        carry_over_rate=carried / resolved if resolved else None,
-        removals_per_week=removals / weeks, subject_coverage=coverage, topics_per_week=pace,
-        weeks_to_finish=weeks_to_finish, weeks_to_exam=days_to_exam / 7 if days_to_exam is not None else None)
-
-
-def results(files: list) -> list:
+def results(files: list[Path]) -> list[ChildResult]:
     """One result per child; a child sent in several files counts once, from the latest file."""
     latest: dict = {}
     for path in files:
@@ -140,26 +151,35 @@ def results(files: list) -> list:
             previous = latest.get(child["pilotID"])
             if previous is None or exported_on >= previous[0]:
                 latest[child["pilotID"]] = (exported_on, child, data["smartPlanning"])
-    return [child_result(child, exported_on, smart) for exported_on, child, smart in latest.values()]
+    return [child_result(child, exported_on, smart_planning) for exported_on, child, smart_planning in latest.values()]
 
 
-def compare(children: list) -> dict:
-    """Mean of each measure by arm, over the children included, and smart minus usual."""
-    summary: dict = {}
-    for arm in ("adaptive", "rules"):
-        included = [c for c in children if c.arm == arm and c.excluded is None]
-        summary[arm] = {"children": len(included)}
-        for metric in METRICS:
-            values = [getattr(c, metric) for c in included if getattr(c, metric) is not None]
-            summary[arm][metric] = statistics.fmean(values) if values else None
-        on_track = [c.weeks_to_finish <= c.weeks_to_exam for c in included
-                    if c.weeks_to_finish is not None and c.weeks_to_exam is not None]
-        summary[arm]["on_track_for_exam"] = sum(on_track) / len(on_track) if on_track else None
-    summary["difference"] = {
-        metric: (summary["adaptive"][metric] - summary["rules"][metric])
-        if summary["adaptive"][metric] is not None and summary["rules"][metric] is not None else None
-        for metric in METRICS + ("on_track_for_exam",)}
+def compare(children: list[ChildResult]) -> dict:
+    """The average of each measure for both plans, over the children who count, and smart minus usual."""
+    summary = {arm: averages([child for child in children if child.arm == arm and child.excluded is None])
+               for arm in ("adaptive", "rules")}
+    summary["difference"] = {}
+    for metric in METRICS + ("on_track_for_exam",):
+        smart, usual = summary["adaptive"][metric], summary["rules"][metric]
+        summary["difference"][metric] = None if smart is None or usual is None else smart - usual
     return summary
+
+
+def averages(children: list[ChildResult]) -> dict:
+    def average(values) -> float | None:
+        known = [value for value in values if value is not None]
+        return statistics.fmean(known) if known else None
+
+    return {"children": len(children),
+            **{metric: average(getattr(child, metric) for child in children) for metric in METRICS},
+            "on_track_for_exam": average(is_on_track(child) for child in children)}
+
+
+def is_on_track(child: ChildResult) -> bool | None:
+    """Whether the child finishes the topics before the exam at this pace, None when that is unknown."""
+    if child.weeks_to_finish is None or child.weeks_to_exam is None:
+        return None
+    return child.weeks_to_finish <= child.weeks_to_exam
 
 
 def main() -> None:
@@ -169,13 +189,14 @@ def main() -> None:
     args = parser.parse_args()
     children = results(args.files)
     summary = compare(children)
-    excluded = [c for c in children if c.excluded]
-    print(f"{len(children)} children, {len(excluded)} left out of the comparison")
+    smart, usual, difference = summary["adaptive"], summary["rules"], summary["difference"]
+
+    print(f"{len(children)} children, {sum(1 for child in children if child.excluded)} left out of the comparison")
     print(f"{'measure':<22}{'smart plan':>12}{'usual plan':>12}{'difference':>12}")
     for metric in METRICS + ("on_track_for_exam",):
-        cells = [summary["adaptive"][metric], summary["rules"][metric], summary["difference"][metric]]
-        print(f"{metric:<22}" + "".join(f"{v:>12.3f}" if v is not None else f"{'-':>12}" for v in cells))
-    print(f"{'children':<22}{summary['adaptive']['children']:>12}{summary['rules']['children']:>12}")
+        cells = [smart[metric], usual[metric], difference[metric]]
+        print(f"{metric:<22}" + "".join(f"{'-' if cell is None else format(cell, '.3f'):>12}" for cell in cells))
+    print(f"{'children':<22}{smart['children']:>12}{usual['children']:>12}")
     print("Few children per arm means these differences are not yet reliable.")
     if args.json:
         args.json.write_text(json.dumps({"children": [asdict(c) for c in children], "summary": summary}, indent=2))
