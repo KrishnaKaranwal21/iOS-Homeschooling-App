@@ -20,6 +20,9 @@ extension ChatStore {
         }
     }
 
+    /// Chats with the people the parent blocked.
+    var blockedThreads: [ChatThread] { threads.filter(\.isBlocked) }
+
     /// Locked chats are left out of every list. They open from "Locked chats".
     func threads(for label: ChatLabel) -> [ChatThread] {
         sortedThreads.filter { !$0.isLocked && matches($0, label: label) }

@@ -58,11 +58,11 @@ struct ProfileView: View {
                 case .hub:           hubContent
                 case .parent:        parentTab
                 case .children:      childrenTab
-                case .notifications: SettingsTab(section: .notifications, showLocationPicker: $showLocationPicker)
-                case .privacy:       SettingsTab(section: .privacy, showLocationPicker: $showLocationPicker)
-                case .help:          SettingsTab(section: .help, showLocationPicker: $showLocationPicker)
-                case .about:         SettingsTab(section: .about, showLocationPicker: $showLocationPicker)
-                case .account:       SettingsTab(section: .account, showLocationPicker: $showLocationPicker)
+                case .notifications: NotificationsPage()
+                case .privacy:       PrivacyPage(showLocationPicker: $showLocationPicker)
+                case .help:          HelpPage()
+                case .about:         AboutPage()
+                case .account:       AccountPage()
                 }
             }
             .padding(.horizontal, 20)

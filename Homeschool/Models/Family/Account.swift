@@ -13,6 +13,9 @@ struct Account: Codable, Equatable {
     var bio: String? = nil
     /// What the family wants to connect for (see `CommunityOptions.lookingFor`).
     var lookingFor: [String]? = nil
+
+    /// The first letter of the name, or of the email while there is no name.
+    var initial: String { (name.isBlank ? email : name.trimmed).firstLetter }
 }
 
 // MARK: - SocialProvider
