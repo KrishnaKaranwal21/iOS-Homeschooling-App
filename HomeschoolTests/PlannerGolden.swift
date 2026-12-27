@@ -1,11 +1,10 @@
 import Foundation
 
-/// What the rule-based planner produced for each `PlanFixtures.scenarios()` entry, recorded from the planner as it
-/// was before it moved behind `PlanEngine` (Phase 0). A change here is a change in planning behaviour: update it only
-/// on purpose, by printing `PlanFixtures.fingerprint` for the scenario.
+/// What the rule-based planner should plan for each of `PlanFixtures.scenarios()`. A difference means that planning works
+/// differently now. Change a recording only on purpose, by printing `PlanFixtures.fingerprint` for its scenario.
 ///
-/// Changed on purpose (18 Dec 2026): parent help now stays within the support hours, so in the Grade 10 week (one
-/// hour of help) the fifth subject of each day, Social Science, gets no help.
+/// Parent help stays within the support hours: in the Grade 10 week, with one hour of help, the fifth subject of each day
+/// (Social Science) gets none.
 enum PlannerGolden {
     static let fingerprints: [String: String] = [
         "levelC.firstWeek": """

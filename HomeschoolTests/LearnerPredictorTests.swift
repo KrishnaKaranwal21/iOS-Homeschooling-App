@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import Homeschool
 
-/// Phase 4: the Core ML outcome model and its inputs.
+/// The Core ML model that predicts whether a task gets finished and how long it takes, and its inputs.
 @MainActor
 final class LearnerPredictorTests: XCTestCase {
     private struct Fixture: Decodable {
@@ -91,7 +91,7 @@ final class LearnerPredictorTests: XCTestCase {
         expect(short.completion > long.completion, "Short tasks on light days are finished more often")
     }
 
-    /// Retrained with revision tasks and children who avoid one subject (18 Dec 2026).
+    /// The model was trained with revision tasks and with children who avoid one subject.
     func testTheModelKnowsRevisionAndAvoidedSubjects() throws {
         let predictor = try XCTUnwrap(LearnerPredictor.shared)
         func features(subject: Double, revision: Bool) -> LearnerFeatures {
@@ -109,7 +109,7 @@ final class LearnerPredictorTests: XCTestCase {
         expect(revision.pace < usual.pace, "and quicker (\(revision.pace) vs \(usual.pace))")
     }
 
-    func testStageATimingDuringColdStart() {
+    func testTheOwnRecordSetsTheTimeUntilThereIsEnoughHistory() {
         let model = LearnerPredictor.Outcome(completion: 0.8, pace: 1.3)
         let ownRecord = LearnerPredictor.Outcome(completion: 0.6, pace: 1.0)
         let early = LearnerPredictor.blend(model: model, ownRecord: ownRecord, resolvedTasks: PlanningConfig.minimumResolvedTasks - 1)

@@ -2,8 +2,8 @@ import Foundation
 import XCTest
 @testable import Homeschool
 
-/// Phase 3: on-device wording. The model itself is not called here (it may be missing on the test machine);
-/// a fake writer stands in, and the checks, caching, fallbacks and prompts are tested.
+/// Texts written by the on-device model. The model itself is not called here, because it may be missing on the test
+/// machine. A fake writer stands in, and what surrounds it is tested: the prompts, the checks, the cache and the fallbacks.
 @MainActor
 final class LanguageTests: XCTestCase {
     private let child = PlanFixtures.levelC
@@ -63,7 +63,7 @@ final class LanguageTests: XCTestCase {
         }
     }
 
-    // MARK: - Age and task (18 Dec 2026 audit)
+    // MARK: - Age and task
 
     func testInstructionsFollowAgeAndTask() throws {
         let levelC = request()
