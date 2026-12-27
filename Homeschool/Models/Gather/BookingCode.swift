@@ -14,7 +14,7 @@ struct BookingCode: Codable, Equatable {
     init(event: Event, registration: Registration) {
         type = "homeschool.booking"
         version = 1
-        self.event = SHA256.hash(data: Data(event.storageKey.utf8)).map { String(format: "%02x", $0) }.joined()
+        self.event = SHA256.hash(data: Data(event.storageKey.utf8)).hexText
         booking = registration.id
         reference = registration.code
     }

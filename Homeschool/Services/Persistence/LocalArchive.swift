@@ -6,7 +6,7 @@ enum LocalArchive {
     private static func url(_ category: String, account: String) -> URL {
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Homeschool/LocalData", isDirectory: true)
-        let key = SHA256.hash(data: Data(account.lowercased().utf8)).map { String(format: "%02x", $0) }.joined()
+        let key = SHA256.hash(data: Data(account.lowercased().utf8)).hexText
         return directory.appendingPathComponent("\(category)-\(key).json")
     }
 
