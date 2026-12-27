@@ -48,7 +48,10 @@ struct DayPlannerView: View {
                     .background(Theme.pink, in: .rect(cornerRadius: 28))
                 dayHeading
 
-                if remaining.isEmpty { emptyDay }
+                if remaining.isEmpty {
+                    PlannerEmptyDay(isWrappedUp: !completed.isEmpty, onShowSummary: showSummary)
+                        .transition(.opacity)
+                }
                 VStack(spacing: 8) {
                     ForEach(remaining) { activity in
                         row(for: activity)
@@ -171,32 +174,10 @@ struct DayPlannerView: View {
         return Calendar.current.date(byAdding: .minute, value: Array(earlierTasks).totalMinutes, to: dayStart)
     }
 
-    private var emptyDay: some View {
-        let hasCompleted = !completed.isEmpty
-        return VStack(spacing: 10) {
-            Image(systemName: hasCompleted ? "checkmark.seal.fill" : "leaf")
-                .scaledFont(30, weight: .light)
-                .foregroundStyle(WeekStyle.purple)
-                .frame(width: 62, height: 62)
-                .background(WeekStyle.lavender, in: Circle())
-            Text(hasCompleted ? "Learning, wrapped up." : "A little breathing room.")
-                .scaledFont(20, weight: .bold, maxScale: 1.2)
-            Text(hasCompleted ? "You’ve made room for the rest of your day." : "Tap + whenever you’re ready to add something.")
-                .caption().multilineTextAlignment(.center)
-            if hasCompleted {
-                Button("View today’s summary") {
-                    withAnimation(.easeOut(duration: 0.2)) {
-                        state.dailyWrapUp = plan.learningSummary(on: selectedDay, childName: child.displayName)
-                    }
-                }
-                .scaledFont(13, weight: .semibold, maxScale: 1.2)
-                .foregroundStyle(WeekStyle.purple).frame(minHeight: 44)
-            }
+    private func showSummary() {
+        withAnimation(.easeOut(duration: 0.2)) {
+            state.dailyWrapUp = plan.learningSummary(on: selectedDay, childName: child.displayName)
         }
-        .padding(22)
-        .frame(maxWidth: .infinity)
-        .borderedCard(cornerRadius: 20, border: WeekStyle.border, lineWidth: 0.8)
-        .transition(.opacity)
     }
 
     // MARK: - Bottom of the page
