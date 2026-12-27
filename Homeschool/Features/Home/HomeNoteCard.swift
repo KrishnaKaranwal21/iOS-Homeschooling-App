@@ -10,12 +10,7 @@ struct HomeNoteCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .scaledFont(16, weight: .semibold)
-                .foregroundStyle(Theme.gatherAccent)
-                .frame(width: 36, height: 36)
-                .background(Theme.lilac, in: .rect(cornerRadius: 12))
-                .accessibilityHidden(true)
+            IconTile(symbol: symbol, size: 36, fontSize: 16, cornerRadius: 12)
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).scaledFont(16, weight: .bold, maxScale: 1.25).foregroundStyle(Theme.ink)
                 ForEach(lines, id: \.self) { line in
