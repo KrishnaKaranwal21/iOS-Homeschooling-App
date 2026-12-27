@@ -5,222 +5,50 @@
 -- real accounts already connected to each other get a past chat too.
 begin;
 
--- 1. Sample accounts (the sign-up trigger makes each one's profile)
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'authenticated', 'authenticated', 'sara.patel@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '68c5f3e7-b379-5775-9ecb-18a813561771', 'authenticated', 'authenticated', 'daniel@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'authenticated', 'authenticated', 'preeti@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '6480f61c-d210-5f48-96f4-607ff0a81795', 'authenticated', 'authenticated', 'sneha@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', 'd8b60ff1-4d91-573d-849f-fbae159d6ff8', 'authenticated', 'authenticated', 'meera.iyer@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '4729c7fa-35ff-5641-8360-4e07a47d17fc', 'authenticated', 'authenticated', 'rahul.menon@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', 'a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9', 'authenticated', 'authenticated', 'divya.raman@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '02d3faa9-a9a8-5df2-ba4b-b853ebf492f3', 'authenticated', 'authenticated', 'karthik.subramanian@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '8a232bc0-4432-5b24-89d8-4f4efc4bee98', 'authenticated', 'authenticated', 'nisha.verma@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '408967ee-4d7f-5ffc-9e6d-f0423c582ae0', 'authenticated', 'authenticated', 'farah.khan@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '6575cc14-4f05-5648-be31-26529bbf08d3', 'authenticated', 'authenticated', 'priya.nair@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '16a60d62-4ca4-5b6a-b3fe-e918f198ef78', 'authenticated', 'authenticated', 'amit.deshmukh@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', 'e1d1a811-f99f-52e0-aaa7-5eae3d60b109', 'authenticated', 'authenticated', 'pooja.kulkarni@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '68c74ac3-7b64-5939-821f-3ca1d1b679d6', 'authenticated', 'authenticated', 'maria.d.souza@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '39ce2038-957d-55e9-8f51-fb4e19a8a00a', 'authenticated', 'authenticated', 'rohan.naik@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', 'aac52d44-46c6-5483-8a5f-ac77a5a83a97', 'authenticated', 'authenticated', 'anita.fernandes@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '8bffa290-7c09-5202-9d8d-35cb3e65b2f3', 'authenticated', 'authenticated', 'suresh.gowda@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '1d7792c4-c69b-516f-94d3-a1d9770fb28d', 'authenticated', 'authenticated', 'lakshmi.rao@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '952a2cd5-d18c-5c43-bb6b-20d29626f0f1', 'authenticated', 'authenticated', 'neha.sharma@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '915ef936-ffed-5750-8f8e-ea9b39990702', 'authenticated', 'authenticated', 'vikram.singh@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '318eb2bf-f3d8-5a27-beca-574a7c9efa5d', 'authenticated', 'authenticated', 'aditi.joshi@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', 'fe4090ce-1738-552e-b8b5-220dc6460846', 'authenticated', 'authenticated', 'srinivas.reddy@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', 'b1c59747-9057-5a25-947e-2d8755eccabf', 'authenticated', 'authenticated', 'emma.clarke@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '524b1322-726d-56ae-91c9-37810d4aeb2c', 'authenticated', 'authenticated', 'wei.tan@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '81635a97-4c8e-5ce6-8c2c-790059a77342', 'authenticated', 'authenticated', 'sunita.chauhan@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', 'cf243320-8a1f-5f03-9dff-5ee02c878ace', 'authenticated', 'authenticated', 'curious.minds.club@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', 'f020009d-adde-58d8-a9bd-2260cbe12748', 'authenticated', 'authenticated', 'makers.circle@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '3f116a67-1935-535a-806d-ec1bfad3e14b', 'authenticated', 'authenticated', 'green.trails.club@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '5a22376b-4be5-59fc-8e87-bc4a7d9b2382', 'authenticated', 'authenticated', 'code.kids.chennai@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', 'fa729e5c-985e-53e0-8374-96665f3a71ab', 'authenticated', 'authenticated', 'priya.raman@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', 'f2c3759d-03f8-5712-8365-453c854586db', 'authenticated', 'authenticated', 'beat.street.studio@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '0f168bcc-6ee6-5436-84c6-bb641e934cb3', 'authenticated', 'authenticated', 'rohan.mehta@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '4eb6d140-dfd3-5238-abe5-11d2a055fd64', 'authenticated', 'authenticated', 'learn.together.online@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '0fd75f89-4563-5b9f-9157-f4e7dc4219dc', 'authenticated', 'authenticated', 'smash.academy@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', 'f9516e30-fee3-5f81-b2e3-80d349e8b2e9', 'authenticated', 'authenticated', 'anita.varghese@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
-on conflict (id) do nothing;
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token,
-  email_change_token_new, email_change)
-values ('00000000-0000-0000-0000-000000000000', '7b16e01b-b275-54b2-bbde-98fe0864ee9c', 'authenticated', 'authenticated', 'asha.patel@sample.learnook.test', '', now(),
-  '{"provider":"email","providers":["email"],"sample":true}', '{}', now() - interval '60 days', now(), '', '', '', '')
+-- 1. Sample accounts: 24 families, then 12 clubs and parents who only host.
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data,
+  raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
+select '00000000-0000-0000-0000-000000000000', id::uuid, 'authenticated', 'authenticated',
+  name || '@sample.learnook.test', '', now(), '{"provider":"email","providers":["email"],"sample":true}', '{}',
+  now() - interval '60 days', now(), '', '', '', ''
+from (values
+  ('2f3eeca4-513e-54c1-8fbd-ac5b5d650df5', 'sara.patel'),
+  ('68c5f3e7-b379-5775-9ecb-18a813561771', 'daniel'),
+  ('2eb4f1f0-3300-5b00-89d8-0a7b4d7bf30e', 'preeti'),
+  ('6480f61c-d210-5f48-96f4-607ff0a81795', 'sneha'),
+  ('d8b60ff1-4d91-573d-849f-fbae159d6ff8', 'meera.iyer'),
+  ('4729c7fa-35ff-5641-8360-4e07a47d17fc', 'rahul.menon'),
+  ('a35b1ca8-79a4-5f6f-aa9a-75c3ff7067b9', 'divya.raman'),
+  ('02d3faa9-a9a8-5df2-ba4b-b853ebf492f3', 'karthik.subramanian'),
+  ('8a232bc0-4432-5b24-89d8-4f4efc4bee98', 'nisha.verma'),
+  ('408967ee-4d7f-5ffc-9e6d-f0423c582ae0', 'farah.khan'),
+  ('6575cc14-4f05-5648-be31-26529bbf08d3', 'priya.nair'),
+  ('16a60d62-4ca4-5b6a-b3fe-e918f198ef78', 'amit.deshmukh'),
+  ('e1d1a811-f99f-52e0-aaa7-5eae3d60b109', 'pooja.kulkarni'),
+  ('68c74ac3-7b64-5939-821f-3ca1d1b679d6', 'maria.d.souza'),
+  ('39ce2038-957d-55e9-8f51-fb4e19a8a00a', 'rohan.naik'),
+  ('aac52d44-46c6-5483-8a5f-ac77a5a83a97', 'anita.fernandes'),
+  ('8bffa290-7c09-5202-9d8d-35cb3e65b2f3', 'suresh.gowda'),
+  ('1d7792c4-c69b-516f-94d3-a1d9770fb28d', 'lakshmi.rao'),
+  ('952a2cd5-d18c-5c43-bb6b-20d29626f0f1', 'neha.sharma'),
+  ('915ef936-ffed-5750-8f8e-ea9b39990702', 'vikram.singh'),
+  ('318eb2bf-f3d8-5a27-beca-574a7c9efa5d', 'aditi.joshi'),
+  ('fe4090ce-1738-552e-b8b5-220dc6460846', 'srinivas.reddy'),
+  ('b1c59747-9057-5a25-947e-2d8755eccabf', 'emma.clarke'),
+  ('524b1322-726d-56ae-91c9-37810d4aeb2c', 'wei.tan'),
+  ('81635a97-4c8e-5ce6-8c2c-790059a77342', 'sunita.chauhan'),
+  ('cf243320-8a1f-5f03-9dff-5ee02c878ace', 'curious.minds.club'),
+  ('f020009d-adde-58d8-a9bd-2260cbe12748', 'makers.circle'),
+  ('3f116a67-1935-535a-806d-ec1bfad3e14b', 'green.trails.club'),
+  ('5a22376b-4be5-59fc-8e87-bc4a7d9b2382', 'code.kids.chennai'),
+  ('fa729e5c-985e-53e0-8374-96665f3a71ab', 'priya.raman'),
+  ('f2c3759d-03f8-5712-8365-453c854586db', 'beat.street.studio'),
+  ('0f168bcc-6ee6-5436-84c6-bb641e934cb3', 'rohan.mehta'),
+  ('4eb6d140-dfd3-5238-abe5-11d2a055fd64', 'learn.together.online'),
+  ('0fd75f89-4563-5b9f-9157-f4e7dc4219dc', 'smash.academy'),
+  ('f9516e30-fee3-5f81-b2e3-80d349e8b2e9', 'anita.varghese'),
+  ('7b16e01b-b275-54b2-bbde-98fe0864ee9c', 'asha.patel')
+) as account (id, name)
 on conflict (id) do nothing;
 
 -- 2. Profiles and children
