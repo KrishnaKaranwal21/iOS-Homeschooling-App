@@ -44,9 +44,14 @@ enum Theme {
     static let lavenderPale  = Color(hex: 0xE6E1FF)
     static let accent        = Color(hex: 0x7457C8)
     static let accentFill    = Color(hex: 0x7561D2)
+    /// Numbers and rings on Home and Progress, and the light surface behind them.
+    static let deepPurple    = Color(hex: 0x4430A5)
+    static let purpleSurface = Color(hex: 0xE6DEFF)
     static let coral         = Color(hex: 0xF0937E)
     static let pink          = Color(hex: 0xF7C9C9)
     static let pinkLight     = Color(hex: 0xFFF0F0)
+    static let pinkBorder    = Color(hex: 0xEFB4B4)
+    static let blush         = Color(hex: 0xFFC8C9)
     static let yellow        = Color(hex: 0xFFF7B0)
 
     // MARK: Buttons, fields and borders
@@ -58,6 +63,7 @@ enum Theme {
     static let field       = Color(hex: 0xF0F0F3)
     static let pillFill    = Color(hex: 0xF2F2F7)
     static let loadingFill = Color(hex: 0xEEEEF0)
+    static let paleGray    = Color(hex: 0xEEEEEE)
     static let dotInactive = Color(hex: 0xD9D9D6)
     static let cardBorder  = Color(hex: 0xEFECE6)
     static let checkBorder = Color(hex: 0xD1D5DB)

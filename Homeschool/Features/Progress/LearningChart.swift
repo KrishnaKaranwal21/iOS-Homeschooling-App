@@ -8,6 +8,8 @@ struct LearningChart: View {
     let selectedBucketID: String?
     let onSelect: (ProgressChartBucket) -> Void
 
+    private let creditedColor = Color(hex: 0xA99BC9)
+
     /// The top of the chart: the longest day, rounded up to whole hours.
     private var maximumMinutes: Int {
         let longestDay = timeline.buckets.map { max($0.plannedMinutes, $0.loggedMinutes) }.max() ?? 0
@@ -39,10 +41,10 @@ struct LearningChart: View {
                 .scaledFont(9, weight: .semibold, maxScale: 1.15).tracking(1.2)
                 .lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 0)
-            legend("Credited", color: ProgressPalette.logged)
+            legend("Credited", color: creditedColor)
             legend("Planned", color: Theme.surface.opacity(0.65))
         }
-        .foregroundStyle(ProgressPalette.purple)
+        .foregroundStyle(Theme.deepPurple)
     }
 
     private func legend(_ title: String, color: Color) -> some View {
@@ -59,7 +61,7 @@ struct LearningChart: View {
                 let hours = Double(maximum) * Double(step) / 4 / 60
                 Text(step == 0 ? "0" : hours.formatted(.number.precision(.fractionLength(0...1))) + "h")
                     .scaledFont(9, maxScale: 1.2)
-                    .foregroundStyle(ProgressPalette.purple.opacity(0.8))
+                    .foregroundStyle(Theme.deepPurple.opacity(0.8))
                     .frame(height: step == 0 ? 12 : height / 4, alignment: .topLeading)
             }
         }
@@ -80,7 +82,7 @@ struct LearningChart: View {
                     .frame(height: height, alignment: .bottom)
                 Text(hasLabel ? bucket.label : "")
                     .scaledFont(range == .month ? 8 : 11, weight: isSelected ? .bold : .regular, maxScale: 1.2)
-                    .foregroundStyle(isSelected ? Theme.ink : ProgressPalette.purple.opacity(0.7))
+                    .foregroundStyle(isSelected ? Theme.ink : Theme.deepPurple.opacity(0.7))
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(maxWidth: .infinity).frame(height: 29)
             }
@@ -105,7 +107,7 @@ struct LearningChart: View {
                     .frame(height: bucket.plannedMinutes > 0 ? max(1, plannedHeight) : 0)
                 if bucket.loggedMinutes > 0 {
                     Rectangle()
-                        .fill(isSelected ? ProgressPalette.purple : ProgressPalette.logged)
+                        .fill(isSelected ? Theme.deepPurple : creditedColor)
                         .frame(height: max(1, creditedHeight))
                         .overlay(alignment: .top) {
                             if hasTick {
@@ -120,7 +122,7 @@ struct LearningChart: View {
             .frame(height: max(1, plannedHeight, creditedHeight))
             .clipShape(Capsule())
         } else {
-            Capsule().fill(ProgressPalette.purple.opacity(isSelected ? 0.7 : 0.2)).frame(height: 3)
+            Capsule().fill(Theme.deepPurple.opacity(isSelected ? 0.7 : 0.2)).frame(height: 3)
         }
     }
 }

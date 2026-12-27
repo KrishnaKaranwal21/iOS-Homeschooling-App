@@ -8,6 +8,8 @@ struct DailyWrapUpView: View {
     let summary: DayLearningSummary
     let onContinue: () -> Void
 
+    private let titleColor = Color(hex: 0x1E2923)
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -43,7 +45,7 @@ struct DailyWrapUpView: View {
             Text("Learning, wrapped up.")
                 .scaledFont(25, weight: .bold, maxScale: 1.25)
                 .tracking(-0.5)
-                .foregroundStyle(Color(hex: 0x1E2923))
+                .foregroundStyle(titleColor)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($titleFocused)
@@ -57,7 +59,7 @@ struct DailyWrapUpView: View {
             VStack(spacing: 4) {
                 Text("\(summary.minutes) min of learning logged")
                     .scaledFont(16, weight: .semibold, maxScale: 1.25)
-                    .foregroundStyle(Color(hex: 0x1E2923))
+                    .foregroundStyle(titleColor)
                 Text("\(summary.activityCount) \(summary.activityCount == 1 ? "activity" : "activities") completed")
                     .scaledFont(13, maxScale: 1.25)
                     .foregroundStyle(WeekStyle.secondary)

@@ -284,7 +284,7 @@ struct WeekTaskSheet: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(hex: 0xEEEEEE), in: .rect(cornerRadius: 16))
+        .background(Theme.paleGray, in: .rect(cornerRadius: 16))
     }
 
     private func subjectMenu(_ subjects: [String], selection: Binding<String>, symbol: String) -> some View {

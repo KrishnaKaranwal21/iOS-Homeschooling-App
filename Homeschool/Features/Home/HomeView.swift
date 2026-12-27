@@ -192,7 +192,7 @@ struct HomeView: View {
         Text(text)
             .bodyText().foregroundStyle(Theme.secondary)
             .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background(HomePalette.taskSurface, in: .rect(cornerRadius: 22))
+            .background(Theme.purpleSurface, in: .rect(cornerRadius: 22))
     }
 
     @ViewBuilder
@@ -388,15 +388,6 @@ struct HomeView: View {
         state.prepareTopicGuides(for: child.id, today: newToday)
         state.syncInsightNotifications(today: .now)
     }
-}
-
-/// Colours used only on Home.
-enum HomePalette {
-    static let taskSurface = Color(hex: 0xE6DEFF)
-    static let ring = Color(hex: 0x4430A5)
-    /// The add button is a soft lavender disc with a deep navy plus.
-    static let plusFill = Color(hex: 0xE6E0FF)
-    static let plusInk = Color(hex: 0x2B2559)
 }
 
 #Preview("Home") {

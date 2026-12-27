@@ -66,7 +66,7 @@ private struct ProgressPage: View {
                                           selectedBucketID: selectedBucketID, onSelect: select)
                             Text("Tap a day. Watch its story unfold.")
                                 .scaledFont(12, maxScale: 1.25)
-                                .foregroundStyle(ProgressPalette.purple)
+                                .foregroundStyle(Theme.deepPurple)
                                 .frame(maxWidth: .infinity)
                                 .padding(.top, -4)
                             rangeTotals(of: timeline)
@@ -88,7 +88,7 @@ private struct ProgressPage: View {
                     .frame(maxWidth: .infinity)
                 }
                 .scrollIndicators(.hidden)
-                .background(ProgressPalette.background.ignoresSafeArea())
+                .background(Theme.purpleSurface.ignoresSafeArea())
                 .scrollTitleBar("Progress")
                 .onChange(of: expandedSubjectID) { _, subjectID in
                     guard let subjectID else { return }
@@ -147,7 +147,7 @@ private struct ProgressPage: View {
                     .scaledFont(12, weight: .medium, maxScale: 1.2)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
-            .foregroundStyle(ProgressPalette.purple)
+            .foregroundStyle(Theme.deepPurple)
         }
     }
 
@@ -177,7 +177,7 @@ private struct ProgressPage: View {
     }
 
     private var totalsDivider: some View {
-        Rectangle().fill(ProgressPalette.purple.opacity(0.12)).frame(width: 1, height: 39)
+        Rectangle().fill(Theme.deepPurple.opacity(0.12)).frame(width: 1, height: 39)
     }
 
     private func total(_ value: String, caption: String) -> some View {
@@ -186,7 +186,7 @@ private struct ProgressPage: View {
                 .tracking(-0.7).lineLimit(1).minimumScaleFactor(0.65)
                 .contentTransition(.numericText())
             Text(caption).scaledFont(9, maxScale: 1.2)
-                .foregroundStyle(ProgressPalette.purple).lineLimit(1).minimumScaleFactor(0.75)
+                .foregroundStyle(Theme.deepPurple).lineLimit(1).minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -227,7 +227,7 @@ private struct ProgressPage: View {
                 detail("\(tasks.completed.count) / \(tasks.activities.count)", caption: "Planned tasks done")
                 detail(LearningProgress.duration(tasks.remainingMinutes), caption: "Left to explore")
             }
-            Divider().overlay(Color(hex: 0xEEEEEE))
+            Divider().overlay(Theme.paleGray)
         }
     }
 
@@ -314,13 +314,6 @@ private struct ProgressPage: View {
     private func saveFeedback(for activity: WeekActivity, timeTaken: TimeTaken?, difficulty: TaskDifficulty?) {
         state.setFeedback(timeTaken: timeTaken, difficulty: difficulty, for: activity.id, childID: child.id)
     }
-}
-
-/// Purples used only on the Progress screen.
-enum ProgressPalette {
-    static let background = Color(hex: 0xE6DEFF)
-    static let purple = Color(hex: 0x4430A5)
-    static let logged = Color(hex: 0xA99BC9)
 }
 
 #Preview("Progress") {

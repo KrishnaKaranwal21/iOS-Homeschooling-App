@@ -8,6 +8,9 @@ struct HomeTodoHeading: View {
     let isDayOff: Bool
     let onAdd: () -> Void
 
+    /// The dark plus on the button to add a task.
+    private let plusColor = Color(hex: 0x2B2559)
+
     private var fraction: Double {
         LearningProgress.fraction(progress.completed.count, of: progress.activities.count)
     }
@@ -33,11 +36,11 @@ struct HomeTodoHeading: View {
             Spacer(minLength: 0)
             Button(action: onAdd) {
                 Image(systemName: "plus").scaledFont(24, weight: .medium)
-                    .foregroundStyle(HomePalette.plusInk)
+                    .foregroundStyle(plusColor)
                     .frame(width: 52, height: 52)
-                    .background(HomePalette.plusFill, in: Circle())
+                    .background(Color(hex: 0xE6E0FF), in: Circle())
                     .overlay(Circle().strokeBorder(.white, lineWidth: 2))
-                    .shadow(color: HomePalette.plusInk.opacity(0.10), radius: 6, y: 2)
+                    .shadow(color: plusColor.opacity(0.1), radius: 6, y: 2)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Add a learning activity")
@@ -47,9 +50,9 @@ struct HomeTodoHeading: View {
 
     private var ring: some View {
         ZStack {
-            Circle().strokeBorder(HomePalette.ring.opacity(0.15), lineWidth: 5)
+            Circle().strokeBorder(Theme.deepPurple.opacity(0.15), lineWidth: 5)
             Circle().trim(from: 0, to: fraction)
-                .stroke(HomePalette.ring, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .stroke(Theme.deepPurple, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90)).padding(2.5)
             Text("\(progress.completed.count)/\(progress.activities.count)")
                 .scaledFont(13, weight: .bold, maxScale: 1.2).monospacedDigit()

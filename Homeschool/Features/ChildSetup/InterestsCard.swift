@@ -63,6 +63,6 @@ struct InterestsCard: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(isSelected ? Theme.pink : Theme.surface, in: .rect(cornerRadius: 20))
-        .roundedStroke(isSelected ? Color(hex: 0xEFB4B4) : Theme.cardBorder, cornerRadius: 20)
+        .roundedStroke(isSelected ? Theme.pinkBorder : Theme.cardBorder, cornerRadius: 20)
     }
 }
