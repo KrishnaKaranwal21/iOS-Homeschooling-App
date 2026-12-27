@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Presented above the tab bar, with a snapshot of the day's actual learning log.
+/// The card that appears over the whole screen when a day's work is done.
 struct DailyWrapUpView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AccessibilityFocusState private var titleFocused: Bool
@@ -65,8 +65,7 @@ struct DailyWrapUpView: View {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 12).padding(.vertical, 12)
             .frame(maxWidth: .infinity)
-            .background(Color(hex: 0xDCD9FF), in: .rect(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(0.8), lineWidth: 1))
+            .borderedCard(Color(hex: 0xDCD9FF), cornerRadius: 18, border: .white.opacity(0.8))
             .accessibilityElement(children: .combine)
 
             Text("Now enjoy a little time with \(summary.childName).\nThe rest of the day is yours.")
@@ -88,8 +87,7 @@ struct DailyWrapUpView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity)
-        .background(Color(hex: 0xEBEBF0), in: .rect(cornerRadius: 30))
-        .overlay(RoundedRectangle(cornerRadius: 30).strokeBorder(.white.opacity(0.7), lineWidth: 1))
+        .borderedCard(Color(hex: 0xEBEBF0), cornerRadius: 30, border: .white.opacity(0.7))
         .shadow(color: .black.opacity(0.14), radius: 30, y: 12)
     }
 }

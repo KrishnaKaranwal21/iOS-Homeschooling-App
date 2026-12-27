@@ -65,7 +65,7 @@ enum PlanFixtures {
     static func editedLevelCWeek() -> WeeklyPlan {
         var plan = WeeklyPlan.firstWeek(for: levelC, now: wednesday)
         let monday = plan.activities(on: "Mon")[0].id
-        plan.complete(monday)
+        plan.activities[plan.activities.firstIndex { $0.id == monday }!].setCompleted(true)
         let tuesday = plan.activities(on: "Tue")[0].id
         plan.activities[plan.activities.firstIndex { $0.id == tuesday }!].notes = "Use the blue workbook"
         plan.add(WeekActivity(title: "Library visit", subject: "English", date: plan.date(for: "Thu"),

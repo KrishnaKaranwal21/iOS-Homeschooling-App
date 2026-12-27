@@ -80,21 +80,6 @@ struct WeeklyPlan: Codable, Equatable {
 
     // MARK: - Changing the week
 
-    /// Marks a task as done. It stays in the plan, so it counts as learning.
-    @discardableResult
-    mutating func complete(_ id: WeekActivity.ID) -> Bool {
-        guard let index = activities.firstIndex(where: { $0.id == id }), !activities[index].isDone else { return false }
-        activities[index].setCompleted(true)
-        return true
-    }
-
-    /// Removes one task. Copies of a repeating task have their own ids, so the other days keep theirs.
-    @discardableResult
-    mutating func removeForDay(_ id: WeekActivity.ID) -> WeekActivity? {
-        guard let index = activities.firstIndex(where: { $0.id == id }) else { return nil }
-        return activities.remove(at: index)
-    }
-
     /// Adds a learning day. Existing tasks stay as they are.
     @discardableResult
     mutating func includeLearningDay(_ day: String) -> Bool {
@@ -103,7 +88,8 @@ struct WeeklyPlan: Codable, Equatable {
         return true
     }
 
-    /// Adds a task and, when it repeats, a copy on each later day it falls on this week.
+    /// Adds a task and, when it repeats, a copy on each later day it falls on this week. Every copy gets its own id, so
+    /// the family can change or remove one day without touching the others.
     mutating func add(_ activity: WeekActivity) {
         for date in [activity.date] + repeatDates(of: activity) {
             var copy = activity
