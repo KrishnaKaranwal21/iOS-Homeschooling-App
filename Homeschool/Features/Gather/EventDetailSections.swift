@@ -265,48 +265,6 @@ struct EventPhotosSection: View {
     }
 }
 
-// MARK: - EventCalendarSheet
-
-/// EventKit's system editor lets the family choose a calendar and confirm the save.
-struct EventCalendarSheet: UIViewControllerRepresentable {
-    let event: Event
-    var onSaved: () -> Void = {}
-    @Environment(\.dismiss) private var dismiss
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator { saved in
-            if saved { onSaved() }
-            dismiss()
-        }
-    }
-
-    func makeUIViewController(context: Context) -> EKEventEditViewController {
-        let controller = EKEventEditViewController()
-        let store = EKEventStore()
-        controller.eventStore = store
-        let calendarEvent = EKEvent(eventStore: store)
-        calendarEvent.title = event.title
-        calendarEvent.startDate = event.start
-        calendarEvent.endDate = event.end
-        calendarEvent.location = event.location.replacingOccurrences(of: "\n", with: ", ")
-        calendarEvent.url = event.onlineURL
-        calendarEvent.notes = "\(event.about)\nHosted by \(event.host)."
-        controller.event = calendarEvent
-        controller.editViewDelegate = context.coordinator
-        return controller
-    }
-
-    func updateUIViewController(_ controller: EKEventEditViewController, context: Context) {}
-
-    final class Coordinator: NSObject, EKEventEditViewDelegate {
-        let onFinish: (Bool) -> Void
-        init(onFinish: @escaping (Bool) -> Void) { self.onFinish = onFinish }
-        func eventEditViewController(_ controller: EKEventEditViewController, didCompleteWith action: EKEventEditViewAction) {
-            onFinish(action == .saved)
-        }
-    }
-}
-
 // MARK: - HostQuestionRow
 
 /// One family question in the host's inbox: shows the question, and lets the host answer it.
