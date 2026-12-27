@@ -1,29 +1,5 @@
 import SwiftUI
 
-// MARK: - EventCover
-
-/// Photo picked by the host, then an image from the asset catalog, then a soft colour with the event symbol.
-/// The caller sets the frame.
-struct EventCover: View {
-    let event: Event
-
-    var body: some View {
-        Color.clear
-            .overlay { content }
-            .clipped()
-    }
-
-    @ViewBuilder private var content: some View {
-        if let cover = event.coverImage {
-            cover.image.resizable().scaledToFill()
-        } else if let name = event.coverName, let image = UIImage(named: name) {
-            Image(uiImage: image).resizable().scaledToFill()
-        } else {
-            GatherEventPoster(event: event)
-        }
-    }
-}
-
 // MARK: - GatherInfoRow
 
 struct GatherInfoRow: View {
@@ -123,35 +99,6 @@ struct GatherTimeField: View {
                 .padding(8)
                 .presentationCompactAdaptation(.popover)
         }
-    }
-}
-
-// MARK: - GatherWaveShape
-
-/// Cover photo outline: rounded top corners and a gentle wave along the bottom edge.
-struct GatherWaveShape: Shape {
-    var cornerRadius: CGFloat = 40
-    var lift: CGFloat = 34
-
-    func path(in rect: CGRect) -> Path {
-        let r = cornerRadius
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY + r))
-        path.addQuadCurve(to: CGPoint(x: rect.minX + r, y: rect.minY),
-                          control: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - r, y: rect.minY))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + r),
-                          control: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX - r, y: rect.maxY),
-                          control: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addCurve(to: CGPoint(x: rect.minX + r, y: rect.maxY - lift),
-                      control1: CGPoint(x: rect.maxX * 0.62, y: rect.maxY + 8),
-                      control2: CGPoint(x: rect.maxX * 0.38, y: rect.maxY - lift - 30))
-        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY - lift - r),
-                          control: CGPoint(x: rect.minX, y: rect.maxY - lift))
-        path.closeSubpath()
-        return path
     }
 }
 

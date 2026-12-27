@@ -13,7 +13,6 @@ struct GatherConfirmationSheet: View {
     @State private var showProfilePrompt = false
     @State private var openProfileAfterPrompt = false
     @State private var showProfile = false
-    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var current: Event { state.latest(event) }
 
@@ -21,9 +20,7 @@ struct GatherConfirmationSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    EventCover(event: current)
-                        .frame(height: sizeClass == .regular ? 300 : 200)
-                        .clipShape(GatherWaveShape())
+                    EventWaveCover(event: current)
                         .overlay(alignment: .bottomLeading) {
                             EventAttendingBadge().offset(y: 6)
                         }

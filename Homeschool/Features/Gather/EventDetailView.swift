@@ -4,7 +4,6 @@ struct EventDetailView: View {
     let event: Event
     @Environment(AppState.self) var state
     @Environment(\.dismiss) var dismiss
-    @Environment(\.horizontalSizeClass) var sizeClass
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State var showConfirmation = false
     @State var showReportQuestion = false
@@ -36,9 +35,7 @@ struct EventDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     if showOrganizerBanner && !current.isHostedByMe { organizerBanner.padding(.top, 14) }
-                    EventCover(event: current)
-                        .frame(height: sizeClass == .regular ? 300 : 200)
-                        .clipShape(GatherWaveShape())
+                    EventWaveCover(event: current)
                         .accessibilityHidden(true)
                     eventSummary
                     organizerCard
