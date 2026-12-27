@@ -213,13 +213,18 @@ struct LoginView: View {
                 .buttonStyle(.primaryHomeschool)
                 .disabled(isSendingCode)
 
-            let terms = AppInfo.termsURL.absoluteString, privacy = AppInfo.privacyURL.absoluteString
-            Text("By continuing, you agree to our [Terms of Service](\(terms)) and [Privacy Policy](\(privacy)).")
+            Text(legalText)
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
                 .tint(Color(hex: 0x6B5BE2))
         }
+    }
+
+    /// Made here and not inside `Text(…)`, because `Text` doesn't fill in the address of a link.
+    private var legalText: LocalizedStringKey {
+        let text = "By continuing, you agree to our [Terms of Service](\(AppInfo.termsURL)) and [Privacy Policy](\(AppInfo.privacyURL))."
+        return LocalizedStringKey(text)
     }
 
     // MARK: - Actions
