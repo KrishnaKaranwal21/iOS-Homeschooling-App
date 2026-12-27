@@ -28,9 +28,9 @@ struct Child: Equatable, Identifiable, Codable {
     var startDate: Date? = nil
 
     /// True for a day before the child's chosen start.
-    func isBeforeStart(_ date: Date, calendar: Calendar = .current) -> Bool {
+    func isBeforeStart(_ date: Date) -> Bool {
         guard let startDate else { return false }
-        return calendar.startOfDay(for: date) < calendar.startOfDay(for: startDate)
+        return Calendar.current.startOfDay(for: date) < Calendar.current.startOfDay(for: startDate)
     }
 
     /// Blank profile used when onboarding starts: nothing is pre-filled.
