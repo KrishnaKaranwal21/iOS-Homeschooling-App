@@ -26,7 +26,7 @@ struct TodayWidgetView: View {
     private var small: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
-                ProgressRing(done: entry.done, total: entry.tasks.count, lineWidth: 6)
+                ProgressRing(done: entry.doneCount, total: entry.tasks.count, lineWidth: 6)
                     .frame(width: 54, height: 54)
                 Spacer(minLength: 0)
                 if let name = entry.name {
@@ -34,7 +34,7 @@ struct TodayWidgetView: View {
                 }
             }
             Spacer(minLength: 6)
-            if let next = entry.next, !entry.isDayOff {
+            if let next = entry.openTasks.first, !entry.isDayOff {
                 Text("Next").font(.caption2.weight(.semibold)).foregroundStyle(Theme.secondary)
                     .textCase(.uppercase)
                 Text(next.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
@@ -57,7 +57,7 @@ struct TodayWidgetView: View {
                     StatusLine(entry: entry, compact: false)
                     Spacer(minLength: 0)
                 } else {
-                    ForEach(entry.ordered.prefix(3)) { task in
+                    ForEach(entry.openTasksFirst.prefix(3)) { task in
                         TaskRow(task: task, childID: entry.child?.id, showsSubject: false)
                     }
                     if entry.tasks.count > 3 {
@@ -74,14 +74,14 @@ struct TodayWidgetView: View {
     private var large: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 12) {
-                ProgressRing(done: entry.done, total: entry.tasks.count, lineWidth: 6).frame(width: 52, height: 52)
+                ProgressRing(done: entry.doneCount, total: entry.tasks.count, lineWidth: 6).frame(width: 52, height: 52)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.name.map { "\($0)’s day" } ?? "Today").font(.title3.bold()).foregroundStyle(Theme.ink)
                     Text(entry.date, format: .dateTime.weekday(.wide).day().month(.wide))
                         .font(.caption).foregroundStyle(Theme.secondary)
                 }
                 Spacer(minLength: 0)
-                if let days = entry.child?.daysUntilExam(from: entry.date), days > 0 {
+                if let days = entry.daysUntilExam {
                     ExamBadge(days: days)
                 }
             }
@@ -90,11 +90,11 @@ struct TodayWidgetView: View {
                 StatusLine(entry: entry, compact: false).frame(maxWidth: .infinity)
                 Spacer(minLength: 0)
             } else {
-                ProgressView(value: Double(entry.done), total: Double(max(1, entry.tasks.count)))
+                ProgressView(value: Double(entry.doneCount), total: Double(max(1, entry.tasks.count)))
                     .tint(Theme.accent)
                 Text(progressText).font(.caption.weight(.medium)).foregroundStyle(Theme.secondary)
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(entry.ordered.prefix(6)) { task in
+                    ForEach(entry.openTasksFirst.prefix(6)) { task in
                         TaskRow(task: task, childID: entry.child?.id, showsSubject: true)
                     }
                 }
@@ -110,12 +110,12 @@ struct TodayWidgetView: View {
     // MARK: Lock Screen
 
     private var circular: some View {
-        Gauge(value: Double(entry.done), in: 0...Double(max(1, entry.tasks.count))) {
+        Gauge(value: Double(entry.doneCount), in: 0...Double(max(1, entry.tasks.count))) {
             Image(systemName: "checklist")
         } currentValueLabel: {
             if entry.isDayOff { Image(systemName: "bed.double") }
-            else if !entry.tasks.isEmpty && entry.done == entry.tasks.count { Image(systemName: "checkmark") }
-            else { Text(entry.tasks.isEmpty ? "–" : "\(entry.tasks.count - entry.done)") }
+            else if !entry.tasks.isEmpty && entry.doneCount == entry.tasks.count { Image(systemName: "checkmark") }
+            else { Text(entry.tasks.isEmpty ? "–" : "\(entry.tasks.count - entry.doneCount)") }
         }
         .gaugeStyle(.accessoryCircularCapacity)
         .widgetAccentable()
@@ -125,10 +125,10 @@ struct TodayWidgetView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(lockHeadline).font(.headline).widgetAccentable().lineLimit(1)
             if !entry.tasks.isEmpty && !entry.isDayOff {
-                ProgressView(value: Double(entry.done), total: Double(max(1, entry.tasks.count)))
+                ProgressView(value: Double(entry.doneCount), total: Double(max(1, entry.tasks.count)))
                     .widgetAccentable()
             }
-            Text(entry.next.map { "Next: \($0.title)" } ?? StatusLine.text(for: entry))
+            Text(entry.openTasks.first.map { "Next: \($0.title)" } ?? entry.statusText)
                 .font(.caption).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -136,9 +136,9 @@ struct TodayWidgetView: View {
 
     private var inline: some View {
         if entry.tasks.isEmpty || entry.isDayOff {
-            Text(StatusLine.text(for: entry))
+            Text(entry.statusText)
         } else {
-            Text("\(entry.done) of \(entry.tasks.count) done" + (entry.name.map { " · \($0)" } ?? ""))
+            Text("\(entry.doneCount) of \(entry.tasks.count) done" + (entry.name.map { " · \($0)" } ?? ""))
         }
     }
 
@@ -147,14 +147,14 @@ struct TodayWidgetView: View {
     private var progressText: String {
         let left = entry.minutesLeft
         guard left > 0 else { return "All \(entry.tasks.count) done. Well done!" }
-        return "\(entry.done) of \(entry.tasks.count) done · \(Duration.text(left)) left"
+        return "\(entry.doneCount) of \(entry.tasks.count) done · \(TodayEntry.duration(left)) left"
     }
 
     private var lockHeadline: String {
         let who = entry.name.map { " · \($0)" } ?? ""
         if entry.isDayOff { return "Day off" + who }
         if entry.tasks.isEmpty { return "No learning today" }
-        let left = entry.tasks.count - entry.done
+        let left = entry.tasks.count - entry.doneCount
         return left == 0 ? "All done" + who : "\(left) left" + who
     }
 }
@@ -192,7 +192,7 @@ struct SummaryPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ProgressRing(done: entry.done, total: entry.tasks.count, lineWidth: 6, track: .white)
+            ProgressRing(done: entry.doneCount, total: entry.tasks.count, lineWidth: 6, track: .white)
                 .frame(width: 48, height: 48)
             Spacer(minLength: 0)
             Text(entry.name ?? "Today").font(.subheadline.bold()).foregroundStyle(Theme.gatherAccent).lineLimit(1)
@@ -212,8 +212,8 @@ struct SummaryPanel: View {
         if entry.isDayOff { lines = ["Day off"] }
         else if entry.tasks.isEmpty { lines = ["Nothing today"] }
         else if entry.minutesLeft == 0 { lines = ["All done"] }
-        else { lines = ["\(Duration.text(entry.minutesLeft)) left"] }
-        if let days = entry.child?.daysUntilExam(from: entry.date), days > 0 { lines.append("Exams in \(days)d") }
+        else { lines = ["\(TodayEntry.duration(entry.minutesLeft)) left"] }
+        if let days = entry.daysUntilExam { lines.append("Exams in \(days)d") }
         return lines
     }
 }
@@ -298,32 +298,16 @@ struct StatusLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Image(systemName: symbol).font(compact ? .title3 : .title2).foregroundStyle(Theme.accent)
-            Text(Self.text(for: entry)).font(compact ? .subheadline.weight(.semibold) : .headline)
+            Text(entry.statusText).font(compact ? .subheadline.weight(.semibold) : .headline)
                 .foregroundStyle(Theme.ink).lineLimit(3).minimumScaleFactor(0.85)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private var symbol: String {
-        if !entry.hasApp || entry.child == nil { return "person.crop.circle.badge.plus" }
+        if entry.child == nil { return "person.crop.circle.badge.plus" }
         if entry.isDayOff { return "bed.double" }
         if entry.tasks.isEmpty { return "sun.max" }
         return "checkmark.seal.fill"
-    }
-
-    static func text(for entry: TodayEntry) -> String {
-        guard entry.hasApp, entry.child != nil else { return "Open Learnook to set up a child." }
-        if entry.isDayOff { return "Day off. Rest well." }
-        if entry.tasks.isEmpty { return "No learning today." }
-        return "All done today. Well done!"
-    }
-}
-
-enum Duration {
-    /// "45 min", "1h 30m".
-    static func text(_ minutes: Int) -> String {
-        guard minutes >= 60 else { return "\(minutes) min" }
-        let rest = minutes % 60
-        return rest == 0 ? "\(minutes / 60)h" : "\(minutes / 60)h \(rest)m"
     }
 }
