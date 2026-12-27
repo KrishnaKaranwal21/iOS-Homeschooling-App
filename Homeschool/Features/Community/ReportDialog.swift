@@ -7,12 +7,12 @@ struct ReportDialog: ViewModifier {
     let subject: String
     let target: SafetyService.Target
     let id: UUID
-    var reasons = ["Harassment or bullying", "Inappropriate content", "Spam or scam", "Safety concern about a child",
-                   "Something else"]
-    var onReported: (() -> Void)? = nil
 
-    @State private var outcome: Outcome?
     private enum Outcome: Identifiable { case sent, failed; var id: Self { self } }
+    @State private var outcome: Outcome?
+
+    private let reasons = ["Harassment or bullying", "Inappropriate content", "Spam or scam",
+                           "Safety concern about a child", "Something else"]
 
     func body(content: Content) -> some View {
         content
@@ -28,7 +28,7 @@ struct ReportDialog: ViewModifier {
                 switch outcome {
                 case .sent:
                     Alert(title: Text("Thanks for telling us"), message: Text("We’ll review your report."),
-                          dismissButton: .default(Text("Done")) { onReported?() })
+                          dismissButton: .default(Text("Done")))
                 case .failed:
                     Alert(title: Text("Couldn’t send the report"),
                           message: Text("Check your connection and try again."), dismissButton: .cancel(Text("OK")))
@@ -48,8 +48,7 @@ struct ReportDialog: ViewModifier {
 }
 
 extension View {
-    func reportDialog(isPresented: Binding<Bool>, subject: String, target: SafetyService.Target, id: UUID,
-                      onReported: (() -> Void)? = nil) -> some View {
-        modifier(ReportDialog(isPresented: isPresented, subject: subject, target: target, id: id, onReported: onReported))
+    func reportDialog(isPresented: Binding<Bool>, subject: String, target: SafetyService.Target, id: UUID) -> some View {
+        modifier(ReportDialog(isPresented: isPresented, subject: subject, target: target, id: id))
     }
 }
