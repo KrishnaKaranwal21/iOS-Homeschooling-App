@@ -1,11 +1,10 @@
 import SwiftUI
 
-/// Child-setup step for choosing interests and subjects.
+/// Child-setup page for the interests and subjects.
 struct SubjectsStep: View {
     @Binding var child: Child
     /// True after the parent tapped Continue too early: every group then shows its problem.
-    var showErrors = false
-    @State private var showMore = false
+    let showErrors: Bool
     /// Groups the parent has tapped in. A group shows its problem only after that.
     @State private var touched: Set<String> = []
     @State private var alertMessage: String?
@@ -15,7 +14,7 @@ struct SubjectsStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             SetupHeader(title: "Follow their rabbit holes.")
-            InterestsCard(interests: $child.interests, showMore: $showMore)
+            InterestsCard(interests: $child.interests)
             ForEach(curriculum.groups) { group in
                 SubjectGroupSection(group: group, curriculum: curriculum, selected: child.selectedSubjects,
                                     issue: issue(for: group)) { option in
