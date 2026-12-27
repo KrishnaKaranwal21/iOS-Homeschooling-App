@@ -136,7 +136,7 @@ struct CommunityView: View {
                                 ForEach(row) { parent in
                                     ParentCard(
                                         parent: parent,
-                                        highlight: parent.id == bestMatchID
+                                        isBestMatch: parent.id == bestMatchID
                                     )
                                     .frame(
                                         maxWidth: .infinity,
@@ -157,7 +157,7 @@ struct CommunityView: View {
                         ForEach(parents) { parent in
                             ParentCard(
                                 parent: parent,
-                                highlight: parent.id == bestMatchID
+                                isBestMatch: parent.id == bestMatchID
                             )
                         }
                     }
