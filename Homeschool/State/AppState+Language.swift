@@ -19,15 +19,15 @@ extension AppState {
         await generatedText.prepare([request])
     }
 
-    /// Writes guides ahead for the next pending syllabus tasks, so task pages open with them ready.
-    func prepareTopicGuides(for childID: Child.ID, today: Date = .now, limit: Int = 8) {
+    /// Writes guides ahead for the next eight pending syllabus tasks, so task pages open with them ready.
+    func prepareTopicGuides(for childID: Child.ID, today: Date) {
         guard let child = findChild(childID), let plan = currentWeek(for: childID) else { return }
         let start = Calendar.current.startOfDay(for: today)
         let requests = plan.activities
             .filter { !$0.isDone && $0.date >= start }
             .sorted { $0.date < $1.date }
             .compactMap { TopicGuideRequest(activity: $0, child: child) }
-        Task { await generatedText.prepare(Array(requests.prefix(limit))) }
+        Task { await generatedText.prepare(Array(requests.prefix(8))) }
     }
 
     /// "Why this plan" for the coming days, once Smart planning has learned enough about the child.
