@@ -52,18 +52,21 @@ enum ChatService {
     /// What a photo or voice message without words says on the server, where a message can't be empty.
     static let placeholders = ["photo": "📷 Photo", "voice": "🎤 Voice message"]
 
+    /// Where the files of photos and voice messages are.
+    private static let bucket = "chat-media"
+
     /// Uploads a photo (JPEG) or voice message (M4A) for a message; returns its path in the bucket.
     static func uploadMedia(_ data: Data, thread: UUID, message: UUID, isVoice: Bool) async throws -> String {
         guard let client else { throw URLError(.notConnectedToInternet) }
         let path = "\(thread.uuidString.lowercased())/\(message.uuidString.lowercased()).\(isVoice ? "m4a" : "jpg")"
-        _ = try await client.storage.from("chat-media")
+        _ = try await client.storage.from(bucket)
             .upload(path, data: data, options: FileOptions(contentType: isVoice ? "audio/mp4" : "image/jpeg", upsert: true))
         return path
     }
 
     static func downloadMedia(_ path: String) async throws -> Data {
         guard let client else { throw URLError(.notConnectedToInternet) }
-        return try await client.storage.from("chat-media").download(path: path)
+        return try await client.storage.from(bucket).download(path: path)
     }
 
     private struct NameRow: Decodable {
@@ -99,8 +102,8 @@ enum ChatService {
             .eq("thread_id", value: threadID).eq("member_id", value: me).execute()
     }
 
-    /// The signed-in parent's chats, their members' names and the latest messages.
-    static func load(messageLimit: Int = 1000) async throws -> Snapshot {
+    /// The signed-in parent's chats, their members' names and the latest 1,000 messages.
+    static func load() async throws -> Snapshot {
         guard let client, let me = AuthService.currentUserID else { return Snapshot() }
         let mine: [MemberRow] = try await client.from("chat_members").select("thread_id, member_id, last_read_at")
             .eq("member_id", value: me).execute().value
@@ -113,7 +116,7 @@ enum ChatService {
             .in("thread_id", values: ids).execute().value
         let newest: [MessageRow] = try await client.from("chat_messages")
             .select("id, thread_id, sender_id, body, created_at, kind, media_path, media_seconds")
-            .in("thread_id", values: ids).order("created_at", ascending: false).limit(messageLimit).execute().value
+            .in("thread_id", values: ids).order("created_at", ascending: false).limit(1000).execute().value
         snapshot.messages = newest.reversed()
         let people = Array(Set(snapshot.members.map(\.memberID)))
         let names: [NameRow] = try await client.from("profiles").select("id, display_name")
