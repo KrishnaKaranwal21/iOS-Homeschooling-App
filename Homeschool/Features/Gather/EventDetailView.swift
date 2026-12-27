@@ -3,14 +3,11 @@ import SwiftUI
 struct EventDetailView: View {
     let event: Event
     @Environment(AppState.self) var state
-    @Environment(\.dismiss) var dismiss
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State var showConfirmation = false
     @State var showReportQuestion = false
     @State var reportedQuestionID = UUID()
     @State var showContactHost = false
-    @State var showCalendar = false
-    @State var calendarSaved = false
     @State var showOrganizerBanner = true
     @State var expandedAbout = false
     @State var expandedFAQs = false
@@ -19,7 +16,6 @@ struct EventDetailView: View {
     @State var showReport = false
     @State var reportSaved = false
     @State var reportNoticePending = false
-    @State var showDetails = false
     @State var expandedQuestions = false
     @State var hosting = HostEventFlow()
 
@@ -31,10 +27,17 @@ struct EventDetailView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    if showOrganizerBanner && !current.isHostedByMe { organizerBanner.padding(.top, 14) }
+                    if showOrganizerBanner && !current.isHostedByMe {
+                        EventHostBanner {
+                            hosting.start(missing: state.missingProfileItems)
+                        } onClose: {
+                            showOrganizerBanner = false
+                        }
+                        .padding(.top, 14)
+                    }
                     EventWaveCover(event: current)
                         .accessibilityHidden(true)
-                    eventSummary
+                    EventSummary(event: current)
                     organizerCard
                     descriptionSection
                     if current.isHostedByMe {
@@ -61,7 +64,7 @@ struct EventDetailView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Theme.background.ignoresSafeArea())
-            .scrollBlurHeader { fixedHeader }
+            .scrollBlurHeader { EventPageHeader(event: current) }
             .safeAreaInset(edge: .bottom, spacing: 0) { attendanceBar(proxy) }
             .navigationBarBackButtonHidden(true)
             .toolbarVisibility(.hidden, for: .navigationBar)
@@ -84,8 +87,6 @@ struct EventDetailView: View {
             } message: {
                 Text("Your report has been saved on this device.")
             }
-            .sheet(isPresented: $showDetails) { detailsSheet }
-            .sheet(isPresented: $showCalendar) { EventCalendarSheet(event: current, onSaved: { calendarSaved = true }).ignoresSafeArea() }
             .hostEventFlow($hosting)
             .task {
                 guard state.scrollEventToQuestions else { return }
@@ -99,132 +100,6 @@ struct EventDetailView: View {
             .reportDialog(isPresented: $showReportQuestion, subject: "this question", target: .question,
                           id: reportedQuestionID)
         }
-    }
-
-    var fixedHeader: some View {
-        ZStack {
-            Text("Event").scaledFont(17, weight: .bold, maxScale: 1.2)
-                .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-            HStack {
-                Button { dismiss() } label: {
-                    Image(systemName: "chevron.left").accessibilityHidden(true).scaledFont(21, weight: .light)
-                        .frame(width: 44, height: 44)
-                        .gatherGlass(in: Circle())
-                }.accessibilityLabel("Back to Gather")
-                Spacer()
-                HStack(spacing: 0) {
-                    ShareLink(item: "\(current.title)\n\(current.fullDateText)\n\(current.timeRangeWithZone)\n\(current.location)") {
-                        Image(systemName: "square.and.arrow.up").frame(width: 44, height: 44)
-                    }.accessibilityLabel("Share event")
-                    Button { state.toggleBookmark(current) } label: {
-                        Image(systemName: state.isBookmarked(current) ? "heart.fill" : "heart")
-                            .foregroundStyle(state.isBookmarked(current) ? Theme.accent : Theme.ink)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel(state.isBookmarked(current) ? "Unsave event" : "Save event")
-                    .sensoryFeedback(.selection, trigger: state.isBookmarked(current))
-                }
-                .scaledFont(20, weight: .light)
-                .gatherGlass(in: Capsule())
-            }
-            .foregroundStyle(Theme.ink).buttonStyle(.plain)
-        }
-        .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 12)
-    }
-
-    var organizerBanner: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text("Become an organizer for free!")
-                    .scaledFont(14, weight: .semibold, maxScale: 1.25).foregroundStyle(Theme.ink)
-                Text("Create an event today!")
-                    .scaledFont(13, maxScale: 1.25).foregroundStyle(Theme.secondary)
-            }
-            Spacer(minLength: 0)
-            Button {
-                hosting.start(missing: state.missingProfileItems)
-            } label: {
-                Text("Create").scaledFont(12, weight: .semibold, maxScale: 1.25)
-                    .foregroundStyle(Color(hex: 0xFFFFFF))
-                    .padding(.horizontal, 18).frame(minHeight: 34)
-                    .background(Color(hex: 0x7561D2), in: Capsule())
-            }.buttonStyle(.plain)
-        }
-        .padding(16).frame(minHeight: 76)
-        .background(LinearGradient(colors: [Theme.lilac, Theme.lavender.opacity(0.5)], startPoint: .leading, endPoint: .trailing), in: .rect(cornerRadius: 24))
-        .overlay(alignment: .topTrailing) {
-            Button { showOrganizerBanner = false } label: {
-                Image(systemName: "xmark").scaledFont(10, weight: .medium)
-                    .foregroundStyle(Theme.ink).frame(width: 28, height: 28)
-                    .background(Theme.field, in: Circle())
-            }.buttonStyle(.plain).offset(x: 6, y: -6)
-                .accessibilityLabel("Dismiss organizer suggestion")
-        }
-    }
-
-    var eventSummary: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text(current.title).scaledFont(32, weight: .bold, maxScale: 1.3)
-                .tracking(-0.9).foregroundStyle(Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-                .accessibilityAddTraits(.isHeader)
-            HStack(spacing: 14) {
-                Image(systemName: "calendar").scaledFont(25, weight: .regular)
-                    .foregroundStyle(Color(hex: 0xB8497B)).frame(width: 28)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(current.fullDateText).scaledFont(14, weight: .medium, maxScale: 1.35).foregroundStyle(Theme.ink)
-                    HStack(spacing: 4) {
-                        Text(current.timeRangeWithZone).scaledFont(13, maxScale: 1.35).foregroundStyle(Theme.secondary)
-                        Button { showDetails = true } label: {
-                            Image(systemName: "info.circle").scaledFont(12).foregroundStyle(Theme.secondary)
-                                .frame(width: 28, height: 28)
-                        }.buttonStyle(.plain).accessibilityLabel("Age guidance and parent requirements")
-                    }
-                }
-                Spacer(minLength: 0)
-                Button { showCalendar = true } label: {
-                    Image(systemName: calendarSaved ? "calendar.badge.checkmark" : "calendar.badge.plus").scaledFont(20).foregroundStyle(Theme.ink)
-                        .frame(width: 44, height: 44)
-                }.buttonStyle(.plain).accessibilityLabel(calendarSaved ? "Event added to calendar. Add another copy" : "Add event to calendar")
-            }
-            Divider().overlay(Theme.cardBorder)
-            HStack(alignment: .top, spacing: 14) {
-                Image(systemName: current.mode == .online ? "video.fill" : "mappin.and.ellipse")
-                    .scaledFont(22, weight: .regular)
-                    .foregroundStyle(Color(hex: 0x27846A)).frame(width: 28)
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(current.mode == .online ? "Online event" : current.locationLines.title)
-                        .scaledFont(14, weight: .medium, maxScale: 1.35).foregroundStyle(Theme.ink)
-                    Text(current.mode == .online ? "The host shares joining details with attendees" : current.addressDetailText)
-                        .scaledFont(13, maxScale: 1.35).foregroundStyle(Theme.secondary)
-                }
-            }
-        }
-    }
-
-    var detailsSheet: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    practicalDetails
-                }.padding(20)
-            }
-            .background(Theme.background)
-            .navigationTitle("Event details").navigationBarTitleDisplayMode(.inline)
-            .toolbarVisibility(.visible, for: .navigationBar)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showDetails = false } } }
-        }.presentationDragIndicator(.visible)
-    }
-
-    var practicalDetails: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(current.ages, systemImage: "person.2").foregroundStyle(Theme.ink)
-            Label(current.parentPresence.shortTitle, systemImage: current.parentPresence.symbol).foregroundStyle(Theme.ink)
-            Text(current.parentPresence.detail).foregroundStyle(Theme.secondary)
-        }
-        .scaledFont(13, maxScale: 1.35)
-        .padding(.top, 6)
     }
 
     func attendanceBar(_ proxy: ScrollViewProxy) -> some View {
