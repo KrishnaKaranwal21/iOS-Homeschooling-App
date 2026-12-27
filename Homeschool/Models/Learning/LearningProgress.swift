@@ -79,6 +79,7 @@ struct SubjectLearningProgress: Identifiable {
     var creditedMinutes: Int { (creditedActivities ?? finished).totalLearnedMinutes }
     var fraction: Double { LearningProgress.fraction(loggedMinutes, of: plannedMinutes) }
     var completionPercentage: Int { LearningProgress.completionPercentage(for: activities) }
+    var isComplete: Bool { !activities.isEmpty && completedCount == activities.count }
 }
 
 // MARK: - DayLearningProgress

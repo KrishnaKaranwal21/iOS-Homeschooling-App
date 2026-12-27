@@ -407,11 +407,11 @@ private struct ProgressLearningPage: View {
             }
             ForEach(Array(progress.subjects.enumerated()), id: \.element.id) { index, subject in
                 SubjectLearningCard(subject: subject, index: index, selectedDate: day.date,
-                    overviewTitle: range == .month ? "Whole month" : "Whole week", allowsPlanning: selectedDateIsInPlan,
+                    range: range, canPlan: selectedDateIsInPlan,
                     isExpanded: Binding(
                         get: { expandedSubjectID == subject.id },
                         set: { expandedSubjectID = $0 ? subject.id : nil }),
-                    onToggleActivity: toggleActivity, onPlan: { showPlanner = true },
+                    onToggle: toggleActivity, onPlan: { showPlanner = true },
                     onFeedback: { activity, timeTaken, difficulty in
                         state.setFeedback(timeTaken: timeTaken, difficulty: difficulty, for: activity.id, childID: child.id)
                     },

@@ -6,6 +6,8 @@ import Foundation
 enum ProgressRange: String, Identifiable, CaseIterable {
     case day = "Day", week = "Week", month = "Month"
     var id: String { rawValue }
+    /// "day", "week" or "month", for the middle of a sentence.
+    var name: String { rawValue.lowercased() }
 
     /// The day, the week (from Monday) or the month that `date` is in. It ends at the first moment after it.
     func interval(around date: Date, calendar: Calendar) -> DateInterval {
