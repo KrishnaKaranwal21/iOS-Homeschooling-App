@@ -8,6 +8,14 @@ final class ChatSyncTests: XCTestCase {
     private let me = UUID()
     private let asha = UUID()
     private let thread = UUID()
+    /// A storage name of its own, so the tests never touch a real family's chats.
+    private let account = "unit-test-\(UUID().uuidString)"
+    private lazy var store = ChatStore(account: account)
+
+    /// A new store may start with the sample chats, so every test starts by emptying it.
+    override func setUp() async throws { store.threads = [] }
+
+    override func tearDown() async throws { LocalArchive.remove("chats", account: account) }
 
     private func snapshot(_ messages: [ChatService.MessageRow], ashaRead: Date = .distantPast,
                           meRead: Date = .distantPast) -> ChatService.Snapshot {
@@ -32,10 +40,6 @@ final class ChatSyncTests: XCTestCase {
     }
 
     func testTheServerChatAdoptsTheOldPhoneChatAndCountsUnread() {
-        // Its own storage name, so the test never touches a real family's chats.
-        let account = "unit-test-\(UUID().uuidString)"
-        let store = ChatStore(account: account)
-        defer { LocalArchive.remove("chats", account: account) }
         store.threads = [ChatThread(title: "Asha Patel")]   // made on this phone before chats moved to the server
         let old = store.threads[0].id
         let hello = message(from: asha, "Hello!", at: 100)
@@ -62,9 +66,6 @@ final class ChatSyncTests: XCTestCase {
     }
 
     func testPhotosWaitForDownloadAndAreKeptOnceDownloaded() {
-        let account = "unit-test-\(UUID().uuidString)"
-        let store = ChatStore(account: account)
-        defer { LocalArchive.remove("chats", account: account) }
         let photo = ChatService.MessageRow(id: UUID(), threadID: thread, senderID: asha, body: "📷 Photo",
                                            createdAt: Date(timeIntervalSince1970: 100), kind: "photo",
                                            mediaPath: "\(thread)/x.jpg")
@@ -88,9 +89,6 @@ final class ChatSyncTests: XCTestCase {
     }
 
     func testServerBlocksShowOnTheChat() {
-        let account = "unit-test-\(UUID().uuidString)"
-        let store = ChatStore(account: account)
-        defer { LocalArchive.remove("chats", account: account) }
         store.mergeRemote(snapshot([message(from: asha, "Hi", at: 1)]), me: me)
         store.applyBlocks([asha])
         XCTAssertTrue(store.threads[0].isBlocked)
