@@ -31,8 +31,7 @@ struct ProfileView: View {
     struct EditTarget: Identifiable {
         let id = UUID()
         let child: Child
-        let step: Int
-        let singleStep: Bool
+        let page: ChildSetupPage
     }
 
     let page: ProfilePage
@@ -88,7 +87,7 @@ struct ProfileView: View {
         // The tab bar (Home, Progress, Gather ...) is hidden here too, so Profile has the whole screen.
         .toolbarVisibility(.hidden, for: .tabBar)
         .fullScreenCover(item: $editTarget) { target in
-            EditChildFlow(child: target.child, startStep: target.step, singleStep: target.singleStep)
+            EditChildFlow(child: target.child, page: target.page)
         }
         .fullScreenCover(isPresented: $showAdd) { AddChildFlow() }
         .sheet(isPresented: $showLocationPicker) {

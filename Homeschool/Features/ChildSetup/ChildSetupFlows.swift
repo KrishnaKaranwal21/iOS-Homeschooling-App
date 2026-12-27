@@ -1,6 +1,16 @@
 import SwiftUI
 
-/// The same three setup pages, for a brand-new child.
+/// Setting up the first child, right after signing up.
+struct ChildSetupFlowView: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        @Bindable var state = state
+        ChildSetupSteps(child: $state.child, mode: .onboarding) { state.advance(to: .main) }
+    }
+}
+
+/// Adding another child.
 struct AddChildFlow: View {
     @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
@@ -14,23 +24,20 @@ struct AddChildFlow: View {
     }
 }
 
-/// The same three setup pages, opened on the page that holds the detail being edited.
+/// Changing one page of a child's setup, opened from Profile.
 struct EditChildFlow: View {
     @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
     @State private var draft: Child
-    let startStep: Int
-    let singleStep: Bool
+    private let page: ChildSetupPage
 
-    init(child: Child, startStep: Int, singleStep: Bool = false) {
+    init(child: Child, page: ChildSetupPage) {
         _draft = State(initialValue: child)
-        self.startStep = startStep
-        self.singleStep = singleStep
+        self.page = page
     }
 
     var body: some View {
-        ChildSetupSteps(child: $draft, mode: .editChild, startStep: startStep, singleStep: singleStep,
-                        onCancel: { dismiss() }) {
+        ChildSetupSteps(child: $draft, mode: .edit, startPage: page, onCancel: { dismiss() }) {
             state.updateChild(draft)
             dismiss()
         }

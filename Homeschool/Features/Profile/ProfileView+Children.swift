@@ -88,10 +88,10 @@ extension ProfileView {
                 levelMenuRow(child)
                 ChildDOBRow(child: child) { openSubjects(for: $0) }
                 editRow("books.vertical", "Subjects", subjectsText(child)) {
-                    editTarget = EditTarget(child: child, step: 2, singleStep: true)
+                    editTarget = EditTarget(child: child, page: .subjects)
                 }
                 editRow("clock", "Learning rhythm", rhythmText(child)) {
-                    editTarget = EditTarget(child: child, step: 3, singleStep: true)
+                    editTarget = EditTarget(child: child, page: .rhythm)
                 }
             }
 
@@ -165,7 +165,7 @@ extension ProfileView {
     func openSubjects(for child: Child) {
         Task {
             try? await Task.sleep(nanoseconds: 400_000_000)
-            editTarget = EditTarget(child: child, step: 2, singleStep: true)
+            editTarget = EditTarget(child: child, page: .subjects)
         }
     }
 
