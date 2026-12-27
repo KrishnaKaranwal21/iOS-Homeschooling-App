@@ -4,9 +4,9 @@ import Foundation
 extension ChatStore {
     // MARK: - The chats in a list
 
-    var selectedLabel: ChatLabel {
-        labels.first { $0.id == selectedLabelID } ?? .all
-    }
+    func label(_ id: String) -> ChatLabel? { labels.first { $0.id == id } }
+
+    var selectedLabel: ChatLabel { label(selectedLabelID) ?? .all }
 
     func matches(_ thread: ChatThread, label: ChatLabel) -> Bool {
         switch label.id {
@@ -43,13 +43,7 @@ extension ChatStore {
     }
 
     func toggleLabel(_ labelID: String, on threadID: ChatThread.ID) {
-        update(threadID) { thread in
-            if thread.labelIDs.contains(labelID) {
-                thread.labelIDs.remove(labelID)
-            } else {
-                thread.labelIDs.insert(labelID)
-            }
-        }
+        update(threadID) { $0.labelIDs.toggle(labelID) }
         saveTags()
     }
 
