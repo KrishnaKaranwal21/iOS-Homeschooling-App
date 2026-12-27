@@ -39,12 +39,12 @@ struct LearningInsights {
         self.profile = profile
         self.adaptive = adaptive
         self.today = today
-        let todayKey = LearningEvent.day(today)
+        let todayKey = today.dayKey()
         past = profile.outcomes.filter { $0.day < todayKey }
     }
 
     private func outcomes(lastDays days: Int) -> [LearnerProfile.Outcome] {
-        let start = LearningEvent.day(Calendar.current.adding(days: -days, to: today))
+        let start = Calendar.current.adding(days: -days, to: today).dayKey()
         return past.filter { $0.day >= start }
     }
 

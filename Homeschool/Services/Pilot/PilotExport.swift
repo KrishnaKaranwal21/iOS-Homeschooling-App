@@ -46,7 +46,7 @@ struct PilotExport: Encodable {
             return ChildRecord(
                 pilotID: member.pilotID,
                 arm: member.arm,
-                joinedOn: LearningEvent.day(member.joinedOn),
+                joinedOn: member.joinedOn.dayKey(),
                 level: NIOSSyllabus.canonicalLevel(child.level) ?? child.level,
                 hoursPerDay: child.hoursPerDay,
                 supportHours: child.supportHours,
@@ -56,7 +56,7 @@ struct PilotExport: Encodable {
                 events: anonymousEvents)
         }
         return PilotExport(consentVersion: enrollment.consentVersion, appVersion: appVersion,
-                           exportedOn: LearningEvent.day(now), smartPlanning: smartPlanning,
+                           exportedOn: now.dayKey(), smartPlanning: smartPlanning,
                            askAfterTicking: askAfterTicking, children: records)
     }
 

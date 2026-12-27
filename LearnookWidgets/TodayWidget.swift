@@ -64,7 +64,7 @@ struct TodayWidget: Widget {
 extension WidgetSnapshot.Child {
     static let sample = WidgetSnapshot.Child(
         id: UUID(), name: "Maya", examDate: nil, daysOff: [],
-        days: [WidgetSnapshot.dayKey(.now): [
+        days: [Date.now.dayKey(): [
             .init(id: UUID(), title: "Fractions", subject: "Mathematics", symbol: "function", minutes: 30, isDone: true, isRevision: false, tint: 0),
             .init(id: UUID(), title: "Tall Trees", subject: "English", symbol: "character.book.closed", minutes: 45, isDone: false, isRevision: false, tint: 1),
             .init(id: UUID(), title: "Medieval India", subject: "Indian Culture & Heritage", symbol: "building.columns", minutes: 45, isDone: false, isRevision: true, tint: 2)

@@ -28,11 +28,11 @@ nonisolated struct WidgetSnapshot: Codable, Equatable {
         var days: [String: [Task]]
 
         func tasks(on date: Date, calendar: Calendar = .current) -> [Task] {
-            days[WidgetSnapshot.dayKey(date, calendar: calendar)] ?? []
+            days[date.dayKey(in: calendar)] ?? []
         }
 
         func isDayOff(_ date: Date, calendar: Calendar = .current) -> Bool {
-            daysOff.contains(WidgetSnapshot.dayKey(date, calendar: calendar))
+            daysOff.contains(date.dayKey(in: calendar))
         }
 
         func daysUntilExam(from date: Date, calendar: Calendar = .current) -> Int? {
@@ -79,12 +79,6 @@ nonisolated struct WidgetSnapshot: Codable, Equatable {
 
     func child(_ id: UUID?) -> Child? {
         children.first { $0.id == id } ?? children.first { $0.id == selectedChildID } ?? children.first
-    }
-
-    /// "2026-12-18" in the given calendar.
-    static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 }
 

@@ -16,14 +16,14 @@ extension WidgetSnapshot {
                 let tint = Dictionary(home.map { ($0.id, $0.subjectIndex % SubjectCardPalette.all.count) },
                                       uniquingKeysWith: { first, _ in first })
                 let ordered = home.map(\.activity) + activities.filter { tint[$0.id] == nil }
-                days[dayKey(date, calendar: calendar)] = ordered.map { task in
+                days[date.dayKey(in: calendar)] = ordered.map { task in
                     Task(id: task.id, title: task.title, subject: task.subject,
                          symbol: SubjectCardPalette.symbol(for: task.subject), minutes: task.minutes,
                          isDone: task.isDone, isRevision: task.isRevision, tint: tint[task.id] ?? 0)
                 }
             }
             return WidgetSnapshot.Child(id: child.id, name: child.displayName, examDate: child.examDate,
-                                        daysOff: plan.offDays.map { dayKey(plan.date(for: $0), calendar: calendar) }.sorted(),
+                                        daysOff: plan.offDays.map { plan.date(for: $0).dayKey(in: calendar) }.sorted(),
                                         days: days)
         }
         return WidgetSnapshot(children: entries, selectedChildID: selectedChildID)

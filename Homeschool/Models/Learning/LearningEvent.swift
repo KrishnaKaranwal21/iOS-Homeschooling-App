@@ -108,16 +108,10 @@ struct LearningEvent: Codable, Equatable, Identifiable {
 // MARK: - Recording changes
 
 extension LearningEvent {
-    /// Local calendar day as "yyyy-MM-dd", the schema's `date` format.
-    static func day(_ date: Date, calendar: Calendar = .current) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-    }
-
     init(_ kind: Kind, for activity: WeekActivity, childID: UUID, at date: Date) {
         self.init(childID: childID, kind: kind, occurredAt: date, taskID: activity.id,
                   subject: activity.subject, topicID: activity.syllabusTopicID,
-                  scheduledDate: Self.day(activity.date), plannedMinutes: activity.minutes,
+                  scheduledDate: activity.date.dayKey(), plannedMinutes: activity.minutes,
                   helpMinutes: activity.helpMinutes, taskType: activity.taskType)
     }
 
@@ -186,8 +180,8 @@ extension LearningEvent {
         }
         if isMoved {
             var event = LearningEvent(.moved, for: activity, childID: childID, at: now)
-            event.fromDate = day(previous.date)
-            event.toDate = day(activity.date)
+            event.fromDate = previous.date.dayKey()
+            event.toDate = activity.date.dayKey()
             events.append(event)
         }
         if isResized {

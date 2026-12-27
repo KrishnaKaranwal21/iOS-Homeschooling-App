@@ -120,11 +120,11 @@ final class RevisionPlannerTests: XCTestCase {
             let day = Calendar.current.date(byAdding: .day, value: offset, to: start)!
             let task = UUID()
             events.append(LearningEvent(childID: child, kind: .planned, occurredAt: day, taskID: task, subject: "Mathematics",
-                                        topicID: topic, scheduledDate: LearningEvent.day(day), plannedMinutes: 30,
+                                        topicID: topic, scheduledDate: day.dayKey(), plannedMinutes: 30,
                                         helpMinutes: 0, taskType: type))
             events.append(LearningEvent(childID: child, kind: .completed, occurredAt: day.addingTimeInterval(3600),
                                         taskID: task, subject: "Mathematics", topicID: topic,
-                                        scheduledDate: LearningEvent.day(day), plannedMinutes: 30))
+                                        scheduledDate: day.dayKey(), plannedMinutes: 30))
         }
         let profile = LearnerProfile(events: events, now: Calendar.current.date(byAdding: .day, value: 5, to: start)!)
         XCTAssertEqual(profile.topicReviews[topic]?.completions, 2)
@@ -155,12 +155,12 @@ final class RevisionPlannerTests: XCTestCase {
             for (minutes, done) in [(finished, true), (undone, false)] {
                 let task = UUID()
                 events.append(LearningEvent(childID: child, kind: .planned, occurredAt: day, taskID: task,
-                                            subject: "Mathematics", scheduledDate: LearningEvent.day(day),
+                                            subject: "Mathematics", scheduledDate: day.dayKey(),
                                             plannedMinutes: minutes, helpMinutes: 0, taskType: .new))
                 if done {
                     events.append(LearningEvent(childID: child, kind: .completed, occurredAt: day.addingTimeInterval(3600),
                                                 taskID: task, subject: "Mathematics",
-                                                scheduledDate: LearningEvent.day(day), plannedMinutes: minutes))
+                                                scheduledDate: day.dayKey(), plannedMinutes: minutes))
                 }
             }
         }

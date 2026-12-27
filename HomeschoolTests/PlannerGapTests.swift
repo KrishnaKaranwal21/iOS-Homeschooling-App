@@ -98,10 +98,10 @@ final class PlannerGapTests: XCTestCase {
             for (subject, done) in [("Mathematics", false), ("English", true)] {
                 let task = UUID()
                 events.append(LearningEvent(childID: child, kind: .planned, occurredAt: day, taskID: task, subject: subject,
-                                            scheduledDate: LearningEvent.day(day), plannedMinutes: 30, helpMinutes: 0))
+                                            scheduledDate: day.dayKey(), plannedMinutes: 30, helpMinutes: 0))
                 if done {
                     events.append(LearningEvent(childID: child, kind: .completed, occurredAt: day.addingTimeInterval(11 * 3600),
-                                                taskID: task, subject: subject, scheduledDate: LearningEvent.day(day),
+                                                taskID: task, subject: subject, scheduledDate: day.dayKey(),
                                                 plannedMinutes: 30))
                 }
             }

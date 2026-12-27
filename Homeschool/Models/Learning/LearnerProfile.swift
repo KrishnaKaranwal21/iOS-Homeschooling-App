@@ -141,7 +141,7 @@ struct LearnerProfile: Equatable {
     // MARK: - Reading the log
 
     init(events: [LearningEvent], now: Date = .now, calendar: Calendar = .current) {
-        let today = LearningEvent.day(now, calendar: calendar)
+        let today = now.dayKey(in: calendar)
         var minutesByDay: [String: DayMinutes] = [:]
 
         for task in Self.taskHistories(from: events, calendar: calendar).values {
@@ -329,7 +329,7 @@ struct LearnerProfile: Equatable {
             if let newDay = event.scheduledDate {
                 // Moved to a later day after its own day had passed: the child missed it.
                 if newDay > scheduledDay, completedAt == nil,
-                   scheduledDay < LearningEvent.day(event.occurredAt, calendar: calendar) {
+                   scheduledDay < event.occurredAt.dayKey(in: calendar) {
                     missedDays.append(scheduledDay)
                 }
                 scheduledDay = newDay

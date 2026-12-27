@@ -33,7 +33,7 @@ struct AdaptiveWeekDraft {
         self.profile = profile
         self.predictor = predictor
         self.today = today
-        bandit = TaskBandit(profile: profile, seed: LearningEvent.day(request.week.weekStart))
+        bandit = TaskBandit(profile: profile, seed: request.week.weekStart.dayKey())
         weekNumber = Calendar.current.component(.weekOfYear, from: request.week.weekStart)
         usualMinutes = child.usualTaskMinutes(subjectCount: subjectNames.count)
         pastTasks = earlier.past

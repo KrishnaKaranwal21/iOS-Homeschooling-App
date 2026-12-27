@@ -97,7 +97,7 @@ final class DayOffTests: XCTestCase {
             + LearningEvent.changes(from: withDropped, to: result.plan, childID: id, cause: .planner, now: tuesday)
         expect(!events.contains { $0.kind == .removed }, "Nothing is logged as removed by the family")
         let profile = LearnerProfile(events: events, now: PlanFixtures.nextWednesday)
-        expect(!profile.outcomes.contains { $0.day == LearningEvent.day(before.date(for: "Tue")) },
+        expect(!profile.outcomes.contains { $0.day == before.date(for: "Tue").dayKey() },
                "No outcome is recorded for the day off")
     }
 }

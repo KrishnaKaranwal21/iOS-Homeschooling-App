@@ -41,7 +41,7 @@ extension AppState {
                                       smartPlanning: preferences.smartPlanning,
                                       askAfterTicking: preferences.askAfterTicking, appVersion: version, now: now)
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("learnook-pilot-\(LearningEvent.day(now)).json")
+            .appendingPathComponent("learnook-pilot-\(now.dayKey()).json")
         try export.data().write(to: url, options: [.atomic, .completeFileProtection])
         return url
     }

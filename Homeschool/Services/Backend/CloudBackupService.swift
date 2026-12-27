@@ -46,11 +46,6 @@ enum CloudBackupService {
 
     enum Failure: Error { case notSignedIn, notSubscribed }
 
-    private static func day(_ date: Date) -> String {
-        let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", parts.year ?? 2000, parts.month ?? 1, parts.day ?? 1)
-    }
-
     static func isSubscribed() async -> Bool {
         guard let client = Backend.client, AuthService.currentUserID != nil else { return false }
         return (try? await client.rpc("has_cloud_backup").execute().value as Bool) ?? false
@@ -64,7 +59,7 @@ enum CloudBackupService {
         try await client.from("cloud_children")
             .upsert(real.map { ChildRow(id: $0.id, ownerID: me, record: $0) }).execute()
         let planRows = real.compactMap { child in
-            plans[child.id.uuidString].map { PlanRow(childID: child.id, ownerID: me, weekStart: day($0.weekStart), record: $0) }
+            plans[child.id.uuidString].map { PlanRow(childID: child.id, ownerID: me, weekStart: $0.weekStart.dayKey(), record: $0) }
         }
         if !planRows.isEmpty { try await client.from("cloud_week_plans").upsert(planRows).execute() }
         for child in real {
