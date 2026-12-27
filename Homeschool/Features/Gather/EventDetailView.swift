@@ -21,10 +21,7 @@ struct EventDetailView: View {
     @State var reportNoticePending = false
     @State var showDetails = false
     @State var expandedQuestions = false
-    @State var showHost = false
-    @State var showProfile = false
-    @State var showProfilePrompt = false
-    @State var openProfileAfterPrompt = false
+    @State var hosting = HostEventFlow()
 
     var current: Event { state.latest(event) }
     var myQuestions: [EventQuestion] { current.questions.filter(\.askedByMe) }
@@ -89,19 +86,7 @@ struct EventDetailView: View {
             }
             .sheet(isPresented: $showDetails) { detailsSheet }
             .sheet(isPresented: $showCalendar) { EventCalendarSheet(event: current, onSaved: { calendarSaved = true }).ignoresSafeArea() }
-            .navigationDestination(isPresented: $showHost) { HostEventView().toolbarVisibility(.visible, for: .navigationBar) }
-            .navigationDestination(isPresented: $showProfile) { ProfileView() }
-            .sheet(isPresented: $showProfilePrompt, onDismiss: {
-                if openProfileAfterPrompt {
-                    openProfileAfterPrompt = false
-                    showProfile = true
-                }
-            }) {
-                CompleteProfileSheet(missing: state.missingProfileItems) {
-                    openProfileAfterPrompt = true
-                    showProfilePrompt = false
-                }
-            }
+            .hostEventFlow($hosting)
             .task {
                 guard state.scrollEventToQuestions else { return }
                 state.scrollEventToQuestions = false
@@ -157,7 +142,7 @@ struct EventDetailView: View {
             }
             Spacer(minLength: 0)
             Button {
-                if state.missingProfileItems.isEmpty { showHost = true } else { showProfilePrompt = true }
+                hosting.start(missing: state.missingProfileItems)
             } label: {
                 Text("Create").scaledFont(12, weight: .semibold, maxScale: 1.25)
                     .foregroundStyle(Color(hex: 0xFFFFFF))

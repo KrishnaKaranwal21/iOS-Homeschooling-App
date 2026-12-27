@@ -8,10 +8,7 @@ struct GatherView: View {
     @State private var place: Place = .nearYou
     @State private var showFilters = false
     @State private var showLocationPicker = false
-    @State private var showHost = false
-    @State private var showProfile = false
-    @State private var showProfilePrompt = false
-    @State private var openProfileAfterPrompt = false
+    @State private var hosting = HostEventFlow()
     @State private var pageLimit = 3
     @State private var feedGeneration = UUID()
     private let pageSize = 3
@@ -83,22 +80,10 @@ struct GatherView: View {
         .task { await state.syncGather() }
         .refreshable { await state.syncGather() }
         .navigationDestination(for: Event.self) { EventDetailView(event: $0) }
-        .navigationDestination(isPresented: $showHost) { HostEventView() }
-        .navigationDestination(isPresented: $showProfile) { ProfileView() }
+        .hostEventFlow($hosting)
         .sheet(isPresented: $showFilters) { filtersSheet }
         .sheet(isPresented: $showLocationPicker) {
             LocationPickerSheet(selection: place, home: state.homeLocation) { place = $0 }
-        }
-        .sheet(isPresented: $showProfilePrompt, onDismiss: {
-            if openProfileAfterPrompt {
-                openProfileAfterPrompt = false
-                showProfile = true
-            }
-        }) {
-            CompleteProfileSheet(missing: state.missingProfileItems) {
-                openProfileAfterPrompt = true
-                showProfilePrompt = false
-            }
         }
         .onChange(of: filter) { resetPagination() }
         .onChange(of: place) { resetPagination() }
@@ -290,7 +275,7 @@ struct GatherView: View {
     }
 
     private func hostEvent() {
-        if state.missingProfileItems.isEmpty { showHost = true } else { showProfilePrompt = true }
+        hosting.start(missing: state.missingProfileItems)
     }
 
     private func resetPagination() {

@@ -9,10 +9,7 @@ struct GatherConfirmationSheet: View {
     @State private var showTicket = false
     @State private var calendarSaved = false
     @State private var confirmCancel = false
-    @State private var showHost = false
-    @State private var showProfilePrompt = false
-    @State private var openProfileAfterPrompt = false
-    @State private var showProfile = false
+    @State private var hosting = HostEventFlow()
 
     private var current: Event { state.latest(event) }
 
@@ -73,22 +70,10 @@ struct GatherConfirmationSheet: View {
             .scrollBlurHeader { header }
             .safeAreaInset(edge: .bottom, spacing: 0) { goingBar }
             .toolbarVisibility(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $showHost) { HostEventView().toolbarVisibility(.visible, for: .navigationBar) }
-            .navigationDestination(isPresented: $showProfile) { ProfileView() }
+            .hostEventFlow($hosting)
             .fullScreenCover(isPresented: $showTicket) { BookingTicketView(event: current) }
             .sheet(isPresented: $showCalendar) {
                 EventCalendarSheet(event: current, onSaved: { calendarSaved = true }).ignoresSafeArea()
-            }
-            .sheet(isPresented: $showProfilePrompt, onDismiss: {
-                if openProfileAfterPrompt {
-                    openProfileAfterPrompt = false
-                    showProfile = true
-                }
-            }) {
-                CompleteProfileSheet(missing: state.missingProfileItems) {
-                    openProfileAfterPrompt = true
-                    showProfilePrompt = false
-                }
             }
             .confirmationDialog("Cancel your place?", isPresented: $confirmCancel, titleVisibility: .visible) {
                 Button("Cancel my place", role: .destructive) {
@@ -121,7 +106,7 @@ struct GatherConfirmationSheet: View {
             }
             Spacer(minLength: 0)
             Button {
-                if state.missingProfileItems.isEmpty { showHost = true } else { showProfilePrompt = true }
+                hosting.start(missing: state.missingProfileItems)
             } label: {
                 Text("Create").scaledFont(13, weight: .semibold, maxScale: 1.3)
                     .foregroundStyle(Theme.ink).padding(.horizontal, 17).frame(minHeight: 44)
