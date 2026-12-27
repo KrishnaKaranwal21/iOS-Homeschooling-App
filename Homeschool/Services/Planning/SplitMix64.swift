@@ -1,7 +1,7 @@
 import Foundation
 
 /// A small random generator that gives the same numbers for the same seed, with the draws the task bandit needs.
-struct SplitMix64 {
+nonisolated struct SplitMix64: RandomNumberGenerator {
     private var state: UInt64
     init(seed: UInt64) { state = seed }
 
