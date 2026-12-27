@@ -52,7 +52,7 @@ struct WeekTaskSheet: View {
 
     // MARK: Syllabus choice
 
-    private var syllabusSubjects: [SyllabusSubject] { MockData.syllabus(for: state.child).filter(\.hasOutline) }
+    private var syllabusSubjects: [SyllabusSubject] { NIOSSyllabus.selectedSubjects(for: state.child).filter(\.hasOutline) }
     /// Only brand-new tasks offer the syllabus; edits and tasks already planned from a topic keep the plain form.
     private var canPickFromSyllabus: Bool {
         !isEditing && originalActivity.syllabusTopicID == nil && !syllabusSubjects.isEmpty

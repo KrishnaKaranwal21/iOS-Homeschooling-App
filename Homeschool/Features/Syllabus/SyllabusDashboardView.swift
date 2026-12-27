@@ -4,7 +4,7 @@ import SwiftUI
 struct SyllabusDashboardView: View {
     @Environment(AppState.self) private var state
     @State private var showAddChild = false
-    private var subjects: [SyllabusSubject] { MockData.syllabus(for: state.child) }
+    private var subjects: [SyllabusSubject] { NIOSSyllabus.selectedSubjects(for: state.child) }
     private var progress: SyllabusProgress { SyllabusProgress(plans: state.learningPlans(for: state.child.id)) }
     var body: some View {
         ScrollView {

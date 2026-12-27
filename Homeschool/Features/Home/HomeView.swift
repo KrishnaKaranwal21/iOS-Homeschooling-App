@@ -32,7 +32,7 @@ struct HomeView: View {
     @State private var dayOffUndo: (before: WeeklyPlan, message: String)?
 
     private var child: Child { state.child }
-    private var plan: WeeklyPlan { state.weeklyPlans[child.id.uuidString] ?? .firstWeek(for: child) }
+    private var plan: WeeklyPlan { state.currentWeek(for: child.id) ?? .firstWeek(for: child) }
     private var selectedDay: String { plan.day(for: selectedDate) }
     private var isToday: Bool { Calendar.current.isDate(selectedDate, inSameDayAs: today) }
     private var activities: [WeekActivity] {

@@ -7,7 +7,7 @@ struct DayPlannerSheet: View {
     var onSelectDate: (Date) -> Void = { _ in }
 
     var body: some View {
-        WeekPlanPage(child: state.child, savedPlan: state.weeklyPlans[state.child.id.uuidString],
+        WeekPlanPage(child: state.child, savedPlan: state.currentWeek(for: state.child.id),
                      initialDay: initialDay, backTitle: "", onAddChild: {},
                      isSheet: true, onSelectDate: onSelectDate)
             .id(state.child.id)

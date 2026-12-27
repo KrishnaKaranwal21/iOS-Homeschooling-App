@@ -33,7 +33,7 @@ private struct ProgressLearningPage: View {
         _selectedDate = State(initialValue: Calendar.current.startOfDay(for: .now))
     }
 
-    private var plan: WeeklyPlan { state.weeklyPlans[child.id.uuidString] ?? generatedPlan }
+    private var plan: WeeklyPlan { state.currentWeek(for: child.id) ?? generatedPlan }
     private var progress: LearningProgress {
         var scoped = plan
         if range != .day { scoped.activities = timeline.activities }

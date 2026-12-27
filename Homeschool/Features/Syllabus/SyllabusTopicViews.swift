@@ -66,7 +66,7 @@ struct SyllabusTopicSheet: View {
     private var progress: SyllabusProgress { SyllabusProgress(plans: state.learningPlans(for: childID)) }
     private var status: SyllabusTopicStatus { progress.status(of: topic, subject: subject) }
     private var linked: [WeekActivity] { progress.activities(for: topic, subject: subject) }
-    private var currentWeek: WeeklyPlan? { state.weeklyPlans[childID.uuidString] }
+    private var currentWeek: WeeklyPlan? { state.currentWeek(for: childID) }
     private var chapter: SyllabusChapter? { subject.chapters.first { $0.topics.contains(topic) } }
     private var guide: ActivityGuide {
         .suggested(for: linked.first ?? WeekActivity(title: topic.title, subject: subject.name, date: .now, syllabusTopicID: topic.id))

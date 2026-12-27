@@ -28,7 +28,7 @@ extension WeekPlanPage {
                 }
                 AddLearningDayButton(days: plan.days) { day in
                     guard let date = state.addLearningDay(day, for: child.id),
-                          let updated = state.weeklyPlans[child.id.uuidString] else { return }
+                          let updated = state.currentWeek(for: child.id) else { return }
                     plan = updated
                     selectedDay = plan.day(for: date)
                 }
@@ -79,7 +79,7 @@ extension WeekPlanPage {
                         }
                         AddLearningDayButton(days: plan.days) { day in
                             guard let date = state.addLearningDay(day, for: child.id),
-                                  let updated = state.weeklyPlans[child.id.uuidString] else { return }
+                                  let updated = state.currentWeek(for: child.id) else { return }
                             plan = updated
                             selectedDay = plan.day(for: date)
                         }
