@@ -1,14 +1,12 @@
 import SwiftUI
 
-/// Child-setup step for choosing learning days and hours per day.
+/// Child-setup page for the learning days, the hours a day and the first day.
 struct RhythmStep: View {
     @Binding var child: Child
     /// Asked when a child is first set up or added: families rarely start on the day they join.
-    var asksStartDate = false
+    let asksStartDate: Bool
     /// True once the parent taps "Pick a date".
     @State private var picksDate = false
-
-    private var weeklyHours: Int { child.learningDays.count * child.hoursPerDay }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -59,12 +57,7 @@ struct RhythmStep: View {
 
     private var startCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("When would you like to start?").cardTitle()
-                Text("Nothing is planned before this day.")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.systemGray)
-            }
+            heading("When would you like to start?", subtitle: "Nothing is planned before this day.")
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                 ForEach(StartChoice.allCases) { startButton($0) }
             }
@@ -109,12 +102,7 @@ struct RhythmStep: View {
 
     private var daysCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Choose your learning days").cardTitle()
-                Text("Tap the days that usually work")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.systemGray)
-            }
+            heading("Choose your learning days", subtitle: "Tap the days that usually work")
             HStack(spacing: 8) {
                 ForEach(WeeklyPlan.dayNames, id: \.self) { dayButton($0) }
             }
@@ -149,8 +137,13 @@ struct RhythmStep: View {
     // MARK: - Weekly total
 
     private var weeklySummary: some View {
-        HStack(spacing: 12) {
-            calendarBadge
+        let weeklyHours = child.learningDays.count * child.hoursPerDay
+        return HStack(spacing: 12) {
+            Text("\(weeklyHours)")
+                .scaledFont(12, weight: .bold)
+                .foregroundStyle(Color.white)
+                .frame(width: 26, height: 26)
+                .background(Theme.buttonFill, in: .rect(cornerRadius: 6))
             Text("\(weeklyHours == 1 ? "hour" : "hours") of learning across the week")
                 .font(.subheadline)
             Spacer(minLength: 0)
@@ -160,55 +153,14 @@ struct RhythmStep: View {
         .background(Theme.pillFill, in: .rect(cornerRadius: 12))
     }
 
-    private var calendarBadge: some View {
-        Text("\(weeklyHours)")
-            .scaledFont(12, weight: .bold)
-            .foregroundStyle(Color.white)
-            .frame(width: 26, height: 26)
-            .background(Theme.buttonFill, in: .rect(cornerRadius: 6))
-    }
-}
+    // MARK: - Heading of a card
 
-// MARK: - StepperCard
-
-/// A large number with plus and minus buttons, used to pick a count within a range.
-struct StepperCard: View {
-    let title: String
-    let unit: String
-    @Binding var value: Int
-    let range: ClosedRange<Int>
-    let color: Color
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+    private func heading(_ title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
             Text(title).cardTitle()
-            Text("\(value)").scaledFont(56, weight: .bold)
-            Text(unit).font(.footnote).foregroundStyle(Theme.systemGray)
-            stepper.padding(.top, 8)
+            Text(subtitle)
+                .font(.footnote)
+                .foregroundStyle(Theme.systemGray)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(color, in: .rect(cornerRadius: Theme.insetRadius))
-    }
-
-    private var stepper: some View {
-        HStack(spacing: 0) {
-            stepButton("minus", enabled: value > range.lowerBound) { value -= 1 }
-            Rectangle().fill(Theme.cardBorder).frame(width: 1, height: 24)
-            stepButton("plus", enabled: value < range.upperBound) { value += 1 }
-        }
-        .frame(minHeight: 52)
-        .background(Capsule().fill(Theme.surface))
-    }
-
-    private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .scaledFont(20)
-                .foregroundStyle(enabled ? Theme.obsidian : Theme.checkBorder)
-                .frame(maxWidth: .infinity, minHeight: 52)
-        }
-        .disabled(!enabled)
-        .accessibilityLabel("\(symbol == "plus" ? "Increase" : "Decrease") \(title)")
     }
 }

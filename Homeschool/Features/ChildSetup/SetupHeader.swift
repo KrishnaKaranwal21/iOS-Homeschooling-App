@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The title and subtitle at the top of a child-setup step.
+/// The title and subtitle at the top of a child-setup page.
 struct SetupHeader: View {
     let title: String
     var subtitle: String? = nil
