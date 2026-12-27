@@ -6,6 +6,9 @@ struct WeeklyPlan: Codable, Equatable {
     static let dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
     static let fullDayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
+    /// "Monday" for "Mon".
+    static func fullName(of day: String) -> String { fullDayNames[dayNames.firstIndex(of: day) ?? 0] }
+
     /// The Monday the week starts on.
     var weekStart: Date
     /// The days with learning, as short names ("Mon"), in week order.

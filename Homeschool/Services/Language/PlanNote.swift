@@ -38,7 +38,7 @@ struct PlanNote {
         let fullDay = child.hoursPerDay * 60
         let lighterDays = comingDays.filter { plan.minutes(on: $0) > 0 && Double(plan.minutes(on: $0)) < Double(fullDay) * 0.85 }
         guard let day = lighterDays.min(by: { plan.minutes(on: $0) < plan.minutes(on: $1) }) else { return nil }
-        let dayName = WeeklyPlan.fullDayNames[WeeklyPlan.dayNames.firstIndex(of: day) ?? 0]
+        let dayName = WeeklyPlan.fullName(of: day)
         let usual = Int(profile.capacity(on: day, hoursPerDay: child.hoursPerDay) / 5) * 5
         return "\(dayName) has \(LearningProgress.duration(plan.minutes(on: day))) planned instead of "
             + "\(LearningProgress.duration(fullDay)), because \(name) usually finishes about "
