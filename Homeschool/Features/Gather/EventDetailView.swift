@@ -39,8 +39,14 @@ struct EventDetailView: View {
                     .accessibilityElement(children: .combine)
                     EventDescription(event: current)
                     if current.isHostedByMe {
-                        hostPanel(proxy)
-                        hostQuestionsSection.id("questions")
+                        EventHostPanel(event: current) {
+                            withAnimation { proxy.scrollTo("questions", anchor: .top) }
+                        }
+                        EventHostQuestions(event: current) { questionID in
+                            reportedQuestionID = questionID
+                            showReportQuestion = true
+                        }
+                        .id("questions")
                     }
                     faqSection
                     if !current.isHostedByMe && !myQuestions.isEmpty {
