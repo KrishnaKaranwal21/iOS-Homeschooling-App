@@ -50,3 +50,82 @@ struct TaskSubjectMenu: View {
         .accessibilityLabel("Subject, \(selection)")
     }
 }
+
+// MARK: - TaskFieldRow
+
+/// A title on the left and the current value in a pill on the right.
+struct TaskFieldRow: View {
+    let title: String
+    var subtitle: String?
+    let value: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).scaledFont(15, weight: .medium, maxScale: 1.2)
+                if let subtitle {
+                    Text(subtitle).scaledFont(11, maxScale: 1.2).foregroundStyle(WeekStyle.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 7) {
+                Text(value).scaledFont(14, maxScale: 1.2)
+                Image(systemName: "chevron.down").accessibilityHidden(true).scaledFont(10)
+            }
+            .padding(.horizontal, 11).padding(.vertical, 5)
+            .background(WeekStyle.field, in: Capsule())
+        }
+        .foregroundStyle(Theme.ink)
+        .frame(minHeight: subtitle == nil ? 42 : 52)
+        .contentShape(Rectangle())
+    }
+}
+
+// MARK: - TaskTextRow
+
+/// A row that unfolds a text field. When there is text already, it starts unfolded.
+struct TaskTextRow: View {
+    let title: String
+    let subtitle: String
+    let prompt: String
+    @Binding var text: String
+    @State private var isOpen: Bool
+
+    init(_ title: String, subtitle: String, prompt: String, text: Binding<String>) {
+        self.title = title
+        self.subtitle = subtitle
+        self.prompt = prompt
+        _text = text
+        _isOpen = State(initialValue: !text.wrappedValue.isEmpty)
+    }
+
+    var body: some View {
+        let closedValue = text.isEmpty ? "Add" : "Edit"
+        VStack(spacing: 0) {
+            Button { withAnimation { isOpen.toggle() } } label: {
+                TaskFieldRow(title: title, subtitle: subtitle, value: isOpen ? "Hide" : closedValue)
+            }
+            .buttonStyle(.plain)
+            if isOpen {
+                TextField(prompt, text: $text, axis: .vertical)
+                    .lineLimit(3...6).bodyText().padding(.bottom, 12)
+                    .accessibilityLabel(title)
+            }
+        }
+    }
+}
+
+// MARK: - White cards
+
+extension View {
+    /// The white card around rows of the task form.
+    func taskRowsCard() -> some View {
+        padding(.horizontal, 14)
+            .borderedCard(cornerRadius: 16, border: WeekStyle.border, lineWidth: 0.8)
+    }
+}
+
+/// The line between two rows of a white card.
+struct TaskRowDivider: View {
+    var body: some View { Divider().overlay(WeekStyle.border) }
+}

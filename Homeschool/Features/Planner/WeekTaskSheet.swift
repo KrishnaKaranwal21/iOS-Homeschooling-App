@@ -11,8 +11,7 @@ struct WeekTaskSheet: View {
     /// The task as it was when the form opened.
     private let original: WeekActivity
     @State private var activity: WeekActivity
-    @State private var hasTime: Bool
-    @State private var startTime: Date
+    @State private var startTime: TaskStartTime
 
     /// Nil until the parent switches between the syllabus and their own task.
     @State private var chosenSource: TaskSource?
@@ -20,10 +19,6 @@ struct WeekTaskSheet: View {
     @State private var ownTitle = ""
     @State private var showTopicPicker = false
 
-    @State private var showDate = false
-    @State private var showTime = false
-    @State private var showSteps: Bool
-    @State private var showNotes: Bool
     @State private var openTimeField: TimeField?
     @State private var remindersAreOff = false
 
@@ -43,10 +38,7 @@ struct WeekTaskSheet: View {
         original = activity
         let nineOClock = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: activity.date)!
         _activity = State(initialValue: activity)
-        _hasTime = State(initialValue: activity.time != nil)
-        _startTime = State(initialValue: activity.time ?? nineOClock)
-        _showSteps = State(initialValue: !activity.smallSteps.isEmpty)
-        _showNotes = State(initialValue: !activity.notes.isEmpty)
+        _startTime = State(initialValue: TaskStartTime(date: activity.time ?? nineOClock, isSet: activity.time != nil))
     }
 
     private var title: String { activity.title.trimmed }
@@ -122,12 +114,12 @@ struct WeekTaskSheet: View {
                                     level: state.child.level)
                     }
                     Text("When").sectionTitle().padding(.top, 2)
-                    scheduleCard
+                    TaskScheduleCard(activity: $activity, startTime: $startTime, week: week)
                     HStack(spacing: 10) {
                         timeButton("Learning time", minutes: activity.minutes, detail: "Total activity time", opens: .learning)
                         timeButton("Your help", minutes: activity.helpMinutes, detail: "Part of the \(activity.minutes) min", opens: .help)
                     }
-                    detailsCard
+                    TaskDetailsCard(activity: $activity, startTime: $startTime, remindersAreOff: remindersAreOff)
                 }
                 .padding(.horizontal, 20).padding(.bottom, 12)
             }
@@ -215,50 +207,7 @@ struct WeekTaskSheet: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    // MARK: - When
-
-    private var scheduleCard: some View {
-        VStack(spacing: 0) {
-            Button { withAnimation { showDate.toggle() } } label: {
-                fieldRow("Date", value: activity.date.formatted(.dateTime.day().month(.abbreviated).year()))
-            }
-            .buttonStyle(.plain)
-            if showDate {
-                DatePicker("Activity date", selection: $activity.date, in: week.weekStart...week.weekEnd,
-                           displayedComponents: .date)
-                    .datePickerStyle(.graphical).labelsHidden()
-            }
-            line
-            Menu {
-                Button("Anytime") {
-                    hasTime = false
-                    showTime = false
-                }
-                Button("Choose a time", action: chooseTime)
-            } label: {
-                fieldRow("Time", value: hasTime ? startTime.formatted(date: .omitted, time: .shortened) : "Anytime")
-            }
-            if showTime && hasTime {
-                DatePicker("Start time", selection: $startTime, displayedComponents: .hourAndMinute)
-                    .padding(.vertical, 8)
-            }
-            line
-            Menu {
-                Picker("Repeat", selection: $activity.repeatRule) {
-                    ForEach(ActivityRepeat.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-            } label: {
-                fieldRow("Repeat", value: activity.repeatRule.rawValue)
-            }
-        }
-        .padding(.horizontal, 14)
-        .borderedCard(cornerRadius: 16, border: WeekStyle.border, lineWidth: 0.8)
-    }
-
-    private func chooseTime() {
-        hasTime = true
-        showTime = true
-    }
+    // MARK: - Learning time and help
 
     private func timeButton(_ title: String, minutes: Int, detail: String, opens field: TimeField) -> some View {
         Button { openTimeField = field } label: {
@@ -284,78 +233,6 @@ struct WeekTaskSheet: View {
         .background(Theme.background)
     }
 
-    // MARK: - Reminder, steps and notes
-
-    private var detailsCard: some View {
-        VStack(spacing: 0) {
-            Toggle("Reminder", isOn: $activity.reminder)
-                .scaledFont(15, weight: .medium, maxScale: 1.2)
-                .tint(WeekStyle.purple).padding(.vertical, 8)
-            if remindersAreOff { reminderNote("Enable notifications in Settings to use reminders.") }
-            if activity.reminder {
-                reminderNote("Remind me at the task’s start time.")
-                if !hasTime {
-                    Button("Choose a time for the reminder", action: chooseTime)
-                        .scaledFont(13, weight: .medium, maxScale: 1.2)
-                        .padding(.bottom, 8)
-                }
-            }
-            line
-            textRow("Small steps", subtitle: "Break this activity into smaller steps", prompt: "One small step per line",
-                    text: $activity.smallSteps, isOpen: $showSteps)
-            line
-            textRow("Notes", subtitle: "Materials or links", prompt: "Add materials, links or a note",
-                    text: $activity.notes, isOpen: $showNotes)
-        }
-        .padding(.horizontal, 14)
-        .borderedCard(cornerRadius: 16, border: WeekStyle.border, lineWidth: 0.8)
-    }
-
-    private func reminderNote(_ text: String) -> some View {
-        Text(text).caption().frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 8)
-    }
-
-    /// A row that unfolds a text field.
-    @ViewBuilder
-    private func textRow(_ title: String, subtitle: String, prompt: String, text: Binding<String>, isOpen: Binding<Bool>) -> some View {
-        let closedValue = text.wrappedValue.isEmpty ? "Add" : "Edit"
-        Button { withAnimation { isOpen.wrappedValue.toggle() } } label: {
-            fieldRow(title, subtitle: subtitle, value: isOpen.wrappedValue ? "Hide" : closedValue)
-        }
-        .buttonStyle(.plain)
-        if isOpen.wrappedValue {
-            TextField(prompt, text: text, axis: .vertical)
-                .lineLimit(3...6).bodyText().padding(.bottom, 12)
-                .accessibilityLabel(title)
-        }
-    }
-
-    // MARK: - Parts of the two white cards
-
-    private var line: some View { Divider().overlay(WeekStyle.border) }
-
-    /// A title on the left and the current value in a pill on the right.
-    private func fieldRow(_ title: String, subtitle: String? = nil, value: String) -> some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).scaledFont(15, weight: .medium, maxScale: 1.2)
-                if let subtitle {
-                    Text(subtitle).scaledFont(11, maxScale: 1.2).foregroundStyle(WeekStyle.secondary)
-                }
-            }
-            Spacer(minLength: 0)
-            HStack(spacing: 7) {
-                Text(value).scaledFont(14, maxScale: 1.2)
-                Image(systemName: "chevron.down").accessibilityHidden(true).scaledFont(10)
-            }
-            .padding(.horizontal, 11).padding(.vertical, 5)
-            .background(WeekStyle.field, in: Capsule())
-        }
-        .foregroundStyle(Theme.ink)
-        .frame(minHeight: subtitle == nil ? 42 : 52)
-        .contentShape(Rectangle())
-    }
-
     // MARK: - Save
 
     private var saveFooter: some View {
@@ -368,7 +245,7 @@ struct WeekTaskSheet: View {
                     .background(Theme.buttonFill.opacity(title.isEmpty ? 0.45 : 1), in: Capsule())
             }
             .buttonStyle(.plain)
-            .disabled(title.isEmpty || (activity.reminder && !hasTime))
+            .disabled(title.isEmpty || (activity.reminder && !startTime.isSet))
             Text("Changes save to your weekly plan.")
                 .scaledFont(11, maxScale: 1.2)
                 .foregroundStyle(WeekStyle.secondary)
@@ -380,7 +257,7 @@ struct WeekTaskSheet: View {
 
     private func save() {
         activity.title = title
-        activity.time = hasTime ? startTime : nil
+        activity.time = startTime.isSet ? startTime.date : nil
         // With a new title or subject, a task no longer belongs to the syllabus topic it was planned from.
         let hasPickedTopic = source == .syllabus && activity.syllabusTopicID != nil
         if !hasPickedTopic, activity.title != original.title || activity.subject != original.subject {
