@@ -77,12 +77,14 @@ struct HomeView: View {
                     if isToday, weeklySummary != nil || !insights.isEmpty {
                         VStack(spacing: 10) {
                             if let summary = weeklySummary {
-                                WeeklySummaryCard(summary: summary) {
+                                HomeNoteCard(symbol: "calendar.badge.checkmark", title: summary.title, lines: summary.lines,
+                                             dismissHint: "Hides this week’s summary") {
                                     withAnimation(motion) { state.dismissWeeklySummary(summary) }
                                 }
                             }
                             ForEach(insights.prefix(2)) { insight in
-                                InsightCard(insight: insight) {
+                                HomeNoteCard(symbol: insight.kind.symbol, title: insight.title, lines: [insight.message],
+                                             dismissHint: "Hides this for a week") {
                                     withAnimation(motion) { state.dismissInsight(insight) }
                                 }
                             }

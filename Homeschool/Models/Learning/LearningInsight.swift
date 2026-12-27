@@ -14,6 +14,16 @@ struct LearningInsight: Identifiable, Equatable {
         case hardSubject
         /// Too much of the syllabus is left for the time before the exam (`ExamReadiness`).
         case examTooSoon
+
+        /// SF Symbol for the card on Home.
+        var symbol: String {
+            switch self {
+            case .skippedSubject: "exclamationmark.bubble"
+            case .skippedWeekday, .examTooSoon: "calendar.badge.exclamationmark"
+            case .slowingDown: "tortoise"
+            case .hardSubject: "brain.head.profile"
+            }
+        }
     }
 
     let childID: UUID
