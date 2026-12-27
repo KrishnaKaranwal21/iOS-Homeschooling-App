@@ -1,25 +1,26 @@
 import SwiftUI
 
-/// Second step of login: shows the email the code was sent to and takes the 6-digit code.
+/// The second step of signing in with an email address: the parent types the 6-digit code from the email.
 struct VerifyCodeView: View {
-    /// Accepted for every account only while the app has no Supabase key (`Backend.isConfigured`).
+    /// Accepted for every account, but only while the app has no server (`Backend.isConfigured`).
     static let demoCode = "000000"
-    private static let length = 6
-    private static let resendSeconds = 30
+    private static let codeLength = 6
+    private static let secondsUntilResend = 30
 
     let email: String
     var onBack: () -> Void = {}
     var onVerified: () -> Void = {}
 
     @State private var code = ""
+    @State private var isChecking = false
+    @State private var isVerified = false
     @State private var showError = false
-    @State private var shakes: CGFloat = 0
-    @State private var errorCount = 0
-    @State private var verified = false
-    @State private var checking = false
-    @State private var secondsLeft = VerifyCodeView.resendSeconds
-    @State private var resendToken = 0
-    @FocusState private var focused: Bool
+    /// Counts the wrong codes. Every new one shakes the boxes.
+    @State private var wrongCodes = 0
+    @State private var secondsLeft = Self.secondsUntilResend
+    /// Counts how often the parent asked for a new code. Every new one starts the countdown again.
+    @State private var resends = 0
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -29,30 +30,11 @@ struct VerifyCodeView: View {
                 }
                 .foregroundStyle(Theme.ink)
 
-                VStack(alignment: .leading, spacing: 18) {
-                    Circle()
-                        .fill(Color(hex: 0xFFC8C9))
-                        .frame(width: 56, height: 56)
-                        .overlay(Image(systemName: "envelope")
-                            .scaledFont(24)
-                            .foregroundStyle(Theme.ink))
-                        .accessibilityHidden(true)
-
-                    AuthTitle(
-                        title: "Check your\nemail.",
-                        subtitle: Text("We sent a 6-digit code to \(Text(email).fontWeight(.semibold).foregroundStyle(Theme.ink)).")
-                    )
-                }
-
+                header
                 codeBoxes
-
                 if showError {
-                    Label("That code isn’t right. Try again.", systemImage: "exclamationmark.circle.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.red)
-                        .transition(.opacity)
+                    AuthErrorText("That code isn’t right. Try again.").transition(.opacity)
                 }
-
                 resendRow
             }
             .padding(.horizontal, 20)
@@ -60,72 +42,86 @@ struct VerifyCodeView: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
-        .onAppear { focused = true }
-        .task(id: resendToken) {
-            secondsLeft = Self.resendSeconds
+        .onAppear { isFocused = true }
+        .task(id: resends) {
+            secondsLeft = Self.secondsUntilResend
             while secondsLeft > 0 {
                 try? await Task.sleep(for: .seconds(1))
                 if Task.isCancelled { return }
                 secondsLeft -= 1
             }
         }
-        .sensoryFeedback(.error, trigger: errorCount)
-        .sensoryFeedback(.success, trigger: verified)
+        .sensoryFeedback(.error, trigger: wrongCodes)
+        .sensoryFeedback(.success, trigger: isVerified)
         .animation(.snappy, value: showError)
     }
 
-    // MARK: Code boxes
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Image(systemName: "envelope")
+                .scaledFont(24)
+                .foregroundStyle(Theme.ink)
+                .frame(width: 56, height: 56)
+                .background(Theme.blush, in: .circle)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Check your\nemail.")
+                    .scaledFont(32, weight: .bold, maxScale: 1.15)
+                    .tracking(-1)
+                    .foregroundStyle(Theme.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text("We sent a 6-digit code to \(Text(email).fontWeight(.semibold).foregroundStyle(Theme.ink)).")
+                    .scaledFont(16, maxScale: 1.3)
+                    .foregroundStyle(Theme.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    // MARK: - The code
 
     private var codeBoxes: some View {
         ZStack {
             HStack(spacing: 10) {
-                ForEach(0..<Self.length, id: \.self) { index in
-                    box(at: index)
-                }
+                ForEach(0..<Self.codeLength, id: \.self) { box(at: $0) }
             }
-            .modifier(ShakeEffect(travel: shakes))
+            .modifier(ShakeEffect(shakes: CGFloat(wrongCodes)))
 
-            // Real input: invisible, drives the boxes above and supports the iOS email-code autofill.
+            // The real text field. It can't be seen, but it opens the keyboard and lets iOS fill in the code.
             TextField("", text: $code)
                 .keyboardType(.numberPad)
                 .textContentType(.oneTimeCode)
-                .focused($focused)
+                .focused($isFocused)
                 .foregroundStyle(.clear)
                 .tint(.clear)
                 .opacity(0.02)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .onChange(of: code) { _, newValue in handleChange(newValue) }
+                .onChange(of: code) { codeChanged() }
         }
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Verification code")
         .accessibilityValue(code.isEmpty ? "Empty" : code)
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { focused = true }
+        .accessibilityAction { isFocused = true }
     }
 
     private func box(at index: Int) -> some View {
-        let characters = Array(code)
-        let digit = index < characters.count ? String(characters[index]) : ""
-        let isActive = focused && index == min(characters.count, Self.length - 1)
+        let digits = Array(code)
+        let isFilled = index < digits.count
+        let isActive = isFocused && index == min(digits.count, Self.codeLength - 1)
+        let border = showError ? Color.red.opacity(0.7) : isActive ? Theme.ink : isFilled ? Theme.pinkBorder : Theme.cardBorder
 
-        return Text(digit)
+        return Text(isFilled ? String(digits[index]) : "")
             .scaledFont(26, weight: .semibold)
             .monospacedDigit()
             .foregroundStyle(Theme.ink)
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 60)
+            .frame(maxWidth: .infinity, minHeight: 60)
             .background(Theme.surface, in: .rect(cornerRadius: 16))
-            .roundedStroke(borderColor(active: isActive, filled: !digit.isEmpty), cornerRadius: 16, lineWidth: isActive || showError ? 1.5 : 1)
+            .roundedStroke(border, cornerRadius: 16, lineWidth: isActive || showError ? 1.5 : 1)
     }
 
-    private func borderColor(active: Bool, filled: Bool) -> Color {
-        if showError { return Color.red.opacity(0.7) }
-        if active { return Theme.ink }
-        return filled ? Color(hex: 0xEFB4B4) : Theme.cardBorder
-    }
-
-    // MARK: Resend
+    // MARK: - Asking for a new code
 
     private var resendRow: some View {
         HStack(spacing: 4) {
@@ -141,22 +137,35 @@ struct VerifyCodeView: View {
         .font(.subheadline)
     }
 
-    // MARK: Logic
+    private func resend() {
+        code = ""
+        showError = false
+        resends += 1
+        isFocused = true
+        if Backend.isConfigured {
+            Task { try? await AuthService.sendCode(to: email) }
+        }
+    }
 
-    private func handleChange(_ newValue: String) {
-        let digits = String(newValue.filter(\.isNumber).prefix(Self.length))
-        if digits != newValue { code = digits; return }
+    // MARK: - Checking the code
+
+    private func codeChanged() {
+        let digits = String(code.filter(\.isNumber).prefix(Self.codeLength))
+        guard digits == code else {
+            code = digits   // calls this function again
+            return
+        }
         if !digits.isEmpty { showError = false }
-        if digits.count == Self.length { verify() }
+        if digits.count == Self.codeLength { verify() }
     }
 
     private func verify() {
-        guard !checking else { return }
+        guard !isChecking else { return }
         guard Backend.isConfigured else {
-            code == Self.demoCode ? accept() : reject()
+            if code == Self.demoCode { accept() } else { reject() }
             return
         }
-        checking = true
+        isChecking = true
         Task {
             do {
                 try await AuthService.verify(email: email, code: code)
@@ -164,51 +173,43 @@ struct VerifyCodeView: View {
             } catch {
                 reject()
             }
-            checking = false
-        }
-    }
-
-    private func reject() {
-        showError = true
-        errorCount += 1
-        withAnimation(.linear(duration: 0.4)) { shakes += 1 }
-        Task {
-            try? await Task.sleep(for: .milliseconds(450))
-            code = ""
-            focused = true
+            isChecking = false
         }
     }
 
     private func accept() {
-        focused = false
-        verified = true
+        isFocused = false
+        isVerified = true
         Task {
             try? await Task.sleep(for: .milliseconds(300))
             onVerified()
         }
     }
 
-    private func resend() {
-        code = ""
-        showError = false
-        resendToken += 1
-        focused = true
-        if Backend.isConfigured {
-            Task { try? await AuthService.sendCode(to: email) }
+    private func reject() {
+        showError = true
+        withAnimation(.linear(duration: 0.4)) { wrongCodes += 1 }
+        Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            code = ""
+            isFocused = true
         }
     }
 }
 
-/// Horizontal wobble used when the code is wrong.
+// MARK: - ShakeEffect
+
+/// Moves the boxes left and right twice each time `shakes` goes up by one.
 private struct ShakeEffect: GeometryEffect {
-    var travel: CGFloat
+    var shakes: CGFloat
+
     var animatableData: CGFloat {
-        get { travel }
-        set { travel = newValue }
+        get { shakes }
+        set { shakes = newValue }
     }
 
     func effectValue(size: CGSize) -> ProjectionTransform {
-        ProjectionTransform(CGAffineTransform(translationX: 8 * sin(travel * .pi * 4), y: 0))
+        ProjectionTransform(CGAffineTransform(translationX: 8 * sin(shakes * .pi * 4), y: 0))
     }
 }
 
