@@ -1,30 +1,18 @@
 import SwiftUI
 
-/// The parents the person has connected with.
+/// The parents this family is connected with.
 struct MyConnectionsView: View {
     @Environment(AppState.self) private var state
 
-    private var connectedParents: [Parent] {
-        state.communityParents.filter {
-            state.connectedParents.contains($0.id)
-        }
-    }
-
     var body: some View {
+        let parents = state.communityParents.filter { state.connection(with: $0) == .connected }
         ScrollView {
             LazyVStack(spacing: 16) {
-                if connectedParents.isEmpty {
-                    ContentUnavailableView(
-                        "No Connections Yet",
-                        systemImage: "person.2",
-                        description: Text(
-                            "Your connected families will appear here."
-                        )
-                    )
+                if parents.isEmpty {
+                    ContentUnavailableView("No Connections Yet", systemImage: "person.2",
+                                           description: Text("Your connected families will appear here."))
                 } else {
-                    ForEach(connectedParents) { parent in
-                        ParentCard(parent: parent)
-                    }
+                    ForEach(parents) { ParentCard(parent: $0) }
                 }
             }
             .padding(.horizontal, TabPageLayout.horizontalInset)
