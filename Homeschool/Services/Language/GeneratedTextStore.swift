@@ -1,15 +1,17 @@
 import Foundation
 import Observation
 
-/// Task guides written by the on-device model, kept on this device (once per topic, level, task type and interests).
-/// Views read from here and update when a text arrives.
-@MainActor @Observable final class GeneratedTextStore {
+/// Task guides written by the on-device model. Each is written once and kept on this device. Views read them from here and
+/// update when a new one arrives.
+@MainActor @Observable
+final class GeneratedTextStore {
     private(set) var guides: [String: TopicGuide] = [:]
     private(set) var writing: Set<String> = []
-    /// Keys that failed this launch, so a refusal is not retried on every screen.
+    /// Guides the model couldn't write since the app opened. They aren't tried again on every screen.
     @ObservationIgnored private var failed: Set<String> = []
+    /// Tests turn this off so nothing is written to disk.
     @ObservationIgnored private let persists: Bool
-    /// Swappable for tests.
+    /// Tests swap these two, because they can't use the real model.
     @ObservationIgnored var isModelAvailable: () -> Bool = { TopicGuideGenerator.isAvailable }
     @ObservationIgnored var writeGuide: (TopicGuideRequest) async -> TopicGuide? = { await TopicGuideGenerator.guide(for: $0) }
 
@@ -26,12 +28,12 @@ import Observation
 
     func isWriting(_ request: TopicGuideRequest) -> Bool { writing.contains(request.cacheKey) }
 
-    /// Writes the missing guides one at a time (the model handles one request per session).
+    /// Writes the guides that are missing, one after another.
     func prepare(_ requests: [TopicGuideRequest]) async {
-        var seen: Set<String> = []
-        for request in requests where seen.insert(request.cacheKey).inserted {
+        for request in requests {
             let key = request.cacheKey
-            guard guides[key] == nil, !writing.contains(key), !failed.contains(key), isModelAvailable() else { continue }
+            let isMissing = guides[key] == nil && !writing.contains(key) && !failed.contains(key)
+            guard isMissing, isModelAvailable() else { continue }
             writing.insert(key)
             let guide = await writeGuide(request)
             writing.remove(key)

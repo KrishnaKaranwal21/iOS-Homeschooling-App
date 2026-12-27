@@ -1,8 +1,8 @@
 import Foundation
 
 /// "Why this plan", written by the app from the learner profile and the week, so every fact and number is exact.
-/// It is shown as is: an earlier version let the on-device model reword it, but the model dropped facts, wrote
-/// numbers as words that no check could verify, and guessed the child's pronouns from their name (18 Dec 2026 audit).
+/// The on-device model must not reword it: it dropped facts, wrote numbers as words that no check could verify, and
+/// guessed the child's pronouns from their name.
 struct PlanNote {
     let child: Child
     let plan: WeeklyPlan
