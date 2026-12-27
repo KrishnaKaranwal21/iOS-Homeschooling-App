@@ -1,4 +1,4 @@
-"""Read the app's bundled syllabus, the only source of topic IDs (Homeschool/Resources/NIOSSyllabus.json)."""
+"""Reads the app's bundled syllabus (Homeschool/Resources/NIOSSyllabus.json), the only source of topic IDs."""
 
 import json
 from dataclasses import dataclass
@@ -7,45 +7,38 @@ from pathlib import Path
 
 SYLLABUS_PATH = Path(__file__).resolve().parents[3] / "Homeschool" / "Resources" / "NIOSSyllabus.json"
 
+#: Other names families use for a subject.
+OTHER_NAMES = {"math": "mathematics", "maths": "mathematics", "coding": "computer skills",
+               "art": "art & craft", "art and craft": "art & craft"}
+
 
 @dataclass(frozen=True)
 class Subject:
     level: str
     name: str
-    coverage: str
-    #: Topic IDs the planner may use, in syllabus order. Empty for source-only subjects.
+    #: Topic IDs the planner may use, in syllabus order. Empty when the syllabus only names the source.
     planning_topics: tuple
 
 
 def subject_key(name: str) -> str:
-    """Mirror of LearningProgress.subjectKey in the app."""
+    """One name for each subject, whatever the family calls it. A copy of LearningProgress.subjectKey in the app."""
     key = name.strip().lower()
-    if key in ("math", "maths", "mathematics"):
-        return "mathematics"
-    if key in ("coding", "computer skills"):
-        return "computer skills"
-    if key in ("art", "art & craft", "art and craft"):
-        return "art & craft"
-    return key
+    return OTHER_NAMES.get(key, key)
 
 
 @lru_cache(maxsize=1)
 def subjects() -> tuple:
-    """Every subject in the catalogue. Planning topics follow SyllabusSubject.planningTopics: only verified
-    coverage ("lessons" or "outline"), and optional chapters are left out."""
+    """Every subject of every level."""
     catalogue = json.loads(SYLLABUS_PATH.read_text(encoding="utf-8"))
-    result = []
-    for subject in catalogue["subjects"]:
-        topics = ()
-        if subject["coverage"] in ("lessons", "outline"):
-            topics = tuple(topic["id"] for chapter in subject["chapters"] if chapter.get("isOptional") is not True
-                           for topic in chapter["topics"])
-        result.append(Subject(subject["level"], subject["name"], subject["coverage"], topics))
-    return tuple(result)
+    return tuple(Subject(entry["level"], entry["name"], planning_topics(entry)) for entry in catalogue["subjects"])
 
 
-def levels() -> list:
-    return sorted({subject.level for subject in subjects()})
+def planning_topics(entry: dict) -> tuple:
+    """As SyllabusSubject.planningTopics in the app: only subjects with checked topics, without optional chapters."""
+    if entry["coverage"] not in ("lessons", "outline"):
+        return ()
+    return tuple(topic["id"] for chapter in entry["chapters"] if not chapter.get("isOptional")
+                 for topic in chapter["topics"])
 
 
 def subjects_for(level: str) -> list:
