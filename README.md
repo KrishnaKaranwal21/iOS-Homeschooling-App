@@ -40,6 +40,7 @@ LearnookWidgets/    Home Screen and Lock Screen widgets, one folder per widget
 HomeschoolTests/    Unit tests; run with the Homeschool scheme's Test action
 MLBackend/          Offline Python training for the adaptive planner (see MLBackend/README.md)
 supabase/           The server: database, push function and sample data (see supabase/README.md)
+StoreKit/           Test prices for the cloud backup, so a purchase can be tried from Xcode
 Docs/               Design notes and syllabus sources
 ```
 
