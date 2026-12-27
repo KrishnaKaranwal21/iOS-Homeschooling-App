@@ -69,8 +69,6 @@ struct WeeklyPlan: Codable, Equatable {
         activities(on: day).totalMinutes
     }
 
-    var plannedMinutes: Int { activities.totalMinutes }
-
     /// What was learned on a day, for the card shown when the day's work is done.
     func learningSummary(on day: String, childName: String) -> DayLearningSummary {
         let completed = completedActivities(on: day)
