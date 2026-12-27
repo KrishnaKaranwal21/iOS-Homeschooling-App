@@ -42,7 +42,7 @@ struct SettingsTab: View {
             }
         }
         .task {
-            notificationStatus = await ExamReminders.authorizationStatus()
+            notificationStatus = await AppNotifications.authorizationStatus()
             state.syncGatheringReminders()
         }
         .confirmationDialog("Add another account?", isPresented: $confirmAddAccount, titleVisibility: .visible) {
@@ -82,8 +82,8 @@ struct SettingsTab: View {
                 case .notDetermined:
                     Button {
                         Task {
-                            _ = await ExamReminders.requestAuthorization()
-                            notificationStatus = await ExamReminders.authorizationStatus()
+                            await AppNotifications.requestAuthorization()
+                            notificationStatus = await AppNotifications.authorizationStatus()
                             state.syncGatheringReminders()
                         }
                     } label: {

@@ -49,7 +49,7 @@ extension AppState {
     func saveWeek(_ plan: WeeklyPlan, for childID: Child.ID, cause: PlanChangeCause = .family) {
         storeWeek(plan, key: childID.uuidString, for: childID, cause: cause)
         if let child = findChild(childID) {
-            Task { await WeekReminders.sync(plan: plan, child: child) }
+            WeekReminders.sync(plan: plan, child: child)
         }
     }
 

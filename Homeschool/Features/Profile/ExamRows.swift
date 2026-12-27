@@ -69,7 +69,7 @@ struct ExamRows: View {
             examDateRow
         }
         .tint(Theme.tabSelected)
-        .task { notificationStatus = await ExamReminders.authorizationStatus() }
+        .task { notificationStatus = await AppNotifications.authorizationStatus() }
     }
 
     // MARK: Exam date
@@ -120,8 +120,8 @@ struct ExamRows: View {
             return
         }
         Task {
-            let granted = await ExamReminders.requestAuthorization()
-            notificationStatus = await ExamReminders.authorizationStatus()
+            let granted = await AppNotifications.requestAuthorization()
+            notificationStatus = await AppNotifications.authorizationStatus()
             update { $0.examRemindersOn = granted }
         }
     }

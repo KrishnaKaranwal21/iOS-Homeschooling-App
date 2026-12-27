@@ -16,7 +16,6 @@ final class AppState {
     let eventLocations = EventLocationStore()
     let chats = ChatStore()
     let preferences = AppPreferences()
-    let gatheringReminders = GatheringReminders()
     /// What happened to each child's tasks. The planner learns from it (see `saveWeek`).
     let learningEvents = LearningEventLog()
     /// The optional paid cloud backup of learning data (Settings → Privacy → Cloud backup).

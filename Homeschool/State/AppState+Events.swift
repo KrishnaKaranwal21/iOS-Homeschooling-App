@@ -121,7 +121,7 @@ extension AppState {
 
     /// Schedules reminders again for the events the family booked or saved.
     func syncGatheringReminders() {
-        gatheringReminders.sync(events: events.filter { $0.isRegistered || isBookmarked($0) },
+        GatheringReminders.sync(events: events.filter { $0.isRegistered || isBookmarked($0) },
                                 enabled: preferences.notifyGatherings && stage == .main)
     }
 }

@@ -154,7 +154,7 @@ struct WeekTaskSheet: View {
         .onChange(of: activity.reminder) { _, enabled in
             guard enabled else { return }
             Task { @MainActor in
-                let allowed = await ExamReminders.requestAuthorization()
+                let allowed = await AppNotifications.requestAuthorization()
                 reminderUnavailable = !allowed
                 if !allowed { activity.reminder = false }
             }
