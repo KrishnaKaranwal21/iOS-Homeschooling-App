@@ -14,6 +14,12 @@ extension View {
             .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(border, lineWidth: lineWidth))
     }
 
+    /// White card with a thin lilac line around it, used on the Profile and Gather pages.
+    func lilacCard(_ fill: Color = Theme.surface, cornerRadius: CGFloat = 26) -> some View {
+        background(fill, in: .rect(cornerRadius: cornerRadius))
+            .roundedStroke(Theme.lilacBorder, cornerRadius: cornerRadius)
+    }
+
     /// White rounded box with a hairline border, used for form fields on the Gather screens.
     func gatherField(minHeight: CGFloat = 52) -> some View {
         padding(.horizontal, 16)

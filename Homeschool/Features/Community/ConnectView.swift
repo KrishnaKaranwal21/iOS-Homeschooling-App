@@ -30,9 +30,7 @@ struct ConnectView: View {
             VStack(spacing: 18) {
                 if isPreview { previewBanner }
 
-                ProfileHero(initial: String(parent.name.prefix(1)).uppercased(),
-                            title: parent.name,
-                            chips: heroChips)
+                ProfileHero(name: parent.name, chips: heroChips)
 
                 ProfileCard(symbol: "text.quote", title: "A little about us") {
                     Text(introText)
