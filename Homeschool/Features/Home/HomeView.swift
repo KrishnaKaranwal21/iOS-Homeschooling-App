@@ -148,7 +148,9 @@ struct HomeView: View {
                             removal: .opacity.combined(with: .move(edge: .trailing)).combined(with: .scale(scale: 0.96))))
                         .task(id: leavingTasks.contains(task.id)) { await finishLeaving(task) }
                 }
-                if !completed.isEmpty { completedSection(completed) }
+                if !completed.isEmpty {
+                    HomeCompletedTasks(tasks: completed, motion: motion, isOpen: $showCompleted) { row(for: $0) }
+                }
             } else if let startsLater, child.isBeforeStart(selectedDate) {
                 emptyNote("Learning starts \(startsLater.formatted(.dateTime.weekday(.wide).day().month(.wide))). Nothing to do before then.")
             } else if !isDayOff {   // for a day off, the heading already says "Day off · rest well"
@@ -169,32 +171,6 @@ struct HomeView: View {
             .bodyText().foregroundStyle(Theme.secondary)
             .padding(20).frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.purpleSurface, in: .rect(cornerRadius: 22))
-    }
-
-    @ViewBuilder
-    private func completedSection(_ completed: [HomeLearningTask]) -> some View {
-        Button {
-            withAnimation(motion) { showCompleted.toggle() }
-        } label: {
-            HStack {
-                Image(systemName: "checkmark.circle.fill")
-                Text("Completed · \(completed.count)").cardTitle()
-                Spacer()
-                Image(systemName: "chevron.down").accessibilityHidden(true)
-                    .rotationEffect(.degrees(showCompleted ? 180 : 0))
-            }
-            .foregroundStyle(Theme.secondary).frame(minHeight: 44)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("home.completed")
-        .accessibilityValue(showCompleted ? "Expanded" : "Collapsed")
-        if showCompleted {
-            ForEach(completed) { task in
-                row(for: task)
-                    .opacity(0.75)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-        }
     }
 
     // MARK: - Task page and notices
