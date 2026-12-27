@@ -17,13 +17,9 @@ final class CloudBackupStore {
     var message: String?
 
     /// When this phone last finished a backup.
-    var lastBackup: Date? {
-        get { access(keyPath: \.lastBackup); return UserDefaults.standard.object(forKey: Self.lastBackupKey) as? Date }
-        set {
-            withMutation(keyPath: \.lastBackup) { UserDefaults.standard.set(newValue, forKey: Self.lastBackupKey) }
-        }
+    var lastBackup = UserDefaults.standard.object(forKey: "cloudBackup.lastBackup") as? Date {
+        didSet { UserDefaults.standard.set(lastBackup, forKey: "cloudBackup.lastBackup") }
     }
-    static let lastBackupKey = "cloudBackup.lastBackup"
 
     @ObservationIgnored private var updates: Task<Void, Never>?
 
@@ -53,15 +49,15 @@ final class CloudBackupStore {
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result, Self.productIDs.contains(transaction.productID),
                   transaction.revocationDate == nil else { continue }
-            if transaction.expirationDate.map({ $0 > .now }) ?? true { active = transaction }
+            if (transaction.expirationDate ?? .distantFuture) > .now { active = transaction }
         }
         guard let active else { status = .notSubscribed; return }
         status = .subscribed(renews: active.expirationDate, productID: active.productID)
         await Self.recordOnServer(active)
     }
 
-    /// Test purchases (Xcode, sandbox) are recorded directly; App Store purchases will be checked by a server
-    /// function with Apple before backups are allowed (not written yet).
+    /// Records a test purchase (Xcode or sandbox) on the server.
+    // TODO: App Store purchases need a server function that checks them with Apple before it allows backups.
     private static func recordOnServer(_ transaction: Transaction) async {
         guard transaction.environment != .production, let client = Backend.client,
               AuthService.currentUserID != nil else { return }

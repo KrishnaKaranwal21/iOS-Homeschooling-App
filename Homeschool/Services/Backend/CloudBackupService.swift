@@ -55,20 +55,26 @@ enum CloudBackupService {
     static func backUp(children: [Child], plans: [String: WeeklyPlan], events: (UUID) -> [LearningEvent]) async throws {
         guard let client = Backend.client, let me = AuthService.currentUserID else { throw Failure.notSignedIn }
         guard await isSubscribed() else { throw Failure.notSubscribed }
-        let real = children.filter { !$0.name.isBlank }
+        // A child without a name is one the family is still setting up.
+        let family = children.filter { !$0.name.isBlank }
         try await client.from("cloud_children")
-            .upsert(real.map { ChildRow(id: $0.id, ownerID: me, record: $0) }).execute()
-        let planRows = real.compactMap { child in
-            plans[child.id.uuidString].map { PlanRow(childID: child.id, ownerID: me, weekStart: $0.weekStart.dayKey(), record: $0) }
+            .upsert(family.map { ChildRow(id: $0.id, ownerID: me, record: $0) }).execute()
+
+        let planRows = family.compactMap { child in
+            plans[child.id.uuidString].map { plan in
+                PlanRow(childID: child.id, ownerID: me, weekStart: plan.weekStart.dayKey(), record: plan)
+            }
         }
         if !planRows.isEmpty { try await client.from("cloud_week_plans").upsert(planRows).execute() }
-        for child in real {
-            let rows = events(child.id).map { EventRow(id: $0.id, childID: child.id, ownerID: me,
-                                                       occurredAt: $0.occurredAt, record: $0) }
-            // The log only grows, so rows already in the cloud are skipped.
+
+        for child in family {
+            let rows = events(child.id).map { event in
+                EventRow(id: event.id, childID: child.id, ownerID: me, occurredAt: event.occurredAt, record: event)
+            }
+            // The log only grows, so rows already in the cloud are skipped. 500 at a time keeps each upload small.
             for start in stride(from: 0, to: rows.count, by: 500) {
-                try await client.from("cloud_learning_events")
-                    .upsert(Array(rows[start..<min(start + 500, rows.count)]), ignoreDuplicates: true).execute()
+                let part = Array(rows[start..<min(start + 500, rows.count)])
+                try await client.from("cloud_learning_events").upsert(part, ignoreDuplicates: true).execute()
             }
         }
     }
