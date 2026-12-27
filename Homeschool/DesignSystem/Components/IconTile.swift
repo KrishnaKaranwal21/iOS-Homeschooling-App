@@ -21,6 +21,21 @@ struct IconTile: View {
     }
 }
 
+// MARK: - RoundIcon
+
+/// A symbol in a lavender circle, such as the one in front of "New group". Its size is set with `scaledFont`.
+struct RoundIcon: View {
+    let symbol: String
+    var size: CGFloat = 48
+
+    var body: some View {
+        Image(systemName: symbol)
+            .foregroundStyle(Theme.ink)
+            .frame(width: size, height: size)
+            .background(Circle().fill(Theme.lavender))
+    }
+}
+
 // MARK: - ProfileInitial
 
 /// The first letter of a person's name in a coloured circle. Unlike `AvatarView`, the letter grows with the text size.

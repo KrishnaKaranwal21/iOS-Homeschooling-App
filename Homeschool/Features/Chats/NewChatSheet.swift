@@ -65,7 +65,7 @@ struct NewChatSheet: View {
 
     private func actionRow(_ title: String, symbol: String) -> some View {
         HStack(spacing: 14) {
-            RoundRowIcon(symbol: symbol).scaledFont(18, weight: .semibold)
+            RoundIcon(symbol: symbol).scaledFont(18, weight: .semibold)
             Text(title).rowTitle()
         }
         .padding(.vertical, 2)

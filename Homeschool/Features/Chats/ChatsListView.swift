@@ -175,7 +175,7 @@ struct ChatsListView: View {
         if count > 0 {
             Button(action: openLockedChats) {
                 HStack(spacing: 14) {
-                    RoundRowIcon(symbol: "lock.fill")
+                    RoundIcon(symbol: "lock.fill")
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Locked chats")
                             .scaledFont(17, weight: .semibold, maxScale: 1.25)

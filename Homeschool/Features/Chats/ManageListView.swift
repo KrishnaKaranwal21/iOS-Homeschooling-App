@@ -78,7 +78,7 @@ struct ManageListView: View {
     private var addButton: some View {
         Button { showAddChats = true } label: {
             HStack(spacing: 14) {
-                RoundRowIcon(symbol: "plus").scaledFont(20, weight: .semibold)
+                RoundIcon(symbol: "plus").scaledFont(20, weight: .semibold)
                 name("Add people or groups")
             }
             .contentShape(.rect)

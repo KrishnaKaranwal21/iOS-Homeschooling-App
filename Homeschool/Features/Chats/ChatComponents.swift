@@ -69,20 +69,6 @@ struct SelectionCircle: View {
     }
 }
 
-// MARK: - RoundRowIcon
-
-/// A symbol in a lavender circle, at the start of a row such as "New group" or "Locked chats".
-struct RoundRowIcon: View {
-    let symbol: String
-
-    var body: some View {
-        Image(systemName: symbol)
-            .foregroundStyle(Theme.ink)
-            .frame(width: 48, height: 48)
-            .background(Circle().fill(Theme.lavender))
-    }
-}
-
 // MARK: - ChatToastView
 
 /// The dark bar at the bottom of the chat list, like "List was created", with an optional button.

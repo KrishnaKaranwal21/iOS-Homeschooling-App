@@ -16,10 +16,7 @@ struct ChildrenPage: View {
     private var addButton: some View {
         Button { showAddChild = true } label: {
             HStack(spacing: 10) {
-                Image(systemName: "plus")
-                    .scaledFont(16, weight: .semibold)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(Theme.lavender))
+                RoundIcon(symbol: "plus", size: 36).scaledFont(16, weight: .semibold)
                 Text("Add a child")
                     .scaledFont(17, weight: .semibold, maxScale: 1.25)
             }
