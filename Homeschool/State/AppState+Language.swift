@@ -21,7 +21,7 @@ extension AppState {
 
     /// Writes guides ahead for the next pending syllabus tasks, so task pages open with them ready.
     func prepareTopicGuides(for childID: Child.ID, today: Date = .now, limit: Int = 8) {
-        guard let child = children.first(where: { $0.id == childID }), let plan = weeklyPlans[childID.uuidString] else { return }
+        guard let child = findChild(childID), let plan = currentWeek(for: childID) else { return }
         let start = Calendar.current.startOfDay(for: today)
         let requests = plan.activities
             .filter { !$0.isDone && $0.date >= start }
@@ -32,8 +32,8 @@ extension AppState {
 
     /// "Why this plan" for the coming days, once Smart planning has learned enough about the child.
     func planNote(for childID: Child.ID, today: Date = .now) -> String? {
-        guard usesAdaptivePlanning(childID), let child = children.first(where: { $0.id == childID }),
-              let plan = weeklyPlans[childID.uuidString] else { return nil }
+        guard usesAdaptivePlanning(childID), let child = findChild(childID),
+              let plan = currentWeek(for: childID) else { return nil }
         let profile = learnerProfile(for: childID, today: today)
         var note = PlanNote(child: child, plan: plan, profile: profile, today: today)
         if let predictor = LearnerPredictor.shared {

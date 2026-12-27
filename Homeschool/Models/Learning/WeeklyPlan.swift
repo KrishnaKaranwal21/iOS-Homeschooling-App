@@ -33,6 +33,12 @@ struct WeeklyPlan: Codable, Equatable {
         Self.dayNames[Calendar.current.mondayBasedWeekday(of: date)]
     }
 
+    /// Whether the adaptive planner has already re-planned this week on that day.
+    func wasReplanned(on date: Date) -> Bool {
+        guard let replannedOn else { return false }
+        return Calendar.current.isDate(replannedOn, inSameDayAs: date)
+    }
+
     // MARK: - Reading a day
 
     /// The day's tasks. Those with a set time come first, in time order.

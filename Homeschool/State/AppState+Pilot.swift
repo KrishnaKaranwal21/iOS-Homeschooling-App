@@ -13,12 +13,10 @@ extension AppState {
     func joinPilot(today: Date = .now) {
         pilot.join(childIDs: children.map(\.id), on: today)
         for child in children {
-            let key = child.id.uuidString
-            if pilot.enrollment?.member(for: child.id)?.arm == .rules, let week = weeklyPlans[key] {
-                let completed = Set(learningPlans(for: child.id).flatMap(\.activities).filter(\.isDone)
-                    .compactMap(\.syllabusTopicID))
-                saveWeek(week.reconciled(with: child, completedTopicIDs: completed, engine: RuleBasedPlanEngine()),
-                         for: child.id, cause: .planner)
+            if pilot.enrollment?.member(for: child.id)?.arm == .rules, let week = currentWeek(for: child.id) {
+                let usualPlan = week.reconciled(with: child, completedTopicIDs: completedTopicIDs(for: child.id),
+                                                engine: RuleBasedPlanEngine())
+                saveWeek(usualPlan, for: child.id, cause: .planner)
             }
             prepareHomeWeek(for: child.id, today: today)
         }

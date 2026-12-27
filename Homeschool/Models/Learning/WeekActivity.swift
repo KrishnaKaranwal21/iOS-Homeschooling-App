@@ -69,6 +69,11 @@ struct WeekActivity: Identifiable, Codable, Equatable {
             || (isSyllabusGenerated == nil && TaskIdeas.isUnlinkedTopicTitle(title, subject: subject))
     }
 
+    /// Whether this task is about the given syllabus topic.
+    func isAbout(_ topic: SyllabusTopic, in subject: SyllabusSubject) -> Bool {
+        syllabusTopicID == topic.id && NIOSSyllabus.subjectKey(self.subject) == NIOSSyllabus.subjectKey(subject.name)
+    }
+
     mutating func setCompleted(_ completed: Bool, at date: Date = .now) {
         if completed && !isDone { completedAt = date }
         if !completed {
