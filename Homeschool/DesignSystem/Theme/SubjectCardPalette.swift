@@ -12,6 +12,9 @@ struct SubjectCardPalette {
         SubjectCardPalette(paper: Color(hex: 0xFFF1CE), ink: Color(hex: 0x88621E))
     ]
 
+    /// The palette for the subject at `index` in a list. The colours start again after the last one.
+    static func at(_ index: Int) -> SubjectCardPalette { all[index % all.count] }
+
     /// One symbol per subject, so a card or pill is recognisable before its name is read.
     static func symbol(for subject: String) -> String {
         let key = LearningProgress.subjectKey(subject)

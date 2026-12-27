@@ -7,6 +7,13 @@ extension View {
             .roundedStroke(Theme.cardBorder, cornerRadius: Theme.insetRadius)
     }
 
+    /// A filled card with round corners and a thin line just inside its edge.
+    func borderedCard(_ fill: Color = Theme.surface, cornerRadius: CGFloat = 24, border: Color = Theme.cardBorder,
+                      lineWidth: CGFloat = 1) -> some View {
+        background(fill, in: .rect(cornerRadius: cornerRadius))
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(border, lineWidth: lineWidth))
+    }
+
     /// White rounded box with a hairline border, used for form fields on the Gather screens.
     func gatherField(minHeight: CGFloat = 52) -> some View {
         padding(.horizontal, 16)
@@ -14,6 +21,27 @@ extension View {
             .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
             .background(Theme.surface, in: .rect(cornerRadius: 16))
             .roundedStroke(Theme.cardBorder, cornerRadius: 16)
+    }
+
+    /// White sheet with large round corners at the top, which fades out at the bottom of the page.
+    func fadingSheet() -> some View {
+        background {
+            UnevenRoundedRectangle(topLeadingRadius: 38, topTrailingRadius: 38)
+                .fill(Theme.surface)
+                .mask {
+                    VStack(spacing: 0) {
+                        Color.black
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 72)
+                    }
+                }
+        }
+    }
+
+    /// The look of a full-height sheet: a grab bar and round corners.
+    func largeSheet() -> some View {
+        presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(28)
     }
 
     /// Draws a rounded border on top of the view. Pass `Color.clear` to hide it without moving anything.

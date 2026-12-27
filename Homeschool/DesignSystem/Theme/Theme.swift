@@ -34,6 +34,8 @@ enum Theme {
     static let secondary   = Color(hex: 0x6E6E78)
     static let systemGray  = Color(hex: 0x8E8E93)
     static let warmText    = Color(hex: 0x9C4A4B)
+    /// Green text for completed tasks and topics.
+    static let doneText    = Color(hex: 0x386553)
 
     // MARK: Brand colours
 

@@ -20,6 +20,17 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
+/// Presses a card in slightly while it is touched, unless Reduce Motion is on.
+struct CardPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
 extension ButtonStyle where Self == PrimaryButtonStyle {
     static var primaryHomeschool: PrimaryButtonStyle { PrimaryButtonStyle() }
 
