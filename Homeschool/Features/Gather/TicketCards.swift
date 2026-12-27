@@ -107,69 +107,6 @@ struct TicketCard: View {
     }
 }
 
-// MARK: - OutingCard
-
-/// A compact event card with a cover image, used in lists of outings.
-struct OutingCard: View {
-    let event: Event
-    var coverHeight: CGFloat = 146
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            EventCover(event: event)
-                .frame(height: coverHeight)
-                .clipShape(.rect(cornerRadius: 20))
-                .overlay(alignment: .topTrailing) {
-                    if event.isHostedByMe {
-                        Label(event.unansweredCount > 0 ? "Hosting · \(event.unansweredCount) new" : "Hosting",
-                              systemImage: "star.fill")
-                            .scaledFont(13, weight: .semibold, maxScale: 1.2)
-                            .foregroundStyle(Theme.ink)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Capsule().fill(Theme.pink))
-                            .padding(8)
-                    } else if event.isRegistered {
-                        Label("Registered", systemImage: "checkmark.circle.fill")
-                            .scaledFont(13, weight: .semibold, maxScale: 1.2)
-                            .foregroundStyle(Theme.ink)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Capsule().fill(Theme.lavender))
-                            .padding(8)
-                    }
-                }
-                .overlay(alignment: .topLeading) {
-                    Label(event.normalizedCategory, systemImage: event.symbol)
-                        .scaledFont(13, weight: .medium, maxScale: 1.2)
-                        .foregroundStyle(Theme.ink)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(Theme.surface))
-                        .padding(8)
-                }
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text(event.title)
-                    .scaledFont(17, weight: .bold, maxScale: 1.2)
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(1)
-                GatherInfoRow(icon: "calendar", text: event.shortDateText)
-                GatherInfoRow(icon: "person.2.fill", text: event.ages)
-                if coverHeight > 146 {
-                    GatherInfoRow(icon: "mappin.and.ellipse",
-                                  text: event.mode == .online ? "Online" : event.locality)
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 12)
-        }
-        .padding(6)
-        .background(Theme.surface, in: .rect(cornerRadius: 26))
-        .roundedStroke(Theme.lilacBorder, cornerRadius: 26, lineWidth: 1)
-    }
-}
-
 // MARK: - BookingTicketCard
 
 /// The ticket body of `BookingTicketView`: event details, booking reference and QR code.
