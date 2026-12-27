@@ -50,8 +50,7 @@ struct TaskFeedbackPrompt: View {
             }
         }
         .padding(16)
-        .background(Theme.surface, in: .rect(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.cardBorder, lineWidth: 1))
+        .borderedCard()
         .shadow(color: Theme.ink.opacity(0.08), radius: 12, y: 4)
         .transition(.move(edge: .bottom).combined(with: .opacity))
         .accessibilityElement(children: .contain)
