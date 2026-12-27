@@ -84,9 +84,8 @@ struct SubjectLearningProgress: Identifiable {
 
 // MARK: - DayLearningProgress
 
-/// One day's tasks, split into done and still to do.
+/// Tasks of one day, or of a longer period, split into done and still to do.
 struct DayLearningProgress {
-    let date: Date
     let activities: [WeekActivity]
 
     var completed: [WeekActivity] { activities.filter(\.isDone) }

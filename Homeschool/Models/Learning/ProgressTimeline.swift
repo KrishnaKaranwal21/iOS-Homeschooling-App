@@ -4,17 +4,14 @@ import Foundation
 
 /// The period chosen on the Progress page.
 enum ProgressRange: String, Identifiable, CaseIterable {
-    case day = "Day", week = "Week", month = "Month"
+    case week = "Week", month = "Month"
     var id: String { rawValue }
-    /// "day", "week" or "month", for the middle of a sentence.
+    /// "week" or "month", for the middle of a sentence.
     var name: String { rawValue.lowercased() }
 
-    /// The day, the week (from Monday) or the month that `date` is in. It ends at the first moment after it.
+    /// The week (from Monday) or the month that `date` is in. It ends at the first moment after it.
     func interval(around date: Date, calendar: Calendar) -> DateInterval {
         switch self {
-        case .day:
-            let start = calendar.startOfDay(for: date)
-            return DateInterval(start: start, end: calendar.adding(days: 1, to: start))
         case .week:
             let monday = calendar.startOfLearningWeek(for: date)
             return DateInterval(start: monday, end: calendar.adding(days: 7, to: monday))
@@ -26,7 +23,7 @@ enum ProgressRange: String, Identifiable, CaseIterable {
 
 // MARK: - ProgressTimeline
 
-/// A child's tasks in one day, week or month, taken from the current and the past weeks, and the bars of the chart.
+/// A child's tasks in one week or month, taken from the current and the past weeks, and the bars of the chart.
 struct ProgressTimeline {
     let interval: DateInterval
     let buckets: [ProgressChartBucket]
@@ -49,11 +46,7 @@ struct ProgressTimeline {
         self.interval = interval
         activities = planned
         creditedActivities = credited
-        if range == .day {
-            buckets = Self.taskBuckets(on: interval.start, planned: planned, credited: credited)
-        } else {
-            buckets = Self.dayBuckets(in: interval, range: range, planned: planned, credited: credited, calendar: calendar)
-        }
+        buckets = Self.buckets(in: interval, range: range, planned: planned, credited: credited, calendar: calendar)
     }
 
     var plannedMinutes: Int { activities.totalMinutes }
@@ -69,21 +62,9 @@ struct ProgressTimeline {
         return weeks.flatMap(\.activities).filter { seenTasks.insert($0.id).inserted }
     }
 
-    /// The chart for one day: a bar for each task.
-    private static func taskBuckets(on date: Date, planned: [WeekActivity], credited: [WeekActivity]) -> [ProgressChartBucket] {
-        let plannedIDs = Set(planned.map(\.id))
-        let creditedIDs = Set(credited.map(\.id))
-        let tasks = planned + credited.filter { !plannedIDs.contains($0.id) }
-        return tasks.enumerated().map { index, task in
-            ProgressChartBucket(id: task.id.uuidString, date: date, label: "\(index + 1)", title: task.title,
-                                activities: plannedIDs.contains(task.id) ? [task] : [],
-                                creditedActivities: creditedIDs.contains(task.id) ? [task] : [])
-        }
-    }
-
-    /// The chart for a week or a month: a bar for each day.
-    private static func dayBuckets(in interval: DateInterval, range: ProgressRange, planned: [WeekActivity],
-                                   credited: [WeekActivity], calendar: Calendar) -> [ProgressChartBucket] {
+    /// A bar for each day.
+    private static func buckets(in interval: DateInterval, range: ProgressRange, planned: [WeekActivity],
+                                credited: [WeekActivity], calendar: Calendar) -> [ProgressChartBucket] {
         let dayCount = calendar.wholeDays(from: interval.start, to: interval.end)
         return (0..<dayCount).map { offset in
             let date = calendar.adding(days: offset, to: interval.start)
@@ -101,7 +82,7 @@ struct ProgressTimeline {
 
 // MARK: - ProgressChartBucket
 
-/// One bar of the progress chart: a task on the day chart, a day on the week and month charts.
+/// One bar of the progress chart: a day of the week or month.
 struct ProgressChartBucket: Identifiable {
     let id: String
     let date: Date

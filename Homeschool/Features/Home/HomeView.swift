@@ -43,7 +43,7 @@ struct HomeView: View {
         LearningProgress(plan: plan, selectedSubjects: child.subjectNames).homeTasks(on: selectedDate)
     }
     private var progress: DayLearningProgress {
-        DayLearningProgress(date: selectedDate, activities: tasks.map(\.activity))
+        DayLearningProgress(activities: tasks.map(\.activity))
     }
     /// The day learning starts, while it is still ahead.
     private var startsLater: Date? { child.isBeforeStart(today) ? child.startDate : nil }
