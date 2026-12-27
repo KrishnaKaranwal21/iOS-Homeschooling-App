@@ -71,9 +71,7 @@ struct EventDetailView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) { attendanceBar(proxy) }
             .navigationBarBackButtonHidden(true)
             .toolbarVisibility(.hidden, for: .navigationBar)
-            .toolbarVisibility(.hidden, for: .tabBar)
-            .onAppear { state.tabBarHideCount += 1 }
-            .onDisappear { state.tabBarHideCount = max(0, state.tabBarHideCount - 1) }
+            .hidesTabBar()
             .fullScreenCover(isPresented: $showConfirmation) { GatherConfirmationSheet(event: current) }
             .sheet(isPresented: $showContactHost) { ContactHostSheet(event: current) }
             .sheet(isPresented: $showReport, onDismiss: {

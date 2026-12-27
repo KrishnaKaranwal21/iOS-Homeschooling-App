@@ -47,13 +47,7 @@ struct ChatInfoView: View {
         }
         .background(Theme.background)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
-        .onAppear {
-            state.tabBarHideCount += 1
-        }
-        .onDisappear {
-            state.tabBarHideCount = max(0, state.tabBarHideCount - 1)
-        }
+        .hidesTabBar()
         .onChange(of: thread == nil) { _, isGone in
             if isGone {
                 dismiss()
@@ -190,17 +184,7 @@ struct ChatInfoView: View {
     /// It opens inside this stack, so Back returns to this page.
     private func profileTile(_ parent: Parent) -> some View {
         NavigationLink {
-            ConnectView(parent: parent, hidesConnectBar: true)
-                .toolbar(.hidden, for: .tabBar)
-                .onAppear {
-                    state.tabBarHideCount += 1
-                }
-                .onDisappear {
-                    state.tabBarHideCount = max(
-                        0,
-                        state.tabBarHideCount - 1
-                    )
-                }
+            ConnectView(parent: parent, hidesConnectBar: true).hidesTabBar()
         } label: {
             tileLabel(icon: "person.crop.circle", title: "Profile")
         }

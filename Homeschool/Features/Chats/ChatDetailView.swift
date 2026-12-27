@@ -45,9 +45,7 @@ struct ChatDetailView: View {
             }
         }
         .background(Theme.background)
-        .toolbar(.hidden, for: .tabBar)
-        .onAppear { state.tabBarHideCount += 1 }
-        .onDisappear { state.tabBarHideCount = max(0, state.tabBarHideCount - 1) }
+        .hidesTabBar()
         .onChange(of: thread == nil) { _, isGone in
             if isGone { dismiss() }
         }
