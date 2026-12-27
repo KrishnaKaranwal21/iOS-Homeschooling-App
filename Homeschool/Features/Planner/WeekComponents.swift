@@ -28,15 +28,6 @@ struct ActivityRemovalNotice: View {
     }
 }
 
-// MARK: - View extensions
-
-extension View {
-    func weekFormCard() -> some View {
-        background(Theme.surface, in: .rect(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WeekStyle.border, lineWidth: 0.8))
-    }
-}
-
 // MARK: - DayOffNotice
 
 /// Shown after "Take today off", with a way to undo it.

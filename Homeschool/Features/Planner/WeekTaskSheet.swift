@@ -1,88 +1,93 @@
 import SwiftUI
 
+/// The form that adds a task to the week or edits one. A new task can take its topic from the child's syllabus.
 struct WeekTaskSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var state
     let week: WeeklyPlan
     let isEditing: Bool
-    private let originalActivity: WeekActivity
     let onSave: (WeekActivity) -> Void
+
+    /// The task as it was when the form opened.
+    private let original: WeekActivity
     @State private var activity: WeekActivity
     @State private var hasTime: Bool
-    @State private var chosenTime: Date
-    @State private var reminderUnavailable = false
+    @State private var startTime: Date
+
+    /// Nil until the parent switches between the syllabus and their own task.
+    @State private var chosenSource: TaskSource?
+    /// The parent's own title, kept while they look at the syllabus.
+    @State private var ownTitle = ""
+    @State private var showTopicPicker = false
+
     @State private var showDate = false
     @State private var showTime = false
-    @State private var showSteps = false
-    @State private var showNotes = false
-    @State private var durationEditor: DurationField?
-    @State private var source: TaskSource?
-    @State private var showTopicPicker = false
-    @State private var manualDraft = ""
+    @State private var showSteps: Bool
+    @State private var showNotes: Bool
+    @State private var openTimeField: TimeField?
+    @State private var remindersAreOff = false
 
     /// Where a new task's topic comes from: the child's NIOS syllabus, or typed in by the parent.
-    private enum TaskSource { case syllabus, manual }
+    private enum TaskSource { case syllabus, own }
 
-    private enum DurationField: String, Identifiable {
+    /// The two times that can be set with the wheel.
+    private enum TimeField: Identifiable {
         case learning, help
-        var id: String { rawValue }
+        var id: Self { self }
     }
 
     init(activity: WeekActivity, week: WeeklyPlan, isEditing: Bool, onSave: @escaping (WeekActivity) -> Void) {
         self.week = week
         self.isEditing = isEditing
-        self.originalActivity = activity
         self.onSave = onSave
+        original = activity
+        let nineOClock = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: activity.date)!
         _activity = State(initialValue: activity)
         _hasTime = State(initialValue: activity.time != nil)
-        _chosenTime = State(initialValue: activity.time ?? Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: activity.date)!)
+        _startTime = State(initialValue: activity.time ?? nineOClock)
         _showSteps = State(initialValue: !activity.smallSteps.isEmpty)
         _showNotes = State(initialValue: !activity.notes.isEmpty)
     }
 
     private var title: String { activity.title.trimmed }
-    /// Only the subjects this child is studying, plus the task's own subject when an older task uses another one.
-    private var childSubjects: [String] { state.child.subjectNames }
+    /// The child's subjects, and the task's own subject when an older task uses another one.
     private var subjectOptions: [String] {
-        var options = childSubjects
+        var subjects = state.child.subjectNames
         let current = activity.subject.trimmed
-        if !current.isEmpty, (isEditing || activity.syllabusTopicID != nil), !options.contains(current) { options.append(current) }
-        return options
+        if isEditing || activity.syllabusTopicID != nil, !current.isEmpty, !subjects.contains(current) {
+            subjects.append(current)
+        }
+        return subjects
     }
 
-    // MARK: Syllabus choice
+    // MARK: - Syllabus or own task
 
-    private var syllabusSubjects: [SyllabusSubject] { NIOSSyllabus.selectedSubjects(for: state.child).filter(\.hasOutline) }
-    /// Only brand-new tasks offer the syllabus; edits and tasks already planned from a topic keep the plain form.
+    private var syllabusSubjects: [SyllabusSubject] {
+        NIOSSyllabus.selectedSubjects(for: state.child).filter(\.hasOutline)
+    }
+    /// Only a new task offers the syllabus. Editing a task, or planning a topic, shows the plain form.
     private var canPickFromSyllabus: Bool {
-        !isEditing && originalActivity.syllabusTopicID == nil && !syllabusSubjects.isEmpty
+        !isEditing && original.syllabusTopicID == nil && !syllabusSubjects.isEmpty
     }
-    private var activeSource: TaskSource { source ?? (canPickFromSyllabus ? .syllabus : .manual) }
+    private var source: TaskSource { chosenSource ?? (canPickFromSyllabus ? .syllabus : .own) }
     private var syllabusSubject: SyllabusSubject? {
         let key = NIOSSyllabus.subjectKey(activity.subject)
         return syllabusSubjects.first { NIOSSyllabus.subjectKey($0.name) == key } ?? syllabusSubjects.first
     }
-    private var chosenTopic: SyllabusTopic? {
-        guard let id = activity.syllabusTopicID else { return nil }
-        return syllabusSubject?.topics.first { $0.id == id }
-    }
-    private var chosenChapter: SyllabusChapter? {
-        guard let chosenTopic else { return nil }
-        return syllabusSubject?.chapters.first { $0.topics.contains(chosenTopic) }
-    }
 
-    private func setSource(_ newSource: TaskSource) {
-        guard newSource != activeSource else { return }
+    private func switchSource(to newSource: TaskSource) {
+        guard newSource != source else { return }
         withAnimation(.snappy(duration: 0.25)) {
-            if newSource == .syllabus {
-                manualDraft = activity.title
+            switch newSource {
+            case .syllabus:
+                ownTitle = activity.title
                 activity.title = ""
-                if let subject = syllabusSubject { activity.subject = subject.name }
-            } else {
+                if let syllabusSubject { activity.subject = syllabusSubject.name }
+            case .own:
                 activity.syllabusTopicID = nil
-                activity.title = manualDraft
+                activity.title = ownTitle
             }
-            source = newSource
+            chosenSource = newSource
         }
     }
 
@@ -100,34 +105,23 @@ struct WeekTaskSheet: View {
         showTopicPicker = false
     }
 
+    // MARK: - Page
+
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text(isEditing ? "Edit task" : "Add task").detailTitle()
-                Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .scaledFont(22, weight: .regular)
-                        .foregroundStyle(Theme.ink)
-                        .frame(width: 38, height: 38)
-                        .gatherGlass(in: Circle(), tint: Theme.lilac.opacity(0.35))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close task")
-            }
-            .padding(.horizontal, 22).padding(.top, 26).padding(.bottom, 12)
-
+            header
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     if canPickFromSyllabus { sourcePicker }
-                    if activeSource == .syllabus { syllabusCard } else { activityCard }
+                    switch source {
+                    case .syllabus: syllabusCard
+                    case .own: ownTaskCard
+                    }
                     Text("When").sectionTitle().padding(.top, 2)
                     scheduleCard
                     HStack(spacing: 10) {
-                        durationCard(title: "Learning time", minutes: activity.minutes,
-                                     detail: "Total activity time", field: .learning)
-                        durationCard(title: "Your help", minutes: activity.helpMinutes,
-                                     detail: "Part of the \(activity.minutes) min", field: .help)
+                        timeButton("Learning time", minutes: activity.minutes, detail: "Total activity time", opens: .learning)
+                        timeButton("Your help", minutes: activity.helpMinutes, detail: "Part of the \(activity.minutes) min", opens: .help)
                     }
                     detailsCard
                 }
@@ -139,80 +133,64 @@ struct WeekTaskSheet: View {
         .foregroundStyle(Theme.ink)
         .background(Theme.background)
         .safeAreaInset(edge: .bottom, spacing: 0) { saveFooter }
-        .sheet(item: $durationEditor) { field in
-            durationPicker(field)
+        .sheet(item: $openTimeField) { field in
+            timeWheel(for: field)
                 .presentationDetents([.height(310)])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showTopicPicker) {
             if let subject = syllabusSubject {
-                SyllabusTopicPicker(subject: subject, childID: state.child.id,
-                                    selectedID: activity.syllabusTopicID) { choose($0, in: subject) }
-                    .presentationDragIndicator(.visible)
+                SyllabusTopicPicker(subject: subject, childID: state.child.id, selectedID: activity.syllabusTopicID) {
+                    choose($0, in: subject)
+                }
+                .presentationDragIndicator(.visible)
             }
         }
-        .onChange(of: activity.reminder) { _, enabled in
-            guard enabled else { return }
-            Task { @MainActor in
-                let allowed = await AppNotifications.requestAuthorization()
-                reminderUnavailable = !allowed
-                if !allowed { activity.reminder = false }
+        .onChange(of: activity.reminder) { _, isOn in
+            guard isOn else { return }
+            Task {
+                let isAllowed = await AppNotifications.requestAuthorization()
+                remindersAreOff = !isAllowed
+                if !isAllowed { activity.reminder = false }
             }
         }
         .onChange(of: activity.minutes) { _, minutes in
             activity.helpMinutes = min(activity.helpMinutes, minutes)
         }
-        .onAppear {
-            // New tasks start on one of the child's own subjects instead of a generic default.
-            guard !isEditing, activity.syllabusTopicID == nil, !childSubjects.isEmpty, !childSubjects.contains(activity.subject) else { return }
-            let key = LearningProgress.subjectKey(activity.subject)
-            activity.subject = childSubjects.first { LearningProgress.subjectKey($0) == key } ?? childSubjects[0]
-        }
+        .onAppear(perform: useChildsSubject)
     }
 
-    /// Shown while the name is empty: the subject's first topic.
-    private var exampleName: String {
-        TaskIdeas.titles(for: activity.subject, level: state.child.level).first ?? ""
-    }
-
-    private var activityCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("ACTIVITY")
-                .scaledFont(11, weight: .semibold, maxScale: 1.2)
-                .foregroundStyle(WeekStyle.secondary).tracking(0.5)
-            // A single-line placeholder that grows as the name wraps, so the cursor sits on the same line as the
-            // hint.
-            TextField(exampleName, text: $activity.title, axis: .vertical)
-                .scaledFont(28, weight: .bold, maxScale: 1.2)
-                .lineLimit(1...4)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel("Activity name")
-            Menu {
-                Picker("Subject", selection: $activity.subject) {
-                    ForEach(subjectOptions, id: \.self) { Text($0).tag($0) }
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: subjectSymbol)
-                    Text(activity.subject)
-                    Image(systemName: "chevron.down").accessibilityHidden(true).scaledFont(11)
-                }
-                .scaledFont(14, weight: .medium, maxScale: 1.2)
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Color(hex: 0xECEAF6), in: Capsule())
-                .overlay(Capsule().strokeBorder(.white, lineWidth: 1))
+    private var header: some View {
+        HStack {
+            Text(isEditing ? "Edit task" : "Add task").detailTitle()
+            Spacer()
+            Button { dismiss() } label: {
+                Image(systemName: "xmark")
+                    .scaledFont(22, weight: .regular)
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: 38, height: 38)
+                    .gatherGlass(in: Circle(), tint: Theme.lilac.opacity(0.35))
             }
-            .accessibilityLabel("Subject, \(activity.subject)")
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close task")
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(hex: 0xEEEEEE), in: .rect(cornerRadius: 16))
+        .padding(.horizontal, 22).padding(.top, 26).padding(.bottom, 12)
     }
+
+    /// A new task starts with one of the child's own subjects.
+    private func useChildsSubject() {
+        let subjects = state.child.subjectNames
+        guard !isEditing, activity.syllabusTopicID == nil, !subjects.isEmpty, !subjects.contains(activity.subject) else { return }
+        let key = LearningProgress.subjectKey(activity.subject)
+        activity.subject = subjects.first { LearningProgress.subjectKey($0) == key } ?? subjects[0]
+    }
+
+    // MARK: - What: from the syllabus or typed in
 
     private var sourcePicker: some View {
         HStack(spacing: 4) {
             sourceOption("From syllabus", symbol: "books.vertical", for: .syllabus)
-            sourceOption("My own", symbol: "pencil", for: .manual)
+            sourceOption("My own", symbol: "pencil", for: .own)
         }
         .padding(4)
         .background(WeekStyle.field, in: Capsule())
@@ -220,51 +198,60 @@ struct WeekTaskSheet: View {
     }
 
     private func sourceOption(_ title: String, symbol: String, for option: TaskSource) -> some View {
-        let selected = activeSource == option
-        return Button { setSource(option) } label: {
+        let isSelected = source == option
+        return Button { switchSource(to: option) } label: {
             Label(title, systemImage: symbol)
                 .scaledFont(14, weight: .semibold, maxScale: 1.2)
-                .foregroundStyle(selected ? Theme.ink : WeekStyle.secondary)
+                .foregroundStyle(isSelected ? Theme.ink : WeekStyle.secondary)
                 .frame(maxWidth: .infinity).frame(height: 38)
-                .background(selected ? Theme.surface : Color.clear, in: Capsule())
-                .shadow(color: .black.opacity(selected ? 0.06 : 0), radius: 3, y: 1)
+                .background(isSelected ? Theme.surface : Color.clear, in: Capsule())
+                .shadow(color: .black.opacity(isSelected ? 0.06 : 0), radius: 3, y: 1)
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var ownTaskCard: some View {
+        greyCard("ACTIVITY", spacing: 10) {
+            // While the title is empty, the subject's first topic shows as an example. The field starts with one line
+            // and grows with the title, so the cursor sits on the same line as the example.
+            TextField(TaskIdeas.titles(for: activity.subject, level: state.child.level).first ?? "",
+                      text: $activity.title, axis: .vertical)
+                .scaledFont(28, weight: .bold, maxScale: 1.2)
+                .lineLimit(1...4)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel("Activity name")
+            subjectMenu(subjectOptions, selection: $activity.subject, symbol: ownTaskSymbol)
+        }
+    }
+
+    private var ownTaskSymbol: String {
+        switch activity.subject.lowercased() {
+        case "coding", "computer skills": "chevron.left.forwardslash.chevron.right"
+        case "maths": "function"
+        case "science": "flask"
+        case "art & craft": "paintpalette"
+        default: "book"
+        }
     }
 
     private var syllabusCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("SYLLABUS TOPIC")
-                .scaledFont(11, weight: .semibold, maxScale: 1.2)
-                .foregroundStyle(WeekStyle.secondary).tracking(0.5)
-            Menu {
-                Picker("Subject", selection: Binding(get: { syllabusSubject?.name ?? activity.subject },
-                                                     set: chooseSyllabusSubject)) {
-                    ForEach(syllabusSubjects) { Text($0.name).tag($0.name) }
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: SubjectCardPalette.symbol(for: syllabusSubject?.name ?? activity.subject))
-                    Text(syllabusSubject?.name ?? activity.subject)
-                    Image(systemName: "chevron.down").accessibilityHidden(true).scaledFont(11)
-                }
-                .scaledFont(14, weight: .medium, maxScale: 1.2)
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Color(hex: 0xECEAF6), in: Capsule())
-                .overlay(Capsule().strokeBorder(.white, lineWidth: 1))
-            }
-            .accessibilityLabel("Subject, \(syllabusSubject?.name ?? activity.subject)")
-
+        let subject = syllabusSubject
+        let topic = subject?.topics.first { $0.id == activity.syllabusTopicID }
+        let subjectName = Binding(get: { subject?.name ?? activity.subject }, set: chooseSyllabusSubject)
+        return greyCard("SYLLABUS TOPIC", spacing: 12) {
+            subjectMenu(syllabusSubjects.map(\.name), selection: subjectName,
+                        symbol: SubjectCardPalette.symbol(for: subjectName.wrappedValue))
             Button { showTopicPicker = true } label: {
-                HStack(alignment: .center, spacing: 10) {
+                HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
-                        if let chosenTopic {
-                            if let chapter = chosenChapter {
-                                Text(chapter.title).scaledFont(12, weight: .medium, maxScale: 1.25)
+                        if let topic {
+                            if let chapter = subject?.chapters.first(where: { $0.topics.contains(topic) }) {
+                                Text(chapter.title)
+                                    .scaledFont(12, weight: .medium, maxScale: 1.25)
                                     .foregroundStyle(WeekStyle.secondary).lineLimit(1)
                             }
-                            Text(chosenTopic.title)
+                            Text(topic.title)
                                 .scaledFont(24, weight: .bold, maxScale: 1.2)
                                 .multilineTextAlignment(.leading)
                         } else {
@@ -274,7 +261,8 @@ struct WeekTaskSheet: View {
                         }
                     }
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true).scaledFont(14, weight: .semibold)
+                    Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true)
+                        .scaledFont(14, weight: .semibold)
                         .foregroundStyle(WeekStyle.secondary)
                 }
                 .padding(14)
@@ -283,141 +271,187 @@ struct WeekTaskSheet: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(chosenTopic.map { "Topic, \($0.title)" } ?? "Choose a topic")
+            .accessibilityLabel(topic.map { "Topic, \($0.title)" } ?? "Choose a topic")
+        }
+    }
+
+    private func greyCard<Content: View>(_ heading: String, spacing: CGFloat, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            Text(heading)
+                .scaledFont(11, weight: .semibold, maxScale: 1.2)
+                .foregroundStyle(WeekStyle.secondary).tracking(0.5)
+            content()
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(hex: 0xEEEEEE), in: .rect(cornerRadius: 16))
     }
 
-    private var subjectSymbol: String {
-        switch activity.subject.lowercased() {
-        case "coding", "computer skills": return "chevron.left.forwardslash.chevron.right"
-        case "maths": return "function"
-        case "science": return "flask"
-        case "art & craft": return "paintpalette"
-        default: return "book"
+    private func subjectMenu(_ subjects: [String], selection: Binding<String>, symbol: String) -> some View {
+        Menu {
+            Picker("Subject", selection: selection) {
+                ForEach(subjects, id: \.self) { Text($0).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: symbol)
+                Text(selection.wrappedValue)
+                Image(systemName: "chevron.down").accessibilityHidden(true).scaledFont(11)
+            }
+            .scaledFont(14, weight: .medium, maxScale: 1.2)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(Color(hex: 0xECEAF6), in: Capsule())
+            .overlay(Capsule().strokeBorder(.white, lineWidth: 1))
         }
+        .accessibilityLabel("Subject, \(selection.wrappedValue)")
     }
+
+    // MARK: - When
 
     private var scheduleCard: some View {
         VStack(spacing: 0) {
             Button { withAnimation { showDate.toggle() } } label: {
-                fieldRow("Date") { valuePill(activity.date.formatted(.dateTime.day().month(.abbreviated).year())) }
+                fieldRow("Date", value: activity.date.formatted(.dateTime.day().month(.abbreviated).year()))
             }
             .buttonStyle(.plain)
             if showDate {
-                DatePicker("Activity date", selection: $activity.date,
-                           in: week.weekStart...week.weekEnd, displayedComponents: .date)
+                DatePicker("Activity date", selection: $activity.date, in: week.weekStart...week.weekEnd,
+                           displayedComponents: .date)
                     .datePickerStyle(.graphical).labelsHidden()
             }
-            Divider().overlay(WeekStyle.border)
+            line
             Menu {
-                Button("Anytime") { hasTime = false; showTime = false }
-                Button("Choose a time") { hasTime = true; showTime = true }
-            } label: {
-                fieldRow("Time") {
-                    valuePill(hasTime ? chosenTime.formatted(date: .omitted, time: .shortened) : "Anytime")
+                Button("Anytime") {
+                    hasTime = false
+                    showTime = false
                 }
+                Button("Choose a time", action: chooseTime)
+            } label: {
+                fieldRow("Time", value: hasTime ? startTime.formatted(date: .omitted, time: .shortened) : "Anytime")
             }
             if showTime && hasTime {
-                DatePicker("Start time", selection: $chosenTime, displayedComponents: .hourAndMinute)
+                DatePicker("Start time", selection: $startTime, displayedComponents: .hourAndMinute)
                     .padding(.vertical, 8)
             }
-            Divider().overlay(WeekStyle.border)
+            line
             Menu {
                 Picker("Repeat", selection: $activity.repeatRule) {
                     ForEach(ActivityRepeat.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
             } label: {
-                fieldRow("Repeat") { valuePill(activity.repeatRule.rawValue) }
+                fieldRow("Repeat", value: activity.repeatRule.rawValue)
             }
         }
         .padding(.horizontal, 14)
-        .weekFormCard()
+        .borderedCard(cornerRadius: 16, border: WeekStyle.border, lineWidth: 0.8)
     }
 
-    private func durationCard(title: String, minutes: Int, detail: String, field: DurationField) -> some View {
-        Button { durationEditor = field } label: {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).scaledFont(13, weight: .medium, maxScale: 1.2).foregroundStyle(WeekStyle.secondary)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(minutes)").scaledFont(31, weight: .bold, maxScale: 1.2)
-                    Text("min").scaledFont(15, weight: .medium, maxScale: 1.2)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").accessibilityHidden(true).scaledFont(12)
-                }
-                Text(detail).scaledFont(11, maxScale: 1.2).foregroundStyle(WeekStyle.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
-            .background(WeekStyle.field, in: .rect(cornerRadius: 15))
+    private func chooseTime() {
+        hasTime = true
+        showTime = true
+    }
+
+    private func timeButton(_ title: String, minutes: Int, detail: String, opens field: TimeField) -> some View {
+        Button { openTimeField = field } label: {
+            DurationTile(title: title, minutes: minutes, detail: detail, showsArrow: true)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(title), \(minutes) minutes")
     }
+
+    private func timeWheel(for field: TimeField) -> some View {
+        let isLearning = field == .learning
+        let choices = isLearning ? stride(from: 5, through: 480, by: 5) : stride(from: 0, through: activity.minutes, by: 5)
+        return VStack(alignment: .leading, spacing: 14) {
+            Text(isLearning ? "Learning time" : "Your help").sectionTitle()
+            Text(isLearning ? "Total time for this activity." : "Your help is included in the learning time.").caption()
+            Picker("Minutes", selection: isLearning ? $activity.minutes : $activity.helpMinutes) {
+                ForEach(Array(choices), id: \.self) { Text("\($0) min").tag($0) }
+            }
+            .pickerStyle(.wheel).frame(height: 120)
+            Button("Done") { openTimeField = nil }.buttonStyle(.primaryHomeschool)
+        }
+        .padding(24)
+        .background(Theme.background)
+    }
+
+    // MARK: - Reminder, steps and notes
 
     private var detailsCard: some View {
         VStack(spacing: 0) {
             Toggle("Reminder", isOn: $activity.reminder)
                 .scaledFont(15, weight: .medium, maxScale: 1.2)
                 .tint(WeekStyle.purple).padding(.vertical, 8)
-            if reminderUnavailable {
-                Text("Enable notifications in Settings to use reminders.")
-                    .caption().frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 8)
-            }
+            if remindersAreOff { reminderNote("Enable notifications in Settings to use reminders.") }
             if activity.reminder {
-                Text("Remind me at the task’s start time.")
-                    .caption().frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 8)
+                reminderNote("Remind me at the task’s start time.")
                 if !hasTime {
-                    Button("Choose a time for the reminder") { hasTime = true; showTime = true }
+                    Button("Choose a time for the reminder", action: chooseTime)
                         .scaledFont(13, weight: .medium, maxScale: 1.2)
                         .padding(.bottom, 8)
                 }
             }
-            Divider().overlay(WeekStyle.border)
-            Button { withAnimation { showSteps.toggle() } } label: {
-                fieldRow("Small steps", subtitle: "Break this activity into smaller steps") {
-                    valuePill(showSteps ? "Hide" : (activity.smallSteps.isEmpty ? "Add" : "Edit"))
-                }
-            }
-            .buttonStyle(.plain)
-            if showSteps {
-                TextField("One small step per line", text: $activity.smallSteps, axis: .vertical)
-                    .lineLimit(3...6).bodyText().padding(.bottom, 12)
-                    .accessibilityLabel("Small steps")
-            }
-            Divider().overlay(WeekStyle.border)
-            Button { withAnimation { showNotes.toggle() } } label: {
-                fieldRow("Notes", subtitle: "Materials or links") {
-                    valuePill(showNotes ? "Hide" : (activity.notes.isEmpty ? "Add" : "Edit"))
-                }
-            }
-            .buttonStyle(.plain)
-            if showNotes {
-                TextField("Add materials, links or a note", text: $activity.notes, axis: .vertical)
-                    .lineLimit(3...6).bodyText().padding(.bottom, 12)
-                    .accessibilityLabel("Notes")
-            }
+            line
+            textRow("Small steps", subtitle: "Break this activity into smaller steps", prompt: "One small step per line",
+                    text: $activity.smallSteps, isOpen: $showSteps)
+            line
+            textRow("Notes", subtitle: "Materials or links", prompt: "Add materials, links or a note",
+                    text: $activity.notes, isOpen: $showNotes)
         }
         .padding(.horizontal, 14)
-        .weekFormCard()
+        .borderedCard(cornerRadius: 16, border: WeekStyle.border, lineWidth: 0.8)
     }
+
+    private func reminderNote(_ text: String) -> some View {
+        Text(text).caption().frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 8)
+    }
+
+    /// A row that unfolds a text field.
+    @ViewBuilder
+    private func textRow(_ title: String, subtitle: String, prompt: String, text: Binding<String>, isOpen: Binding<Bool>) -> some View {
+        let closedValue = text.wrappedValue.isEmpty ? "Add" : "Edit"
+        Button { withAnimation { isOpen.wrappedValue.toggle() } } label: {
+            fieldRow(title, subtitle: subtitle, value: isOpen.wrappedValue ? "Hide" : closedValue)
+        }
+        .buttonStyle(.plain)
+        if isOpen.wrappedValue {
+            TextField(prompt, text: text, axis: .vertical)
+                .lineLimit(3...6).bodyText().padding(.bottom, 12)
+                .accessibilityLabel(title)
+        }
+    }
+
+    // MARK: - Parts of the two white cards
+
+    private var line: some View { Divider().overlay(WeekStyle.border) }
+
+    /// A title on the left and the current value in a pill on the right.
+    private func fieldRow(_ title: String, subtitle: String? = nil, value: String) -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).scaledFont(15, weight: .medium, maxScale: 1.2)
+                if let subtitle {
+                    Text(subtitle).scaledFont(11, maxScale: 1.2).foregroundStyle(WeekStyle.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 7) {
+                Text(value).scaledFont(14, maxScale: 1.2)
+                Image(systemName: "chevron.down").accessibilityHidden(true).scaledFont(10)
+            }
+            .padding(.horizontal, 11).padding(.vertical, 5)
+            .background(WeekStyle.field, in: Capsule())
+        }
+        .foregroundStyle(Theme.ink)
+        .frame(minHeight: subtitle == nil ? 42 : 52)
+        .contentShape(Rectangle())
+    }
+
+    // MARK: - Save
 
     private var saveFooter: some View {
         VStack(spacing: 6) {
-            Button {
-                activity.title = title
-                activity.time = hasTime ? chosenTime : nil
-                let choseFromSyllabus = activeSource == .syllabus && activity.syllabusTopicID != nil
-                if !choseFromSyllabus, activity.title != originalActivity.title || activity.subject != originalActivity.subject {
-                    activity.syllabusTopicID = nil
-                }
-                activity.isSyllabusGenerated = false
-                onSave(activity)
-                dismiss()
-            } label: {
+            Button(action: save) {
                 Text(isEditing ? "Save activity" : "Add to your week")
                     .scaledFont(16, weight: .semibold, maxScale: 1.2)
                     .foregroundStyle(.white)
@@ -435,44 +469,16 @@ struct WeekTaskSheet: View {
         .background(Theme.background)
     }
 
-    private func fieldRow<Value: View>(_ title: String, subtitle: String? = nil, @ViewBuilder value: () -> Value) -> some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).scaledFont(15, weight: .medium, maxScale: 1.2)
-                if let subtitle {
-                    Text(subtitle).scaledFont(11, maxScale: 1.2).foregroundStyle(WeekStyle.secondary)
-                }
-            }
-            Spacer(minLength: 0)
-            value()
+    private func save() {
+        activity.title = title
+        activity.time = hasTime ? startTime : nil
+        // With a new title or subject, a task no longer belongs to the syllabus topic it was planned from.
+        let hasPickedTopic = source == .syllabus && activity.syllabusTopicID != nil
+        if !hasPickedTopic, activity.title != original.title || activity.subject != original.subject {
+            activity.syllabusTopicID = nil
         }
-        .foregroundStyle(Theme.ink)
-        .frame(minHeight: subtitle == nil ? 42 : 52)
-        .contentShape(Rectangle())
-    }
-
-    private func valuePill(_ text: String) -> some View {
-        HStack(spacing: 7) {
-            Text(text).scaledFont(14, maxScale: 1.2)
-            Image(systemName: "chevron.down").accessibilityHidden(true).scaledFont(10)
-        }
-        .padding(.horizontal, 11).padding(.vertical, 5)
-        .background(WeekStyle.field, in: Capsule())
-    }
-
-    private func durationPicker(_ field: DurationField) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(field == .learning ? "Learning time" : "Your help").sectionTitle()
-            Text(field == .learning ? "Total time for this activity." : "Your help is included in the learning time.").caption()
-            Picker("Minutes", selection: field == .learning ? $activity.minutes : $activity.helpMinutes) {
-                ForEach(field == .learning ? Array(stride(from: 5, through: 480, by: 5)) : Array(stride(from: 0, through: activity.minutes, by: 5)), id: \.self) { minutes in
-                    Text("\(minutes) min").tag(minutes)
-                }
-            }
-            .pickerStyle(.wheel).frame(height: 120)
-            Button("Done") { durationEditor = nil }.buttonStyle(.primaryHomeschool)
-        }
-        .padding(24)
-        .background(Theme.background)
+        activity.isSyllabusGenerated = false
+        onSave(activity)
+        dismiss()
     }
 }
