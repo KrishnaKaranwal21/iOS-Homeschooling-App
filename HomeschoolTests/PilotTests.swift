@@ -2,11 +2,11 @@ import Foundation
 import XCTest
 @testable import Homeschool
 
-/// Phase 6: pilot enrolment, the comparison arms and the anonymised file families send.
+/// The learning pilot: who gets which plan, and the file without names that families send.
 @MainActor
 final class PilotTests: XCTestCase {
     func testArmsAreBalancedWithinAFamilyAndKept() {
-        var generator = SeededRandom(seed: 42)
+        var generator = SplitMix64(seed: 42)
         var enrollment = PilotEnrollment(joinedOn: PlanFixtures.wednesday)
         let children = (0..<4).map { _ in UUID() }
         for child in children { enrollment.enroll(child, on: PlanFixtures.wednesday, using: &generator) }
@@ -41,7 +41,7 @@ final class PilotTests: XCTestCase {
         child.birthDate = PlanFixtures.date(2015, 3, 9)
         child.examDate = PlanFixtures.date(2027, 3, 16)
         let outsider = PlanFixtures.grade10
-        var generator = SeededRandom(seed: 1)
+        var generator = SplitMix64(seed: 1)
         var enrollment = PilotEnrollment(joinedOn: PlanFixtures.wednesday)
         enrollment.enroll(child.id, on: PlanFixtures.wednesday, using: &generator)
         let week = WeeklyPlan.firstWeek(for: child, now: PlanFixtures.wednesday)
@@ -78,6 +78,3 @@ final class PilotTests: XCTestCase {
         expect(logged.allSatisfy { ($0["occurredAt"] as? String)?.contains("T") == true }, "Times keep the log's format")
     }
 }
-
-/// The simulation's seeded generator, usable wherever Swift takes a random number generator.
-extension SeededRandom: RandomNumberGenerator {}
