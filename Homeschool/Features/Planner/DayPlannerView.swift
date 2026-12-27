@@ -155,48 +155,10 @@ struct DayPlannerView: View {
 
     private func row(for activity: WeekActivity) -> some View {
         let subject = LearningProgress.subjectKey(activity.subject)
-        let palette = SubjectCardPalette.at(child.subjectNames.firstIndex { LearningProgress.subjectKey($0) == subject } ?? 0)
-        let edit = { taskEditor = TaskEditorRequest(activity: activity, isEditing: true) }
-        return HStack(spacing: 0) {
-            Button(action: edit) {
-                HStack(spacing: 10) {
-                    Text("\(activity.minutes) min")
-                        .scaledFont(14, weight: .medium, maxScale: 1.2)
-                        .foregroundStyle(palette.ink)
-                        .frame(width: 62, height: 32)
-                        .background(palette.paper, in: Capsule())
-                        .overlay(Capsule().strokeBorder(palette.ink.opacity(0.14), lineWidth: 0.8))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text([activity.subject, activity.taskType?.label].compactMap(\.self).joined(separator: " · ").uppercased())
-                            .scaledFont(9, weight: .medium, maxScale: 1.3).foregroundStyle(WeekStyle.secondary)
-                        Text(activity.title).scaledFont(15, weight: .semibold, maxScale: 1.25)
-                            .multilineTextAlignment(.leading)
-                        if let time = startTime(of: activity) {
-                            Text(time.formatted(date: .omitted, time: .shortened))
-                                .scaledFont(11, maxScale: 1.2).foregroundStyle(WeekStyle.secondary)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Edit task")
-
-            Menu {
-                Button(action: edit) { Label("Edit activity", systemImage: "pencil") }
-                Button(role: .destructive) { remove(activity) } label: {
-                    Label("Remove from this day", systemImage: "trash")
-                }
-            } label: {
-                Image(systemName: "ellipsis").scaledFont(18, weight: .semibold)
-                    .foregroundStyle(palette.ink).frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Options for \(activity.title)")
-        }
-        .padding(.leading, 14).padding(.trailing, 5).padding(.vertical, 12)
-        .frame(minHeight: 52)
-        .borderedCard(WeekStyle.taskGrey, cornerRadius: 20, border: Theme.surface, lineWidth: 0.8)
+        let index = child.subjectNames.firstIndex { LearningProgress.subjectKey($0) == subject } ?? 0
+        return PlannerTaskRow(activity: activity, startTime: startTime(of: activity), palette: .at(index),
+                              onEdit: { taskEditor = TaskEditorRequest(activity: activity, isEditing: true) },
+                              onRemove: { remove(activity) })
     }
 
     /// The task's own time. Without one, the tasks follow each other from the time the day starts, if that is set.
