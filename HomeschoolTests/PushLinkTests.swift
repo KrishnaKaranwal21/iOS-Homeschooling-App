@@ -35,6 +35,6 @@ struct PushLinkTests {
     }
 
     @Test func deviceTokensAreSentAsHex() {
-        #expect(PushService.hex(Data([0x0a, 0xff, 0x00])) == "0aff00")
+        #expect(Data([0x0a, 0xff, 0x00]).hexText == "0aff00")
     }
 }
