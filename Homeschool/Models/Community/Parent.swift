@@ -13,7 +13,8 @@ struct ParentChild: Hashable {
 // MARK: - Parent
 
 struct Parent: Identifiable, Hashable {
-    let id = UUID()
+    /// The parent's profile id on the server; a new id for sample parents.
+    var id = UUID()
     let name: String
     let role: String
     let tags: String
@@ -26,8 +27,6 @@ struct Parent: Identifiable, Hashable {
     /// Uses the same names as the interests picked in child setup (Space, Art, Reading ...).
     var interests: [String] = []
     var lookingFor: [String] = []
-    /// Not shown any more. Kept so older sample data still builds.
-    var note = "Happy to share."
     /// The area they live in, such as "Potheri". Only the area is ever shown, never a distance.
     var place = ""
     /// The city the area belongs to, such as "Chennai". Used so searching or choosing a city finds people.
@@ -36,13 +35,15 @@ struct Parent: Identifiable, Hashable {
 
     var firstName: String { name.components(separatedBy: " ")[0] }
 
-    /// Name of an optional photo in the asset catalog. Without it the card shows the initial.
-    var photoName: String { "Parent-\(firstName)" }
-
     var searchText: String {
         ([name, role, tags, about, place, city] + interests + lookingFor).joined(separator: " ")
     }
 }
+
+// MARK: - ParentConnection
+
+/// How far the family's connection with a parent is.
+enum ParentConnection { case notAsked, requested, connected }
 
 // MARK: - CommunityOptions
 

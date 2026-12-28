@@ -1,113 +1,94 @@
 import SwiftUI
 
-// MARK: - InsetCardStyle
-
-/// White inset card: 1pt hairline border, 24pt radius.
-struct InsetCardStyle: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .background(Theme.surface, in: .rect(cornerRadius: Theme.insetRadius))
-            .roundedStroke(Theme.cardBorder, cornerRadius: Theme.insetRadius, lineWidth: 1)
-    }
-}
-
-// MARK: - View extensions
-
 extension View {
-    func insetCard() -> some View { modifier(InsetCardStyle()) }
-}
-
-// MARK: - View extensions
-
-extension View {
-    /// Strokes a rounded border using the modern `.rect(cornerRadius:)` shape.
-    /// Pass `Color.clear` to hide the border while keeping layout stable.
-    func roundedStroke<S: ShapeStyle>(_ style: S, cornerRadius: CGFloat, lineWidth: CGFloat = 1) -> some View {
-        overlay {
-            let shape: RoundedRectangle = .rect(cornerRadius: cornerRadius)
-            shape.stroke(style, lineWidth: lineWidth)
-        }
+    /// White card with a hairline border and rounded corners.
+    func insetCard() -> some View {
+        background(Theme.surface, in: .rect(cornerRadius: Theme.insetRadius))
+            .roundedStroke(Theme.cardBorder, cornerRadius: Theme.insetRadius)
     }
-}
 
-// MARK: - GatherFieldStyle
+    /// A filled card with round corners and a thin line just inside its edge.
+    func borderedCard(_ fill: Color = Theme.surface, cornerRadius: CGFloat = 24, border: Color = Theme.cardBorder,
+                      lineWidth: CGFloat = 1) -> some View {
+        background(fill, in: .rect(cornerRadius: cornerRadius))
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(border, lineWidth: lineWidth))
+    }
 
-/// White rounded box with a hairline border, used for form fields on the Gather screens.
-struct GatherFieldStyle: ViewModifier {
-    var minHeight: CGFloat = 52
+    /// White card with a thin lilac line around it, used on the Profile and Gather pages.
+    func lilacCard(_ fill: Color = Theme.surface, cornerRadius: CGFloat = 26) -> some View {
+        background(fill, in: .rect(cornerRadius: cornerRadius))
+            .roundedStroke(Theme.lilacBorder, cornerRadius: cornerRadius)
+    }
 
-    func body(content: Content) -> some View {
-        content
-            .padding(.horizontal, 16)
+    /// White rounded box with a hairline border, used for form fields on the Gather screens.
+    func gatherField(minHeight: CGFloat = 52) -> some View {
+        padding(.horizontal, 16)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
             .background(Theme.surface, in: .rect(cornerRadius: 16))
-            .roundedStroke(Theme.cardBorder, cornerRadius: 16, lineWidth: 1)
+            .roundedStroke(Theme.cardBorder, cornerRadius: 16)
     }
-}
 
-// MARK: - View extensions
-
-extension View {
-    func gatherField(minHeight: CGFloat = 52) -> some View {
-        modifier(GatherFieldStyle(minHeight: minHeight))
+    /// The bar with the main button that floats at the bottom of an event page.
+    func floatingBar() -> some View {
+        padding(6)
+            .background(.regularMaterial, in: Capsule())
+            .overlay(Capsule().strokeBorder(Theme.ink.opacity(0.12), lineWidth: 1))
     }
-}
 
-// MARK: - GatherGlass
+    /// White sheet with large round corners at the top, which fades out at the bottom of the page.
+    func fadingSheet() -> some View {
+        background {
+            UnevenRoundedRectangle(topLeadingRadius: 38, topTrailingRadius: 38)
+                .fill(Theme.surface)
+                .mask {
+                    VStack(spacing: 0) {
+                        Color.black
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 72)
+                    }
+                }
+        }
+    }
 
-/// Liquid Glass on iOS 26 and newer, a frosted material on older versions.
-struct GatherGlass<S: Shape>: ViewModifier {
-    let shape: S
-    var tint: Color?
-    var interactive = true
+    /// The look of a full-height sheet: a grab bar and round corners.
+    func largeSheet() -> some View {
+        presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(28)
+    }
 
-    func body(content: Content) -> some View {
+    /// Draws a rounded border on top of the view. Pass `Color.clear` to hide it without moving anything.
+    func roundedStroke<S: ShapeStyle>(_ style: S, cornerRadius: CGFloat, lineWidth: CGFloat = 1) -> some View {
+        overlay {
+            RoundedRectangle(cornerRadius: cornerRadius)
+                .stroke(style, lineWidth: lineWidth)
+        }
+    }
+
+    /// An alert with an OK button, shown while `message` has text. Closing it clears the message.
+    func messageAlert(_ title: String, message: Binding<String?>) -> some View {
+        let isShown = Binding(get: { message.wrappedValue != nil },
+                              set: { if !$0 { message.wrappedValue = nil } })
+        return alert(title, isPresented: isShown) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(message.wrappedValue ?? "")
+        }
+    }
+
+    /// Liquid Glass on iOS 26 and newer, a frosted material on older versions.
+    @ViewBuilder
+    func gatherGlass<S: Shape>(in shape: S, tint: Color? = nil) -> some View {
         if #available(iOS 26, *) {
-            content.glassEffect(glass, in: shape)
+            glassEffect(.regular.tint(tint).interactive(), in: shape)
         } else {
-            content
-                .background { shape.fill(tint?.opacity(0.35) ?? Color.clear) }
+            background { shape.fill(tint?.opacity(0.35) ?? Color.clear) }
                 .background(.ultraThinMaterial, in: shape)
         }
     }
-
-    @available(iOS 26, *)
-    private var glass: Glass {
-        var result = Glass.regular
-        if let tint { result = result.tint(tint) }
-        if interactive { result = result.interactive() }
-        return result
-    }
 }
 
-// MARK: - View extensions
-
-extension View {
-    func gatherGlass<S: Shape>(in shape: S, tint: Color? = nil, interactive: Bool = true) -> some View {
-        modifier(GatherGlass(shape: shape, tint: tint, interactive: interactive))
-    }
-}
-
-// MARK: - GatherGlassContainer
-
-/// Groups nearby glass buttons on iOS 26 and newer. On older versions it just shows its content.
-struct GatherGlassContainer<Content: View>: View {
-    var spacing: CGFloat = 10
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        if #available(iOS 26, *) {
-            GlassEffectContainer(spacing: spacing) { content }
-        } else {
-            content
-        }
-    }
-}
-
-// MARK: - HomeschoolSwitchStyle
-
-/// Keep Apple's accessible switch and its native Liquid Glass rendering on iOS 26+.
+/// Apple's own switch (with its Liquid Glass look on iOS 26 and newer) in the app's purple.
 struct HomeschoolSwitchStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Toggle(isOn: configuration.$isOn) { configuration.label }

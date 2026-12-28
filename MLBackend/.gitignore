@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Generated data and models stay local; only the .gitkeep files are tracked.
+data/*
+!data/.gitkeep
+models/*
+!models/.gitkeep

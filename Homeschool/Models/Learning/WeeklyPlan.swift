@@ -1,89 +1,60 @@
 import Foundation
 
-// MARK: - WeekActivity
-
-struct WeekActivity: Identifiable, Codable, Equatable {
-    var id = UUID()
-    var title = ""
-    var subject = "Coding"
-    var date: Date
-    var time: Date? = nil
-    var minutes = 45
-    var helpMinutes = 15
-    var repeatRule: ActivityRepeat = .never
-    var reminder = false
-    var smallSteps = ""
-    var notes = ""
-    var isDone = false
-    var completedAt: Date? = nil
-    /// Stable NIOS topic identity; absent in plans saved before the syllabus feature.
-    var syllabusTopicID: String? = nil
-    var isSyllabusGenerated: Bool? = nil
-    /// Made by ticking a topic's circle on the syllabus page, so un-ticking it removes it again.
-    var isQuickCompletion: Bool? = nil
-
-    /// Older saves have no completion timestamp; retain their original scheduled-day credit.
-    var creditDate: Date? { isDone ? (completedAt ?? date) : nil }
-
-    /// A pending task the planner generated and the family has not customised. These follow the child's profile;
-    /// completed and hand-made tasks never do.
-    var isAutoPlanned: Bool {
-        !isDone && time == nil && smallSteps.isEmpty && notes.isEmpty && !reminder
-            && (isSyllabusGenerated == true || (syllabusTopicID == nil && TaskIdeas.isStock(title: title, subject: subject)))
-    }
-
-    mutating func setCompleted(_ completed: Bool, at date: Date = .now) {
-        if completed && !isDone { completedAt = date }
-        if !completed { completedAt = nil }
-        isDone = completed
-    }
-}
-
-// MARK: - ActivityRepeat
-
-enum ActivityRepeat: String, Codable, CaseIterable {
-    case never = "Does not repeat"
-    case learningDays = "Every learning day"
-    case daily = "Every day"
-}
-
-// MARK: - WeeklyPlan
-
-/// A dated week belongs to one child; every saved edit and completion feeds Home and Progress.
+/// One child's tasks for one week, Monday to Sunday. Home, Progress and the week planner all read and change
+/// this plan.
 struct WeeklyPlan: Codable, Equatable {
     static let dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
     static let fullDayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
+    /// "Monday" for "Mon".
+    static func fullName(of day: String) -> String { fullDayNames[dayNames.firstIndex(of: day) ?? 0] }
+
+    /// The Monday the week starts on.
     var weekStart: Date
+    /// The days with learning, as short names ("Mon"), in week order.
     var days: [String]
     var hoursPerDay: Int
     var activities: [WeekActivity]
+    /// When each day starts, for days the family set a time for.
     var startTimes: [String: Date] = [:]
+    /// The day the adaptive planner last re-planned this week's coming days, so it runs once a day.
+    var replannedOn: Date? = nil
+    /// Days the family took off. Nil in plans saved before 18 Dec 2026, so read it through `offDays`.
+    var daysOff: Set<String>? = nil
 
-    var weekEnd: Date { Calendar.current.date(byAdding: .day, value: 6, to: weekStart)! }
+    // MARK: - Days and dates
 
+    var weekEnd: Date { Calendar.current.adding(days: 6, to: weekStart) }
+
+    /// The date of a day in this week, for example "Wed".
     func date(for day: String) -> Date {
-        Calendar.current.date(byAdding: .day, value: Self.dayNames.firstIndex(of: day) ?? 0, to: weekStart)!
+        Calendar.current.adding(days: Self.dayNames.firstIndex(of: day) ?? 0, to: weekStart)
     }
 
+    /// The short name of a date's weekday, for example "Wed".
     func day(for date: Date) -> String {
-        let weekday = Calendar.current.component(.weekday, from: date)
-        return Self.dayNames[(weekday + 5) % 7]
+        Self.dayNames[Calendar.current.mondayBasedWeekday(of: date)]
     }
 
+    /// Whether the adaptive planner has already re-planned this week on that day.
+    func wasReplanned(on date: Date) -> Bool {
+        guard let replannedOn else { return false }
+        return Calendar.current.isDate(replannedOn, inSameDayAs: date)
+    }
+
+    // MARK: - Reading a day
+
+    /// The day's tasks. Those with a set time come first, in time order.
     func activities(on day: String) -> [WeekActivity] {
-        activities.filter { Calendar.current.isDate($0.date, inSameDayAs: date(for: day)) }
-            .sorted { left, right in
-                switch (left.time, right.time) {
-                case let (a?, b?):
-                    let calendar = Calendar.current
-                    let leftMinute = calendar.component(.hour, from: a) * 60 + calendar.component(.minute, from: a)
-                    let rightMinute = calendar.component(.hour, from: b) * 60 + calendar.component(.minute, from: b)
-                    return leftMinute < rightMinute
-                case (_?, nil): return true
-                default: return false
-                }
-            }
+        let calendar = Calendar.current
+        let date = date(for: day)
+        func startMinute(_ activity: WeekActivity) -> Int {
+            guard let time = activity.time else { return .max }
+            return calendar.minuteOfDay(time)
+        }
+        return activities
+            .filter { calendar.isDate($0.date, inSameDayAs: date) }
+            .sorted { startMinute($0) < startMinute($1) }
     }
 
     func remainingActivities(on day: String) -> [WeekActivity] {
@@ -94,35 +65,20 @@ struct WeeklyPlan: Codable, Equatable {
         activities(on: day).filter(\.isDone)
     }
 
+    func minutes(on day: String) -> Int {
+        activities(on: day).totalMinutes
+    }
+
+    /// What was learned on a day, for the card shown when the day's work is done.
     func learningSummary(on day: String, childName: String) -> DayLearningSummary {
         let completed = completedActivities(on: day)
-        return DayLearningSummary(day: day, childName: childName,
-                                  minutes: completed.reduce(0) { $0 + $1.minutes },
+        return DayLearningSummary(day: day, childName: childName, minutes: completed.totalLearnedMinutes,
                                   activityCount: completed.count)
     }
 
-    /// Completion keeps the activity in the learning log while the pending list hides it.
-    @discardableResult
-    mutating func complete(_ id: WeekActivity.ID) -> Bool {
-        guard let index = activities.firstIndex(where: { $0.id == id }), !activities[index].isDone else { return false }
-        activities[index].setCompleted(true)
-        return true
-    }
+    // MARK: - Changing the week
 
-    /// Repeated activities have separate IDs, so removing this occurrence leaves other days alone.
-    @discardableResult
-    mutating func removeForDay(_ id: WeekActivity.ID) -> WeekActivity? {
-        guard let index = activities.firstIndex(where: { $0.id == id }) else { return nil }
-        return activities.remove(at: index)
-    }
-
-    func minutes(on day: String) -> Int {
-        activities(on: day).reduce(0) { $0 + $1.minutes }
-    }
-
-    var plannedMinutes: Int { activities.reduce(0) { $0 + $1.minutes } }
-
-    /// Adding a learning day leaves existing tasks and completion untouched.
+    /// Adds a learning day. Existing tasks stay as they are.
     @discardableResult
     mutating func includeLearningDay(_ day: String) -> Bool {
         guard Self.dayNames.contains(day), !days.contains(day) else { return false }
@@ -130,130 +86,79 @@ struct WeeklyPlan: Codable, Equatable {
         return true
     }
 
+    /// Adds a task and, when it repeats, a copy on each later day it falls on this week. Every copy gets its own id, so
+    /// the family can change or remove one day without touching the others.
     mutating func add(_ activity: WeekActivity) {
-        var dates = [activity.date]
-        if activity.repeatRule != .never {
-            dates += Self.dayNames.compactMap { day in
-                let date = date(for: day)
-                guard date > activity.date,
-                      activity.repeatRule == .daily || days.contains(day) else { return nil }
-                return date
-            }
-        }
-        for date in dates {
+        for date in [activity.date] + repeatDates(of: activity) {
             var copy = activity
             copy.id = UUID()
             copy.date = date
             copy.setCompleted(false)
             activities.append(copy)
-            let day = day(for: date)
-            if !days.contains(day) { days.append(day) }
+            includeLearningDay(day(for: date))
         }
-        days.sort { Self.dayNames.firstIndex(of: $0)! < Self.dayNames.firstIndex(of: $1)! }
     }
 
-    static func firstWeek(for child: Child, now: Date = .now, completedTopicIDs: Set<String> = []) -> WeeklyPlan {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: now)
-        let mondayOffset = (calendar.component(.weekday, from: today) + 5) % 7
-        let start = calendar.date(byAdding: .day, value: -mondayOffset, to: today)!
-        let days = dayNames.filter { child.learningDays.contains($0) }
-        var plan = WeeklyPlan(weekStart: start, days: days, hoursPerDay: child.hoursPerDay, activities: [])
-        plan.activities = generatedActivities(for: child, days: days, in: plan, keeping: [], reusing: [], completedTopicIDs: completedTopicIDs)
+    /// The later days this week that a repeating task also falls on.
+    private func repeatDates(of activity: WeekActivity) -> [Date] {
+        guard activity.repeatRule != .never else { return [] }
+        let repeatDays = activity.repeatRule == .daily ? Self.dayNames : Self.dayNames.filter { days.contains($0) }
+        return repeatDays.map { date(for: $0) }.filter { $0 > activity.date }
+    }
+
+    // MARK: - Planning
+
+    /// This week for a child, planned from scratch by `engine`.
+    static func firstWeek(for child: Child, now: Date = .now, completedTopicIDs: Set<String> = [],
+                          engine: any PlanEngine = RuleBasedPlanEngine()) -> WeeklyPlan {
+        let monday = Calendar.current.startOfLearningWeek(for: now)
+        var plan = WeeklyPlan(weekStart: monday, days: [], hoursPerDay: child.hoursPerDay, activities: [])
+        // Days before the family's chosen start get nothing.
+        plan.days = dayNames.filter { child.learningDays.contains($0) && !child.isBeforeStart(plan.date(for: $0)) }
+        plan.activities = engine.plannedActivities(for: PlanRequest(
+            child: child, days: plan.days, week: plan, kept: [], reusing: [], completedTopicIDs: completedTopicIDs))
         return plan
     }
 
-    /// Starter tasks built only from the subjects the family chose: one task per subject on every learning day,
-    /// sharing the child's hours per day. Verified syllabus topics are used in order when available.
-    /// `kept` are activities that stay (completed or hand-made); they use up time and subjects first.
-    /// `reusing` lets regenerated tasks keep their old IDs so an unchanged plan stays equal to the saved one.
-    fileprivate static func generatedActivities(for child: Child, days: [String], in plan: WeeklyPlan,
-                                                keeping kept: [WeekActivity],
-                                                reusing old: [WeekActivity], completedTopicIDs: Set<String> = []) -> [WeekActivity] {
+    /// The saved week if it is still this week, otherwise a new one from the child's current subjects and days.
+    static func homeWeek(for child: Child, savedPlan: WeeklyPlan?, now: Date = .now, completedTopicIDs: Set<String> = [],
+                         engine: any PlanEngine = RuleBasedPlanEngine()) -> WeeklyPlan {
         let calendar = Calendar.current
-        let syllabusSubjects = NIOSSyllabus.selectedSubjects(for: child)
-        let subjects = Array(Set(child.subjectNames + syllabusSubjects.map(\.name))).sorted()
-        var usedTopics = completedTopicIDs.union(kept.compactMap(\.syllabusTopicID))
-        guard !subjects.isEmpty, !days.isEmpty else { return [] }
-        let total = child.hoursPerDay * 60
-        let week = calendar.component(.weekOfYear, from: plan.weekStart)
-        var result: [WeekActivity] = []
-        for (position, day) in days.enumerated() {
-            let date = plan.date(for: day)
-            let dayKept = kept.filter { calendar.isDate($0.date, inSameDayAs: date) }
-            let usedKeys = Set(dayKept.map { LearningProgress.subjectKey($0.subject) })
-            let budget = total - dayKept.reduce(0) { $0 + $1.minutes }
-            guard budget >= 10 else { continue }
-            // Every chosen subject gets a task on every learning day; the title rotates so days differ.
-            let chosen = subjects.filter { !usedKeys.contains(LearningProgress.subjectKey($0)) }
-            guard !chosen.isEmpty else { continue }
-            let base = max(5, (budget / chosen.count / 5) * 5)
-            var remaining = budget
-            for (index, subject) in chosen.enumerated() {
-                let minutes = index == chosen.count - 1 ? max(5, remaining) : base
-                remaining -= minutes
-                var activity = WeekActivity(
-                    title: TaskIdeas.title(for: subject, level: child.level, slot: week + position + index),
-                    subject: subject, date: date, minutes: minutes, helpMinutes: min(15, minutes))
-                if let previous = old.first(where: {
-                    calendar.isDate($0.date, inSameDayAs: date)
-                        && LearningProgress.subjectKey($0.subject) == LearningProgress.subjectKey(subject)
-                }) {
-                    activity.id = previous.id
-                    if let topicID = previous.syllabusTopicID,
-                       let topic = NIOSSyllabus.subject(named: subject, level: child.level)?.planningTopics.first(where: { $0.id == topicID }),
-                       !usedTopics.contains(topicID) {
-                        activity.title = topic.title
-                        activity.syllabusTopicID = topic.id
-                        activity.isSyllabusGenerated = true
-                    }
-                }
-                if activity.syllabusTopicID == nil,
-                   let topic = NIOSSyllabus.subject(named: subject, level: child.level)?.planningTopics.first(where: { !usedTopics.contains($0.id) }) {
-                    activity.title = topic.title
-                    activity.syllabusTopicID = topic.id
-                    activity.isSyllabusGenerated = true
-                }
-                if let topicID = activity.syllabusTopicID { usedTopics.insert(topicID) }
-                result.append(activity)
-            }
+        guard let savedPlan, calendar.isDate(savedPlan.weekStart, inSameDayAs: calendar.startOfLearningWeek(for: now)) else {
+            return firstWeek(for: child, now: now, completedTopicIDs: completedTopicIDs, engine: engine)
         }
-        return result
+        // Weeks saved before tasks followed the syllabus are rebuilt once; edits and finished tasks stay.
+        guard savedPlan.hasOffSyllabusAutoTasks(for: child) else { return savedPlan }
+        return savedPlan.reconciled(with: child, completedTopicIDs: completedTopicIDs, engine: engine)
     }
 
     /// Brings this week in line with an edited child profile (learning days, hours per day, subjects).
-    /// Completed tasks and tasks the family wrote themselves stay; auto-planned pending tasks are rebuilt
-    /// from the child's current subjects. Running it twice gives the same plan.
-    func reconciled(with child: Child, completedTopicIDs: Set<String> = []) -> WeeklyPlan {
-        var plan = self
-        let wanted = Self.dayNames.filter { child.learningDays.contains($0) }
-        let stock = activities.filter(\.isAutoPlanned)
+    /// Finished tasks and tasks the family wrote stay; the planner's own pending tasks are rebuilt.
+    /// Running it twice gives the same plan.
+    func reconciled(with child: Child, completedTopicIDs: Set<String> = [],
+                    engine: any PlanEngine = RuleBasedPlanEngine()) -> WeeklyPlan {
         let kept = activities.filter { !$0.isAutoPlanned }
+        let replaceable = activities.filter(\.isAutoPlanned)
+        // A day the family took off gets no planned tasks, but stays in the week.
+        let daysToPlan = Self.dayNames.filter {
+            child.learningDays.contains($0) && !offDays.contains($0) && !child.isBeforeStart(date(for: $0))
+        }
+
+        var plan = self
         plan.hoursPerDay = child.hoursPerDay
         plan.activities = kept
-        let generated = Self.generatedActivities(for: child, days: wanted, in: plan, keeping: kept, reusing: stock,
-                                                  completedTopicIDs: completedTopicIDs)
-        plan.activities = kept + generated
-        let calendar = Calendar.current
-        plan.days = Self.dayNames.filter { name in
-            wanted.contains(name) || plan.activities.contains { calendar.isDate($0.date, inSameDayAs: plan.date(for: name)) }
+        plan.activities += engine.plannedActivities(for: PlanRequest(
+            child: child, days: daysToPlan, week: plan, kept: kept, reusing: replaceable,
+            completedTopicIDs: completedTopicIDs))
+
+        plan.days = Self.dayNames.filter { day in
+            daysToPlan.contains(day) || offDays.contains(day) || !plan.activities(on: day).isEmpty
         }
         return plan
     }
 
-    /// Reuses this calendar week's saved edits and completion; a new week starts from the child's current curriculum and rhythm.
-    static func homeWeek(for child: Child, savedPlan: WeeklyPlan?, now: Date = .now, completedTopicIDs: Set<String> = []) -> WeeklyPlan {
-        let generated = firstWeek(for: child, now: now, completedTopicIDs: completedTopicIDs)
-        if let savedPlan, Calendar.current.isDate(savedPlan.weekStart, inSameDayAs: generated.weekStart) {
-            // Weeks saved before to-dos followed the syllabus are rebuilt once; edits and completions stay.
-            return savedPlan.hasOffSyllabusAutoTasks(for: child)
-                ? savedPlan.reconciled(with: child, completedTopicIDs: completedTopicIDs) : savedPlan
-        }
-        return generated
-    }
-
-    /// True when a pending, untouched planner task names something the child's syllabus does not:
-    /// an old hand-written title, or a title that no longer matches the subject's verified topics.
+    /// True when a planner task names something that is not in the child's syllabus: a title from an old version of
+    /// the app, or one that no longer matches the subject's topics.
     func hasOffSyllabusAutoTasks(for child: Child) -> Bool {
         activities.contains { activity in
             activity.isAutoPlanned && activity.syllabusTopicID == nil

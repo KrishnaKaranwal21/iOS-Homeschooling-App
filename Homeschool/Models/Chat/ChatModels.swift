@@ -20,6 +20,10 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     var audioDuration: TimeInterval = 0
     /// Starred messages stay in the chat even when disappearing messages is on.
     var isStarred = false
+    /// The sender's id on the server, for chats that live there.
+    var senderID: UUID? = nil
+    /// Where a photo or voice message is kept on the server, until it has been downloaded to this phone.
+    var mediaPath: String? = nil
 }
 
 // MARK: - ChatThread
@@ -47,20 +51,21 @@ struct ChatThread: Identifiable, Codable {
     /// Messages sent after `disappearSince` are removed this many seconds after they were sent.
     var disappearAfter: TimeInterval? = nil
     var disappearSince: Date = .distantFuture
+    /// The chat's id on the server, once it lives there (chats with real parents). Nil for chats on this phone only.
+    var remoteID: UUID? = nil
+    /// The other parent's server id in a one-to-one chat with a real parent.
+    var partnerID: UUID? = nil
+
+    /// Its messages go through the server, because the other person is a real parent.
+    var isWithRealParent: Bool { remoteID != nil || partnerID != nil }
+
+    /// A one-to-one chat that was made on this phone and never moved to the server.
+    var isOnlyOnThisPhone: Bool { !isGroup && !isWithRealParent }
 
     var lastDate: Date { messages.last?.date ?? .distantPast }
     var hasUnread: Bool { unreadCount > 0 || markedUnread }
 
-    var subtitle: String {
-        isGroup ? "Group · \(members.count + 1) members" : about
-    }
-
-    var initials: String {
-        let letters = title.split(separator: " ").prefix(2).compactMap { $0.first }
-        return String(letters).uppercased()
-    }
-
-    var avatarColor: Color { Theme.pink }
+    var initials: String { title.initials }
 
     var mediaMessages: [ChatMessage] { hidesMedia ? [] : messages.filter { $0.image != nil } }
     var starredMessages: [ChatMessage] { messages.filter(\.isStarred) }
@@ -68,11 +73,11 @@ struct ChatThread: Identifiable, Codable {
     /// The line shown in the chat list.
     var preview: String {
         guard let last = messages.last else { return "No messages yet" }
-        let body: String
+        var body = last.text
         if last.audioData != nil {
             body = "Voice message (\(ChatFormat.duration(last.audioDuration)))"
-        } else {
-            body = last.image != nil && last.text.isEmpty ? "Photo" : last.text
+        } else if last.image != nil, last.text.isEmpty {
+            body = "Photo"
         }
         if last.isMine { return "You: \(body)" }
         if isGroup, let sender = last.sender { return "\(sender): \(body)" }
@@ -92,9 +97,7 @@ enum ChatFormat {
         let calendar = Calendar.current
         if calendar.isDateInToday(date) { return clock(date) }
         if calendar.isDateInYesterday(date) { return "Yesterday" }
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
-                                           to: calendar.startOfDay(for: .now)).day ?? 99
-        return days < 7
+        return calendar.wholeDays(from: date, to: .now) < 7
             ? date.formatted(.dateTime.weekday(.abbreviated))
             : date.formatted(.dateTime.day().month(.defaultDigits).year(.twoDigits))
     }
@@ -125,7 +128,7 @@ struct ChatToast: Identifiable, Equatable {
 // MARK: - ChatLabel
 
 /// A filter chip above the chat list. Built-in ones filter by chat type; custom ones are tags the parent creates.
-struct ChatLabel: Identifiable, Codable, Equatable {
+struct ChatLabel: Identifiable, Codable, Hashable {
     var id: String
     var name: String
     /// Index into `ChatLabel.palette`. Only custom labels show their colour.
@@ -146,6 +149,9 @@ struct ChatLabel: Identifiable, Codable, Equatable {
     static let defaultBar: [ChatLabel] = [.all, .unread, .groups, .favourites]
 
     var isBuiltIn: Bool { Self.builtIns.contains { $0.id == id } }
+
+    /// The parent chooses which chats are in it. The other built-in lists fill themselves.
+    var canBeManaged: Bool { !isBuiltIn || id == Self.favourites.id }
 
     static let palette: [Color] = [
         Color(hex: 0xD0C8FA), Color(hex: 0xF7C9C9), Color(hex: 0xD8EBA0),

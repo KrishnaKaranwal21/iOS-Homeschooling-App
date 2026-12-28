@@ -2,37 +2,34 @@ import Foundation
 import CryptoKit
 import CoreImage.CIFilterBuiltins
 
-/// An event-specific booking identifier, without contact details or child information.
-/// A check-in service must validate this against its booking records before admitting someone.
-struct BookingCode: Codable, Equatable {
-    let type: String
-    let version: Int
+/// What the QR code on a ticket says: which event and which booking, without names or contact details.
+/// A check-in service must compare it with its own list of bookings before it lets someone in.
+struct BookingCode: Encodable {
+    let type = "homeschool.booking"
+    let version = 1
     let event: String
     let booking: UUID
     let reference: String
 
     init(event: Event, registration: Registration) {
-        type = "homeschool.booking"
-        version = 1
-        self.event = SHA256.hash(data: Data(event.storageKey.utf8)).map { String(format: "%02x", $0) }.joined()
+        self.event = SHA256.hash(data: Data(event.storageKey.utf8)).hexText
         booking = registration.id
         reference = registration.code
     }
 
-    func encoded() throws -> Data {
+    /// Draws the QR code.
+    func qrCode() -> CGImage? {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        return try encoder.encode(self)
-    }
+        guard let message = try? encoder.encode(self) else { return nil }
 
-    static func image(for data: Data) -> CGImage? {
         let filter = CIFilter.qrCodeGenerator()
-        filter.message = data
+        filter.message = message
         filter.correctionLevel = "Q"
-        guard let output = filter.outputImage else { return nil }
-        // Keep a clean quiet zone, square modules and integer scaling for reliable scanning.
-        let bordered = output.composited(over: CIImage(color: .white).cropped(to: output.extent.insetBy(dx: -4, dy: -4)))
-        let scaled = bordered.transformed(by: CGAffineTransform(scaleX: 12, y: 12))
-        return CIContext().createCGImage(scaled, from: scaled.extent)
+        guard let code = filter.outputImage else { return nil }
+        // Scanners need a white border around the code, and squares with sharp edges.
+        let border = CIImage(color: .white).cropped(to: code.extent.insetBy(dx: -4, dy: -4))
+        let picture = code.composited(over: border).transformed(by: CGAffineTransform(scaleX: 12, y: 12))
+        return CIContext().createCGImage(picture, from: picture.extent)
     }
 }

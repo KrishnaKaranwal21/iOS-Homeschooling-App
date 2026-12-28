@@ -3,12 +3,73 @@ import SwiftUI
 /// The four root-screen stages `RootView` switches between.
 enum LaunchStage { case onboarding, login, setup, main }
 
-/// Single source of truth for the signed-in family. Behaviour lives in the `AppState+*.swift` extensions;
-/// stored properties must stay here because `@Observable` can't observe them from extensions.
+/// Everything the app knows about the signed-in family, in one place that every screen reads.
+///
+/// The stored properties are here because `@Observable` can't watch properties declared in extensions. What the app
+/// does with them is in the `AppState+*.swift` files, one for each area.
 @MainActor
 @Observable
 final class AppState {
+    // MARK: - Helpers with their own data
+
+    let locationService = LocationService()
+    let eventLocations = EventLocationStore()
+    let chats = ChatStore()
+    let preferences = AppPreferences()
+    /// What happened to each child's tasks. The planner learns from it (see `saveWeek`).
+    let learningEvents = LearningEventLog()
+    /// The optional paid cloud backup of learning data (Settings → Privacy → Cloud backup).
+    let cloudBackup = CloudBackupStore()
+    /// The Smart planning pilot, if the family joined (see `AppState+Pilot`).
+    let pilot = PilotStore()
+    /// Task guides and plan notes written by the on-device model (see `AppState+Language`).
+    let generatedText = GeneratedTextStore()
+
+    // MARK: - Navigation
+
     var stage: LaunchStage = .onboarding
+
+    var popup: AppPopup?
+
+    var gatherPath = NavigationPath()
+
+    var scrollEventToQuestions = false
+
+    /// Pages that cover the tab bar (an open chat) count themselves in, so the iPad bottom bar can hide too.
+    var tabBarHideCount = 0
+
+    var hidesTabBar: Bool { tabBarHideCount > 0 }
+
+    // MARK: - Family
+
+    var account: Account? = AccountStore.current
+
+    /// Never empty: without a saved family it holds one empty child.
+    var children: [Child] = [Child.empty] {
+        didSet { saveChildren(); syncWidgets() }
+    }
+
+    var selectedChildID = UUID() {
+        didSet { storedSelectedChildID = selectedChildID.uuidString; syncWidgets() }
+    }
+
+    /// The child every tab is showing.
+    var child: Child {
+        get { findChild(selectedChildID) ?? children[0] }
+        set {
+            if let index = children.firstIndex(where: { $0.id == newValue.id }) {
+                children[index] = newValue
+            }
+        }
+    }
+
+    /// Every saved week. `AppState+Planning` explains the keys.
+    var weeklyPlans: [String: WeeklyPlan] = [:] {
+        didSet { storedWeeklyPlans = Self.encode(weeklyPlans); syncWidgets() }
+    }
+
+    /// The card shown when a day's work is done.
+    var dailyWrapUp: DayLearningSummary?
 
     var homeLocation: Place = .potheri {
         didSet { storedHomeLocation = Self.encode(homeLocation) }
@@ -19,74 +80,39 @@ final class AppState {
         set { withMutation(keyPath: \.usesLiveLocation) { storedUsesLiveLocation = newValue } }
     }
 
-    let locationService = LocationService()
+    // MARK: - Gather
 
-    let eventLocations = EventLocationStore()
-
-    var communityRadiusKm: Int {
-        get { access(keyPath: \.communityRadiusKm); return storedCommunityRadiusKm }
-        set { withMutation(keyPath: \.communityRadiusKm) { storedCommunityRadiusKm = newValue } }
-    }
-
-    let chats = ChatStore()
-
-    let preferences = AppPreferences()
-
-    let gatheringReminders = GatheringReminders()
-
-    /// True while saved events load, so `events.didSet` does not write them straight back.
-    @ObservationIgnored var restoringEvents = true
-
-    @ObservationIgnored var eventArchiveAccount = "local-family"
-
-    var account: Account? = AccountStore.current
-
-    var children: [Child] = [Child.empty] {
-        didSet { saveChildren() }
-    }
-
-    var selectedChildID = UUID() {
-        didSet { storedSelectedChildID = selectedChildID.uuidString }
-    }
-
-    var child: Child {
-        get { children.first { $0.id == selectedChildID } ?? children[0] }
-        set {
-            if let index = children.firstIndex(where: { $0.id == newValue.id }) {
-                children[index] = newValue
-            }
-        }
-    }
-
-    var weeklyPlans: [String: WeeklyPlan] = [:] {
-        didSet { storedWeeklyPlans = Self.encode(weeklyPlans) }
-    }
-
-    var dailyWrapUp: DayLearningSummary?
-
-    var tasks: [TaskItem] = MockData.tasks
-
-    var events: [Event] = MockData.events.sorted { $0.start < $1.start } {
+    var events: [Event] = MockData.eventsByDate {
         didSet {
-            guard !restoringEvents else { return }
-            LocalArchive.save(events, category: "events", account: eventArchiveAccount)
+            guard !isReplacingEvents else { return }
+            saveEvents()
             syncGatheringReminders()
+            syncWidgets()
         }
     }
 
+    /// True while the whole list is replaced, which saves it once at the end (see `replaceEvents`).
+    @ObservationIgnored var isReplacingEvents = false
+
+    /// The account whose events are shown now. They are saved under this name.
+    @ObservationIgnored var eventsAccountKey = AccountStore.noAccountKey
+
+    var registrations: [Event.ID: Registration] = [:] {
+        didSet { syncWidgets() }
+    }
+
+    /// What the parent typed into the last registration form, to fill in the next one.
     var savedRegistrant: Registrant?
 
-    var registrations: [Event.ID: Registration] = [:]
-
-    /// Stable keys of saved events. Catalogue UUIDs change between launches, so ids are not stored.
+    /// Saved events by `Event.storageKey`, because the ids of the sample events change at every launch.
     var bookmarkedKeys: Set<String> = [] {
-        didSet { syncGatheringReminders() }
+        didSet { syncGatheringReminders(); syncWidgets() }
     }
 
-    /// Pages that cover the tab bar (an open chat) count themselves in, so the iPad bottom bar can hide too.
-    var tabBarHideCount = 0
+    // MARK: - Community
 
-    var hidesTabBar: Bool { tabBarHideCount > 0 }
+    /// Parents in Community: real profiles from the server once signed in there, else the sample parents.
+    var communityParents: [Parent] = MockData.parents
 
     var requestedParents: Set<Parent.ID> = []
 
@@ -96,38 +122,26 @@ final class AppState {
 
     var notifications: [AppNotification] = MockData.notifications
 
-    var popup: AppPopup?
+    // MARK: - Live updates from the server
 
-    var gatherPath = NavigationPath()
+    /// Listens for new messages and other changes while the parent is signed in to the server.
+    @ObservationIgnored var liveUpdates: Task<Void, Never>?
+    @ObservationIgnored var isRefreshWaiting = false
+    @ObservationIgnored var waitingRefreshIncludesCommunity = false
 
-    var scrollEventToQuestions = false
+    // MARK: - Saved on this device
 
-    let incomingQuestionTexts = ["Is there parking near the entrance?", "Can my 6 year old join?", "Do we need to bring anything?"]
-
-    // MARK: - Persistence
-
-    /// Persisted mirrors of the state above. `@Observable` needs `@ObservationIgnored` on property wrappers,
-    /// so observed properties write into these from `didSet` or wrap them with `access`/`withMutation`.
+    // The properties above write their values into these, and `restoreFamily` reads them back at launch.
+    // `@Observable` can't watch a property that has a wrapper such as `@AppStorage`, so each value is kept twice.
     @ObservationIgnored @AppStorage("stage") var storedStage: String?
-
     @ObservationIgnored @AppStorage("usesLiveLocation") var storedUsesLiveLocation = false
-
-    @ObservationIgnored @AppStorage("communityRadiusKm") var storedCommunityRadiusKm = 5
-
     @ObservationIgnored @AppStorage("selectedChildID") var storedSelectedChildID = ""
-
     @ObservationIgnored @AppStorage("weeklyPlans") var storedWeeklyPlans = Data()
-
     @ObservationIgnored @AppStorage("children") var storedChildren = Data()
-
     @ObservationIgnored @AppStorage("homeLocation") var storedHomeLocation = Data()
-
     @ObservationIgnored @AppStorage("savedRegistrant") var storedRegistrant = Data()
-
     @ObservationIgnored @AppStorage("bookmarkedEvents") var storedBookmarks = Data()
-
     @ObservationIgnored @AppStorage("eventBookingsByAccount") var storedBookings = Data()
-
     @ObservationIgnored @AppStorage("accountSnapshots") var storedSnapshots = Data()
 
     static func encode<T: Encodable>(_ value: T) -> Data {
@@ -138,81 +152,17 @@ final class AppState {
         data.isEmpty ? nil : try? JSONDecoder().decode(type, from: data)
     }
 
+    // MARK: - Launch
+
     init() {
         if storedStage == "main" {
-            if account == nil, let recovered = AccountStore.recoverLegacySession() {
-                account = recovered
-                let key = AccountStore.normalized(recovered.email)
-                // Keep content created while the older build had lost its account selection.
-                if LocalArchive.load([Event].self, category: "events", account: key) == nil,
-                   let legacy = LocalArchive.load([Event].self, category: "events", account: "local-family") {
-                    LocalArchive.save(legacy, category: "events", account: key)
-                }
-                if LocalArchive.load([ChatThread].self, category: "chats", account: key) == nil,
-                   let legacy = LocalArchive.load([ChatThread].self, category: "chats", account: "local-family") {
-                    LocalArchive.save(legacy, category: "chats", account: key)
-                }
-                if bookingsByAccount[key] == nil, let legacy = bookingsByAccount["local-family"] {
-                    bookingsByAccount[key] = legacy
-                }
-                chats.reload(withSamples: false, account: key)
-            }
+            if account == nil { recoverOldAccount() }
+            // Set before the children are loaded: their exam reminders are only scheduled in the main app.
             stage = .main
         }
-        if stage == .main,
-           let saved = Self.decode([Child].self, from: storedChildren), !saved.isEmpty {
-            children = saved
-            let savedID = UUID(uuidString: storedSelectedChildID)
-            selectedChildID = saved.contains { $0.id == savedID } ? (savedID ?? saved[0].id) : saved[0].id
-        } else {
-            selectedChildID = children[0].id
-        }
-        if let saved = Self.decode(Place.self, from: storedHomeLocation) {
-            homeLocation = saved
-        }
-        weeklyPlans = Self.decode([String: WeeklyPlan].self, from: storedWeeklyPlans) ?? [:]
-        savedRegistrant = Self.decode(Registrant.self, from: storedRegistrant)
-        bookmarkedKeys = Set(Self.decode([String].self, from: storedBookmarks) ?? [])
-
+        restoreFamily()
         restoreEvents()
         restoreBookings()
-        preferences.onGatheringChange = { [weak self] in self?.syncGatheringReminders() }
-        chats.onIncomingMessage = { [weak self] thread in
-            guard let self, self.preferences.notifyChats else { return }
-            self.addNotification(AppNotification(symbol: "bubble.left", title: thread.title,
-                detail: thread.preview, time: "Just now", isNew: true))
-        }
-    }
-
-    func advance(to newStage: LaunchStage) {
-        stage = newStage
-        if newStage == .main {
-            storedStage = "main"
-            syncGatheringReminders()
-        }
-    }
-
-    /// A new account starts with no chats; a returning one gets the sample chats.
-    func setReturningUser(_ returning: Bool) {
-        chats.reload(withSamples: returning)
-    }
-
-    func setLiveLocation(_ on: Bool) {
-        usesLiveLocation = on
-        guard on else { return }
-        refreshLiveLocation()
-    }
-
-    func refreshLiveLocation() {
-        guard usesLiveLocation else { return }
-        locationService.onPlace = { [weak self] place in self?.homeLocation = place }
-        locationService.request()
-    }
-
-    func resetOnboarding() {
-        storedStage = nil
-        children = [Child.empty]
-        selectedChildID = children[0].id
-        stage = .onboarding
+        listenForChanges()
     }
 }

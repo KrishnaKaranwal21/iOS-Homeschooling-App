@@ -1,18 +1,18 @@
 import SwiftUI
-import LocalAuthentication
 
 // MARK: - ChatAvatar
 
+/// The round badge with a chat's initials.
 struct ChatAvatar: View {
     let thread: ChatThread
-    var size: CGFloat = 56
+    let size: CGFloat
 
     var body: some View {
         Text(thread.initials)
             .font(.system(size: size * 0.34, weight: .bold))
             .foregroundStyle(Theme.ink)
             .frame(width: size, height: size)
-            .background(Circle().fill(thread.avatarColor))
+            .background(Circle().fill(Theme.pink))
             .accessibilityHidden(true)
     }
 }
@@ -30,13 +30,48 @@ struct ReadTicks: View {
         }
         .scaledFont(11, weight: .bold)
         .foregroundStyle(status == .read ? Theme.tabSelected : Theme.secondary)
-        .accessibilityLabel(status == .sent ? "Sent" : (status == .delivered ? "Delivered" : "Read"))
+        .accessibilityLabel(label)
+    }
+
+    private var label: String {
+        switch status {
+        case .sent: "Sent"
+        case .delivered: "Delivered"
+        case .read: "Read"
+        }
+    }
+}
+
+// MARK: - ListColorDot
+
+/// The colour of a list the parent made.
+struct ListColorDot: View {
+    let color: Color
+    let size: CGFloat
+
+    var body: some View {
+        Circle()
+            .fill(color)
+            .frame(width: size, height: size)
+            .overlay(Circle().stroke(Theme.ink.opacity(0.12), lineWidth: 0.5))
+    }
+}
+
+// MARK: - SelectionCircle
+
+/// The circle at the end of a row: filled with a check mark once the row is chosen.
+struct SelectionCircle: View {
+    let isOn: Bool
+
+    var body: some View {
+        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+            .foregroundStyle(isOn ? Theme.tabSelected : Theme.dotInactive)
     }
 }
 
 // MARK: - ChatToastView
 
-/// Dark bar like "List was created", with an optional action.
+/// The dark bar at the bottom of the chat list, like "List was created", with an optional button.
 struct ChatToastView: View {
     let toast: ChatToast
     let onAction: () -> Void

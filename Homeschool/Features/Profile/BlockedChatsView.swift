@@ -5,46 +5,21 @@ struct BlockedChatsView: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
-        let blocked = state.chats.threads.filter(\.isBlocked)
+        let blocked = state.chats.blockedThreads
         ScrollView {
             VStack(spacing: 18) {
                 if blocked.isEmpty {
-                    VStack(spacing: 8) {
-                        Image(systemName: "nosign")
-                            .scaledFont(36)
-                            .foregroundStyle(Theme.tabIconInactive)
-                        Text("No blocked chats")
-                            .scaledFont(18, weight: .bold, maxScale: 1.2)
-                            .foregroundStyle(Theme.ink)
-                        Text("People you block can’t message you. They show up here so you can unblock them.")
-                            .scaledFont(15, maxScale: 1.3)
-                            .foregroundStyle(Theme.gatherText)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 80)
-                    .padding(.horizontal, 24)
+                    EmptyMessage(symbol: "nosign", title: "No blocked chats",
+                                 text: "People you block can’t message you. They show up here so you can unblock them.",
+                                 textColor: Theme.gatherText)
+                        .padding(.top, 80)
+                        .padding(.horizontal, 24)
                 } else {
                     ProfileCard {
                         VStack(spacing: 12) {
-                            ForEach(Array(blocked.enumerated()), id: \.element.id) { index, thread in
-                                HStack(spacing: 14) {
-                                    ChatAvatar(thread: thread, size: 44)
-                                    Text(thread.title)
-                                        .scaledFont(17, maxScale: 1.25)
-                                        .foregroundStyle(Theme.ink)
-                                        .lineLimit(1)
-                                    Spacer(minLength: 8)
-                                    Button { state.chats.toggleBlock(thread.id) } label: {
-                                        Text("Unblock")
-                                            .scaledFont(14, weight: .semibold, maxScale: 1.2)
-                                            .foregroundStyle(Theme.ink)
-                                            .padding(.horizontal, 14)
-                                            .frame(height: 34)
-                                            .background(Capsule().fill(Theme.lavender))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                                if index < blocked.count - 1 { ProfileDivider() }
+                            ForEach(blocked) { thread in
+                                row(for: thread)
+                                if thread.id != blocked.last?.id { CardDivider() }
                             }
                         }
                     }
@@ -56,5 +31,17 @@ struct BlockedChatsView: View {
         .background(Theme.background)
         .navigationTitle("Blocked chats")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(for thread: ChatThread) -> some View {
+        HStack(spacing: 14) {
+            ChatAvatar(thread: thread, size: 44)
+            Text(thread.title)
+                .scaledFont(17, maxScale: 1.25)
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            SmallCapsuleButton(title: "Unblock", color: Theme.lavender) { state.chats.toggleBlock(thread.id) }
+        }
     }
 }

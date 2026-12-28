@@ -48,7 +48,7 @@ struct ActivityGuide {
     }
 
     private static func normalized(_ value: String) -> String {
-        value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        value.trimmed.lowercased()
     }
 
     /// Every subject offered during setup has a starting prompt; custom tasks still keep their own saved steps and notes.

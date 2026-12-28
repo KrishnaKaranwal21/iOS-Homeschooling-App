@@ -5,10 +5,16 @@ struct ParentEditSheet: View {
     @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
 
-    @State private var name = ""
-    @State private var mobile = ""
-    @State private var loaded = false
+    private let email: String
+    @State private var name: String
+    @State private var mobile: String
     @State private var saveFailed = false
+
+    init(account: Account?) {
+        email = account?.email ?? ""
+        _name = State(initialValue: account?.name ?? "")
+        _mobile = State(initialValue: account?.mobile ?? "")
+    }
 
     var body: some View {
         NavigationStack {
@@ -17,7 +23,7 @@ struct ParentEditSheet: View {
                     TextField("Full name", text: $name)
                         .textContentType(.name)
                     PhoneField(number: $mobile)
-                    LabeledContent("Email", value: state.account?.email ?? "")
+                    LabeledContent("Email", value: email)
                 }
                 Section {
                 } footer: {
@@ -28,21 +34,7 @@ struct ParentEditSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        guard state.updateAccount(name: name, mobile: mobile) else {
-                            saveFailed = true
-                            return
-                        }
-                        dismiss()
-                    }
-                }
-            }
-            .onAppear {
-                guard !loaded else { return }
-                loaded = true
-                name = state.account?.name ?? ""
-                mobile = state.account?.mobile ?? ""
+                ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
             }
             .alert("Couldn’t save your details", isPresented: $saveFailed) {
                 Button("OK", role: .cancel) {}
@@ -51,5 +43,9 @@ struct ParentEditSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func save() {
+        if state.updateAccount(name: name, mobile: mobile) { dismiss() } else { saveFailed = true }
     }
 }

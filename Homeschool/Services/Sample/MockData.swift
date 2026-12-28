@@ -1,21 +1,8 @@
 import Foundation
 
-/// Sample families, tasks, events and chats so every screen has something to show without a backend.
+/// Sample families, events and notifications so every screen has something to show without a backend.
 // TODO: Prototype only. Replace with data from the real server and delete this file once the app has one.
 enum MockData {
-    /// Offline NIOS catalogue; only the active child's registered subjects and level are returned.
-    static func syllabus(for child: Child) -> [SyllabusSubject] {
-        NIOSSyllabus.selectedSubjects(for: child)
-    }
-
-    static let tasks = [
-        TaskItem(subject: "Maths", title: "Lets learn about Factorization"),
-        TaskItem(subject: "English", title: "Adverbs the essentials"),
-        TaskItem(subject: "Science", title: "Understand forces and motion"),
-        TaskItem(subject: "Art", title: "Different types of artists and their forms", isDone: true),
-        TaskItem(subject: "English", title: "Write a diary entry describing your first day", isDone: true),
-        TaskItem(subject: "Science", title: "Create a food chain using five organisms.", isDone: true)
-    ]
     static let events: [Event] = [
         Event(title: "Habit Training", category: "Study", kind: .workshop,
               start: date(11, 7, 10), end: date(11, 7, 11, 30),
@@ -217,9 +204,38 @@ enum MockData {
               ])
     ]
 
+    /// The sample gatherings were first dated October to early December 2026 and had all passed, so on 19 Dec 2026
+    /// they moved exactly ten weeks later (same weekdays): 27 Dec 2026 to 14 Feb 2027.
+    static let sampleMoveDays = 70
+
     private static func date(_ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
-        Calendar.current.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour, minute: minute)) ?? .now
+        let first = Calendar.current.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour,
+                                                               minute: minute)) ?? .now
+        return Calendar.current.date(byAdding: .day, value: sampleMoveDays, to: first) ?? first
     }
+
+    /// Each sample gathering's saved key from before the move (`Event.storageKey` holds the start time), mapped to its
+    /// key now. Bookmarks, bookings and saved copies made before the move follow their gathering with this.
+    static let movedSampleKeys: [String: String] = Dictionary(events.compactMap { event in
+        guard let before = Calendar.current.date(byAdding: .day, value: -sampleMoveDays, to: event.start) else { return nil }
+        return ("\(event.title)|\(Int(before.timeIntervalSince1970))", event.storageKey)
+    }, uniquingKeysWith: { first, _ in first })
+
+    /// The same, from the new key back to the old one.
+    static let previousSampleKeys: [String: String] = Dictionary(movedSampleKeys.map { ($1, $0) },
+                                                                 uniquingKeysWith: { first, _ in first })
+
+    static var eventsByDate: [Event] { events.sorted { $0.start < $1.start } }
+
+    /// The booking a few sample events come with, so there is something to look at. Nil for every other event.
+    static func booking(for event: Event) -> Registration? {
+        let bookedTitles = ["Mini Science Fair", "Creative Art & Craft Day", "Nature Discovery Walk"]
+        guard bookedTitles.contains(event.title) else { return nil }
+        let registrant = Registrant(parentName: "Asha Patel", email: "asha.patel@example.com", mobile: "+91 98765 43210",
+                                    childName: "Maya", childAge: "10")
+        return Registration(eventID: event.id, registrant: registrant, registeredAt: event.start, amountPaid: event.price)
+    }
+
     static let parents = [
         Parent(name: "Sara Patel", role: "Mum to Arya, 13", tags: "Space · Creative play", distanceKm: 0.8,
                about: "Finding our rhythm with art and outdoor days.",
@@ -227,14 +243,14 @@ enum MockData {
                children: [ParentChild(name: "Arya", age: 13, level: "Level A", interests: ["Space", "Reading", "Art", "Nature"])],
                interests: ["Space", "Reading", "Art", "Nature"],
                lookingFor: ["Learning groups", "Weekend outings"],
-               note: "New here, too.", place: "Potheri"),
+               place: "Potheri"),
         Parent(name: "Daniel", role: "Dad to Leo, 11", tags: "Nature · Little inventors", distanceKm: 1.4,
                about: "Happy to swap ideas for calmer learning days.",
                bio: "Weekend tinkerers and trail walkers. Leo builds something new every week and we like sharing what works.",
                children: [ParentChild(name: "Leo", age: 11, level: "Level A", interests: ["Coding", "Nature", "Sports"])],
                interests: ["Coding", "Nature", "Sports"],
                lookingFor: ["Swapping ideas", "Weekend outings"],
-               note: "Happy to share.", place: "Guduvanchery"),
+               place: "Guduvanchery"),
         Parent(name: "Preeti", role: "Mum to Ananya, 8 & Ankit, 5", tags: "Stories · Outdoor play", distanceKm: 2.9,
                about: "Stories, park days and learning with friends.",
                bio: "Story-time lovers. We spend a lot of time in the park and would like regular meet-ups for the kids.",
@@ -242,49 +258,49 @@ enum MockData {
                           ParentChild(name: "Ankit", age: 5, level: "Foundation", interests: ["Music", "Animals"])],
                interests: ["Reading", "Animals", "Music"],
                lookingFor: ["Playdates", "Learning groups"],
-               note: "Let’s learn together.", place: "Urapakkam"),
+               place: "Urapakkam"),
         Parent(name: "Sneha", role: "Mum to Noah, 7", tags: "Space · Arts & crafts", distanceKm: 4.2,
                about: "Arts, crafts and stargazing on clear nights.",
                bio: "Arts, crafts and stargazing. Noah asks a new question about the sky every evening.",
                children: [ParentChild(name: "Noah", age: 7, level: "Foundation", interests: ["Space", "Art"])],
                interests: ["Space", "Art"],
                lookingFor: ["Playdates", "Weekend outings"],
-               note: "Say hi!", place: "Kattankulathur"),
+               place: "Kattankulathur"),
         Parent(name: "Meera Iyer", role: "Mum to Kabir, 10", tags: "Coding · Chess", distanceKm: 1.1,
                about: "Kabir loves robots, chess and weekend maker sessions.",
                bio: "Kabir builds little robots from scrap and plays chess every evening. We’d love to find a small group to learn with.",
                children: [ParentChild(name: "Kabir", age: 10, level: "Level A", interests: ["Coding", "Music"])],
                interests: ["Coding", "Music"],
                lookingFor: ["Learning groups", "Swapping ideas"],
-               note: "Happy to share.", place: "Potheri"),
+               place: "Potheri"),
         Parent(name: "Rahul Menon", role: "Dad to Diya, 9", tags: "Animals · Nature", distanceKm: 3.5,
                about: "Weekend farm visits and nature journalling with Diya.",
                bio: "We volunteer at an animal shelter on weekends and keep a nature journal. Always up for a trail walk.",
                children: [ParentChild(name: "Diya", age: 9, level: "Level A", interests: ["Animals", "Nature", "Art"])],
                interests: ["Animals", "Nature", "Art"],
                lookingFor: ["Weekend outings", "Playdates"],
-               note: "Let’s learn together.", place: "Maraimalai Nagar"),
+               place: "Maraimalai Nagar"),
         Parent(name: "Divya Raman", role: "Mum to Aarav, 12", tags: "Sports · Reading", distanceKm: 5.6,
                about: "Cricket mornings, library afternoons and lots of books.",
                bio: "Aarav plays cricket every morning and reads everything he can find. We want a regular meet-up group.",
                children: [ParentChild(name: "Aarav", age: 12, level: "Level B", interests: ["Sports", "Reading"])],
                interests: ["Sports", "Reading"],
                lookingFor: ["Learning groups", "Playdates"],
-               note: "Say hi!", place: "Tambaram"),
+               place: "Tambaram"),
         Parent(name: "Karthik Subramanian", role: "Dad to Isha, 6", tags: "Music · Stories", distanceKm: 6.8,
                about: "Singing, drums and bedtime stories every day.",
                bio: "Isha is learning the keyboard and loves story circles. We’re new to homeschooling and keen to meet families.",
                children: [ParentChild(name: "Isha", age: 6, level: "Foundation", interests: ["Music", "Reading"])],
                interests: ["Music", "Reading"],
                lookingFor: ["Playdates", "Swapping ideas"],
-               note: "New here, too.", place: "Chengalpattu"),
+               place: "Chengalpattu"),
         Parent(name: "Nisha Verma", role: "Mum to Rohan, 14", tags: "Space · Coding", distanceKm: 2.2,
                about: "Rohan is deep into astronomy and Python projects.",
                bio: "Rohan built his own telescope mount and is learning Python. We’d love to connect with older kids who enjoy science.",
                children: [ParentChild(name: "Rohan", age: 14, level: "Level B", interests: ["Space", "Coding"])],
                interests: ["Space", "Coding"],
                lookingFor: ["Learning groups", "Weekend outings"],
-               note: "Happy to share.", place: "Urapakkam"),
+               place: "Urapakkam"),
         Parent(name: "Farah Khan", role: "Mum to Zaid, 7 & Zoya, 4", tags: "Art · Nature", distanceKm: 4.9,
                about: "Painting, gardening and lots of messy play.",
                bio: "We garden together and paint almost every day. Looking for relaxed, creative get-togethers.",
@@ -292,105 +308,105 @@ enum MockData {
                           ParentChild(name: "Zoya", age: 4, level: "Foundation", interests: ["Art", "Animals"])],
                interests: ["Art", "Nature", "Animals"],
                lookingFor: ["Playdates", "Weekend outings"],
-               note: "Say hi!", place: "Guduvanchery"),
+               place: "Guduvanchery"),
         Parent(name: "Priya Nair", role: "Mum to Tara, 11", tags: "Reading · Art", distanceKm: 3.0,
                about: "Book clubs, sketching and quiet library days.",
                bio: "Tara runs a tiny book club with her cousins and sketches everywhere we go.",
                children: [ParentChild(name: "Tara", age: 11, level: "Level A", interests: ["Reading", "Art"])],
                interests: ["Reading", "Art"],
                lookingFor: ["Learning groups", "Swapping ideas"],
-               note: "Let’s learn together.", place: "Kattankulathur"),
+               place: "Kattankulathur"),
         Parent(name: "Amit Deshmukh", role: "Dad to Veer, 9", tags: "Sports · Nature", distanceKm: 2.4,
                about: "Cycling, football and trekking around Kharghar hills.",
                bio: "We cycle to the Kharghar hills most weekends. Veer would love friends who enjoy the outdoors.",
                children: [ParentChild(name: "Veer", age: 9, level: "Level A", interests: ["Sports", "Nature"])],
                interests: ["Sports", "Nature"],
                lookingFor: ["Weekend outings", "Playdates"],
-               note: "Happy to share.", place: "Kharghar", city: "Mumbai"),
+               place: "Kharghar", city: "Mumbai"),
         Parent(name: "Pooja Kulkarni", role: "Mum to Anvi, 8", tags: "Music · Art", distanceKm: 4.0,
                about: "Classical dance, painting and storytelling.",
                bio: "Anvi is learning Bharatanatyam and loves painting. We’d like to meet other creative families in Navi Mumbai.",
                children: [ParentChild(name: "Anvi", age: 8, level: "Level A", interests: ["Music", "Art"])],
                interests: ["Music", "Art"],
                lookingFor: ["Playdates", "Learning groups"],
-               note: "Say hi!", place: "Navi Mumbai", city: "Mumbai"),
+               place: "Navi Mumbai", city: "Mumbai"),
         Parent(name: "Maria D’Souza", role: "Mum to Liam, 9", tags: "Nature · Sports", distanceKm: 800,
                about: "Beach mornings, surf club and shell collecting.",
                bio: "Beach mornings, surf club and shell collecting. We would love to meet other homeschooling families nearby.",
                children: [ParentChild(name: "Liam", age: 9, level: "Level A", interests: ["Nature", "Sports", "Animals"])],
                interests: ["Nature", "Sports", "Animals"],
                lookingFor: ["Weekend outings", "Playdates"],
-               note: "Say hi!", place: "Panaji", city: "Goa", country: "India"),
+               place: "Panaji", city: "Goa", country: "India"),
         Parent(name: "Rohan Naik", role: "Dad to Siya, 7", tags: "Art · Music", distanceKm: 815,
                about: "Painting by the sea and ukulele on weekends.",
                bio: "Painting by the sea and ukulele on weekends. We would love to meet other homeschooling families nearby.",
                children: [ParentChild(name: "Siya", age: 7, level: "Foundation", interests: ["Art", "Music"])],
                interests: ["Art", "Music"],
                lookingFor: ["Playdates", "Swapping ideas"],
-               note: "Say hi!", place: "Margao", city: "Goa", country: "India"),
+               place: "Margao", city: "Goa", country: "India"),
         Parent(name: "Anita Fernandes", role: "Mum to Noel, 12", tags: "Reading · Space", distanceKm: 790,
                about: "Library days, stargazing and a very full bookshelf.",
                bio: "Library days, stargazing and a very full bookshelf. We would love to meet other homeschooling families nearby.",
                children: [ParentChild(name: "Noel", age: 12, level: "Level B", interests: ["Reading", "Space"])],
                interests: ["Reading", "Space"],
                lookingFor: ["Learning groups", "Weekend outings"],
-               note: "Say hi!", place: "Calangute", city: "Goa", country: "India"),
+               place: "Calangute", city: "Goa", country: "India"),
         Parent(name: "Suresh Gowda", role: "Dad to Anika, 10", tags: "Coding · Space", distanceKm: 345,
                about: "Scratch, robotics kits and telescope nights.",
                bio: "Scratch, robotics kits and telescope nights. We would love to meet other homeschooling families nearby.",
                children: [ParentChild(name: "Anika", age: 10, level: "Level A", interests: ["Coding", "Space"])],
                interests: ["Coding", "Space"],
                lookingFor: ["Learning groups", "Swapping ideas"],
-               note: "Say hi!", place: "Indiranagar", city: "Bengaluru", country: "India"),
+               place: "Indiranagar", city: "Bengaluru", country: "India"),
         Parent(name: "Lakshmi Rao", role: "Mum to Vihaan, 6", tags: "Animals · Art", distanceKm: 350,
                about: "Pet-sitting, clay and picture books.",
                bio: "Pet-sitting, clay and picture books. We would love to meet other homeschooling families nearby.",
                children: [ParentChild(name: "Vihaan", age: 6, level: "Foundation", interests: ["Animals", "Art", "Reading"])],
                interests: ["Animals", "Art", "Reading"],
                lookingFor: ["Playdates", "Weekend outings"],
-               note: "Say hi!", place: "Whitefield", city: "Bengaluru", country: "India"),
+               place: "Whitefield", city: "Bengaluru", country: "India"),
         Parent(name: "Neha Sharma", role: "Mum to Ira, 11", tags: "Reading · Music", distanceKm: 1750,
                about: "Storytelling circles and piano practice.",
                bio: "Storytelling circles and piano practice. We would love to meet other homeschooling families nearby.",
                children: [ParentChild(name: "Ira", age: 11, level: "Level A", interests: ["Reading", "Music"])],
                interests: ["Reading", "Music"],
                lookingFor: ["Learning groups", "Swapping ideas"],
-               note: "Say hi!", place: "Dwarka", city: "Delhi", country: "India"),
+               place: "Dwarka", city: "Delhi", country: "India"),
         Parent(name: "Vikram Singh", role: "Dad to Kabir, 8", tags: "Sports · Nature", distanceKm: 1760,
                about: "Cycling, cricket and city-park picnics.",
                bio: "Cycling, cricket and city-park picnics. We would love to meet other homeschooling families nearby.",
                children: [ParentChild(name: "Kabir", age: 8, level: "Level A", interests: ["Sports", "Nature"])],
                interests: ["Sports", "Nature"],
                lookingFor: ["Weekend outings", "Playdates"],
-               note: "Say hi!", place: "Saket", city: "Delhi", country: "India"),
+               place: "Saket", city: "Delhi", country: "India"),
         Parent(name: "Aditi Joshi", role: "Mum to Myra, 9", tags: "Art · Coding", distanceKm: 1230,
                about: "Sketchbooks, Scratch games and rainy-day crafts.",
                bio: "Sketchbooks, Scratch games and rainy-day crafts. We would love to meet other homeschooling families nearby.",
                children: [ParentChild(name: "Myra", age: 9, level: "Level A", interests: ["Art", "Coding"])],
                interests: ["Art", "Coding"],
                lookingFor: ["Swapping ideas", "Playdates"],
-               note: "Say hi!", place: "Koregaon Park", city: "Pune", country: "India"),
+               place: "Koregaon Park", city: "Pune", country: "India"),
         Parent(name: "Srinivas Reddy", role: "Dad to Aditya, 13", tags: "Coding · Sports", distanceKm: 520,
                about: "Python projects and badminton every evening.",
                bio: "Python projects and badminton every evening. We would love to meet other homeschooling families nearby.",
                children: [ParentChild(name: "Aditya", age: 13, level: "Level B", interests: ["Coding", "Sports"])],
                interests: ["Coding", "Sports"],
                lookingFor: ["Learning groups", "Weekend outings"],
-               note: "Say hi!", place: "Gachibowli", city: "Hyderabad", country: "India"),
+               place: "Gachibowli", city: "Hyderabad", country: "India"),
         Parent(name: "Emma Clarke", role: "Mum to Oliver, 8", tags: "Nature · Reading", distanceKm: 8200,
                about: "Woodland walks and long library afternoons.",
                bio: "Woodland walks and long library afternoons. We would love to meet other homeschooling families nearby.",
                children: [ParentChild(name: "Oliver", age: 8, level: "Level A", interests: ["Nature", "Reading"])],
                interests: ["Nature", "Reading"],
                lookingFor: ["Weekend outings", "Swapping ideas"],
-               note: "Say hi!", place: "Hackney", city: "London", country: "United Kingdom"),
+               place: "Hackney", city: "London", country: "United Kingdom"),
         Parent(name: "Wei Tan", role: "Dad to Mei, 7", tags: "Music · Space", distanceKm: 3300,
                about: "Violin lessons and planetarium visits.",
                bio: "Violin lessons and planetarium visits. We would love to meet other homeschooling families nearby.",
                children: [ParentChild(name: "Mei", age: 7, level: "Foundation", interests: ["Music", "Space"])],
                interests: ["Music", "Space"],
                lookingFor: ["Playdates", "Learning groups"],
-               note: "Say hi!", place: "Bishan", city: "Singapore", country: "Singapore")
+               place: "Bishan", city: "Singapore", country: "Singapore")
     ]
 
     private static func parent(_ firstName: String) -> Parent { parents.first { $0.firstName == firstName } ?? parents[0] }

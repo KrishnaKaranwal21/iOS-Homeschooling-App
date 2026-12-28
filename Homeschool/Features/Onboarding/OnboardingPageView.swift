@@ -1,64 +1,53 @@
 import SwiftUI
 
-struct OnboardingPage: Identifiable {
-    enum Kind { case roadmap, community, inspiration }
-
-    let id = UUID()
-    let kind: Kind
-    let title: String
-    let subtitle: String
-    /// Optional small line under the subtitle (the community page has one).
-    let footnote: String?
-    let footnoteIcon: String?
-
-    static let all: [OnboardingPage] = [
-        .init(kind: .roadmap,
-              title: "Less guessing.\nMore growing.",
-              subtitle: "A schedule shaped around your child and their interests, a week that works for you.",
-              footnote: nil,
-              footnoteIcon: nil),
-        .init(kind: .community,
-              title: "Your people.\nYour kind of liking.",
-              subtitle: "Find nearby parents, start a chat,\nand turn shared interests into playdates.",
-              footnote: "Your area is visible. Your address isn’t.",
-              footnoteIcon: "lock"),
-        .init(kind: .inspiration,
-              title: "You don’t have to\ndo it all.",
-              subtitle: "Find classes and workshops nearby.\nOr bring your own community together.",
-              footnote: nil,
-              footnoteIcon: nil)
-    ]
-}
-
-/// One onboarding page: big title, lavender card, then a short caption.
+/// One page of the introduction: a big title, a lavender card and a short text.
 struct OnboardingPageView: View {
     let page: OnboardingPage
     @Environment(\.horizontalSizeClass) private var sizeClass
-
     @Environment(\.isLandscape) private var isLandscape
 
     var body: some View {
         if sizeClass == .regular { widePage } else { phonePage }
     }
 
-    // MARK: iPad: centred, with a larger card
+    // MARK: - iPhone
 
+    private var phonePage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            title(size: 40, tracking: -1.6, maxScale: 1.3)
+                .padding(.horizontal, 26)
+                .padding(.top, 28)
+            card
+                .frame(height: 300)
+                .background(Theme.lavender, in: .rect(cornerRadius: 40))
+                .padding(.horizontal, 24)
+                .padding(.top, 20)
+            texts(size: 16, noteSize: 14, alignment: .leading)
+                .padding(.horizontal, 30)
+                .padding(.top, 36)
+            Spacer(minLength: 0)
+        }
+    }
+
+    // MARK: - iPad
+
+    /// In the middle of the screen, with a larger card.
     private var widePage: some View {
         Group {
             if isLandscape {
                 HStack(spacing: 72) {
                     VStack(alignment: .leading, spacing: 20) {
-                        wideTitle(.leading)
-                        wideSubtitle(.leading)
+                        wideTitle
+                        wideTexts
                     }
                     .frame(maxWidth: 460, alignment: .leading)
                     wideCard
                 }
             } else {
                 VStack(spacing: 36) {
-                    wideTitle(.center)
+                    wideTitle
                     wideCard
-                    wideSubtitle(.center)
+                    wideTexts
                 }
             }
         }
@@ -66,89 +55,55 @@ struct OnboardingPageView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func wideTitle(_ alignment: TextAlignment) -> some View {
-        Text(page.title)
-            .scaledFont(46, weight: .bold, maxScale: 1.2)
-            .tracking(-1.8)
-            .lineSpacing(-6)
-            .foregroundStyle(Theme.ink)
-            .multilineTextAlignment(alignment)
+    private var wideTitle: some View {
+        title(size: 46, tracking: -1.8, maxScale: 1.2)
+            .multilineTextAlignment(isLandscape ? .leading : .center)
     }
 
-    private func wideSubtitle(_ alignment: TextAlignment) -> some View {
-        VStack(spacing: 12) {
-            Text(page.subtitle)
-                .scaledFont(18, maxScale: 1.3)
-                .foregroundStyle(Theme.muted)
-            if let footnote = page.footnote {
-                HStack(spacing: 10) {
-                    if let icon = page.footnoteIcon {
-                        Image(systemName: icon).scaledFont(14, maxScale: 1.3)
-                    }
-                    Text(footnote).scaledFont(15, maxScale: 1.3)
-                }
-                .foregroundStyle(Theme.muted)
-            }
-        }
-        .multilineTextAlignment(alignment)
-        .frame(maxWidth: 520)
+    private var wideTexts: some View {
+        texts(size: 18, noteSize: 15)
+            .multilineTextAlignment(isLandscape ? .leading : .center)
+            .frame(maxWidth: 520)
     }
 
-    /// The phone card, drawn at its phone size and scaled up so nothing inside it gets lost.
+    /// The card of the phone, scaled up so that nothing inside it gets lost.
     private var wideCard: some View {
         card
             .frame(width: 345, height: 300)
             .scaleEffect(1.32)
             .frame(width: 456, height: 396)
-            .background(Theme.lavender, in: .rect(cornerRadius: 48))
+            .background(Theme.lavender)
             .clipShape(.rect(cornerRadius: 48))
     }
 
-    // MARK: iPhone
+    // MARK: - Parts of both
 
-    private var phonePage: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(page.title)
-                .scaledFont(40, weight: .bold, maxScale: 1.3)
-                .tracking(-1.6)
-                .lineSpacing(-6)
-                .foregroundStyle(Theme.ink)
-                .padding(.horizontal, 26)
-                .padding(.top, 28)
-
-            card
-                .frame(height: 300)
-                .background(Theme.lavender, in: .rect(cornerRadius: 40))
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
-
-            VStack(alignment: .leading, spacing: 12) {
-                Text(page.subtitle)
-                    .scaledFont(16, maxScale: 1.3)
-                    .foregroundStyle(Theme.muted)
-
-                if let footnote = page.footnote {
-                    HStack(spacing: 10) {
-                        if let icon = page.footnoteIcon {
-                            Image(systemName: icon).scaledFont(13, maxScale: 1.3)
-                        }
-                        Text(footnote).scaledFont(14, maxScale: 1.3)
-                    }
-                    .foregroundStyle(Theme.muted)
-                }
-            }
-            .padding(.horizontal, 30)
-            .padding(.top, 36)
-
-            Spacer(minLength: 0)
+    @ViewBuilder private var card: some View {
+        switch page {
+        case .roadmap: RoadmapCard()
+        case .community: CommunityCard()
+        case .inspiration: InspirationCard()
         }
     }
 
-    @ViewBuilder private var card: some View {
-        switch page.kind {
-        case .roadmap:     RoadmapCard()
-        case .community:   CommunityCard()
-        case .inspiration: InspirationCard()
+    private func title(size: CGFloat, tracking: CGFloat, maxScale: CGFloat) -> some View {
+        Text(page.title)
+            .scaledFont(size, weight: .bold, maxScale: maxScale)
+            .tracking(tracking)
+            .lineSpacing(-6)
+            .foregroundStyle(Theme.ink)
+    }
+
+    private func texts(size: CGFloat, noteSize: CGFloat, alignment: HorizontalAlignment = .center) -> some View {
+        VStack(alignment: alignment, spacing: 12) {
+            Text(page.subtitle).scaledFont(size, maxScale: 1.3)
+            if let note = page.privacyNote {
+                HStack(spacing: 10) {
+                    Image(systemName: "lock").scaledFont(noteSize - 1, maxScale: 1.3)
+                    Text(note).scaledFont(noteSize, maxScale: 1.3)
+                }
+            }
         }
+        .foregroundStyle(Theme.muted)
     }
 }

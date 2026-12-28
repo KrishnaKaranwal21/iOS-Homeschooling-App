@@ -1,132 +1,98 @@
 import SwiftUI
 
+/// The Gather tab: gatherings and workshops to search, save and book.
 struct GatherView: View {
+    private static let pageSize = 3
+    private static let topID = "gather.top"
+
     @Environment(AppState.self) private var state
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var filter = GatherFeedFilter()
-    @State private var place: Place = .nearYou
+    @State private var place = Place.nearYou
     @State private var showFilters = false
     @State private var showLocationPicker = false
-    @State private var showHost = false
-    @State private var showProfile = false
-    @State private var showProfilePrompt = false
-    @State private var openProfileAfterPrompt = false
-    @State private var pageLimit = 3
-    @State private var feedGeneration = UUID()
-    private let pageSize = 3
-
-    private var events: [Event] {
-        GatherFeedCategory.prioritize(state.events.filter {
-            filter.includes($0) && PlaceCatalog.matches($0, selection: place, home: state.homeLocation)
-        }, interests: state.child.interests)
-    }
-    private var activeFilterCount: Int {
-        (filter.freeOnly ? 1 : 0) + (filter.onlineOnly ? 1 : 0) + (place != .nearYou ? 1 : 0)
-    }
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 18, alignment: .top), count: sizeClass == .regular ? 2 : 1)
-    }
-
-    private static let topID = "gather.top"
+    @State private var hosting = HostEventFlow()
+    /// How many events are shown. More appear when the parent reaches the loading card at the end.
+    @State private var shownCount = Self.pageSize
+    /// Changes with every new list, so that the loading card starts waiting again.
+    @State private var listID = UUID()
 
     var body: some View {
         ScrollViewReader { proxy in
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                Color.clear.frame(height: 0).id(Self.topID)
-                VStack(spacing: 0) {
-                    ViewThatFits(in: .horizontal) {
-                        TabPageHeader(title: "Gather") {
-                            likedEventsButton
-                            hostEventButton
-                        }
-                        VStack(alignment: .leading, spacing: 8) {
-                            TabPageHeader(title: "Gather") {
-                                likedEventsButton
-                            }
-                            hostEventButton.frame(maxWidth: .infinity, alignment: .trailing)
-                        }
-                    }
-                    .padding(.horizontal, TabPageLayout.horizontalInset).padding(.bottom, 12)
-                    discoveryControls.padding(.bottom, 20)
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    Color.clear.frame(height: 0).id(Self.topID)
+                    header.padding(.bottom, 12)
+                    searchRow.padding(.bottom, 20)
+                    categoryChips
+                    feed
                 }
-                Section {
-                    if events.isEmpty {
-                        emptyState.padding(.top, 44)
-                    } else {
-                        LazyVGrid(columns: columns, alignment: .leading, spacing: 18) {
-                            ForEach(Array(events.prefix(pageLimit))) { event in
-                                GatherFeedCard(event: event)
-                            }
-                            if events.count > pageLimit {
-                                GatherLoadingCard()
-                                    .id("\(feedGeneration)-\(pageLimit)")
-                                    .task { await revealNextPage(generation: feedGeneration) }
-                            }
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 12)
-                    }
-                } header: {
-                    categoryStrip
-                }
+                .padding(.top, TabPageLayout.topInset)
+                .padding(.bottom, 24)
             }
-            .padding(.top, TabPageLayout.topInset)
-            .padding(.bottom, 24)
-        }
-        .background(Theme.background.ignoresSafeArea())
-        .scrollDismissesKeyboard(.interactively)
-        .scrollTitleBar("Gather")
-        .toolbarVisibility(.hidden, for: .navigationBar)
-        .navigationDestination(for: Event.self) { EventDetailView(event: $0) }
-        .navigationDestination(isPresented: $showHost) { HostEventView() }
-        .navigationDestination(isPresented: $showProfile) { ProfileView() }
-        .sheet(isPresented: $showFilters) { filtersSheet }
-        .sheet(isPresented: $showLocationPicker) {
-            LocationPickerSheet(selection: place, home: state.homeLocation) { place = $0 }
-        }
-        .sheet(isPresented: $showProfilePrompt, onDismiss: {
-            if openProfileAfterPrompt {
-                openProfileAfterPrompt = false
-                showProfile = true
+            .background(Theme.background.ignoresSafeArea())
+            .scrollDismissesKeyboard(.interactively)
+            .scrollTitleBar("Gather")
+            .toolbarVisibility(.hidden, for: .navigationBar)
+            // Gatherings, bookings and questions from the server. Pull down to check for new ones.
+            .task { await state.syncGather() }
+            .refreshable { await state.syncGather() }
+            .navigationDestination(for: Event.self) { EventDetailView(event: $0) }
+            .hostEventFlow($hosting)
+            .sheet(isPresented: $showFilters) { filtersSheet }
+            .sheet(isPresented: $showLocationPicker) {
+                LocationPickerSheet(selection: place, home: state.homeLocation) { place = $0 }
             }
-        }) {
-            CompleteProfileSheet(missing: state.missingProfileItems) {
-                openProfileAfterPrompt = true
-                showProfilePrompt = false
-            }
-        }
-        .onChange(of: filter) { resetPagination() }
-        .onChange(of: place) { resetPagination() }
-        .onChange(of: state.child.interests) { resetPagination() }
-        .onChange(of: state.child.id) { resetPagination() }
-        // A new label always opens from the top, not where the previous one was scrolled to.
-        .onChange(of: filter.category) { proxy.scrollTo(Self.topID, anchor: .top) }
+            .onChange(of: filter) { startNewList() }
+            .onChange(of: place) { startNewList() }
+            .onChange(of: state.child.id) { startNewList() }
+            .onChange(of: state.child.interests) { startNewList() }
+            // Another category starts at the top, not where the last one was scrolled to.
+            .onChange(of: filter.category) { proxy.scrollTo(Self.topID, anchor: .top) }
         }
     }
 
-    private var likedEventsButton: some View {
-        NavigationLink {
+    // MARK: - Title
+
+    private var header: some View {
+        ViewThatFits(in: .horizontal) {
+            TabPageHeader(title: "Gather") {
+                savedEventsButton
+                hostButton
+            }
+            // With large text the buttons don't fit next to each other.
+            VStack(alignment: .leading, spacing: 8) {
+                TabPageHeader(title: "Gather") { savedEventsButton }
+                hostButton.frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .padding(.horizontal, TabPageLayout.horizontalInset)
+    }
+
+    private var savedEventsButton: some View {
+        let count = state.savedEvents.count
+        return NavigationLink {
             SavedEventsView()
         } label: {
-            Image(systemName: state.savedEvents.isEmpty ? "heart" : "heart.fill")
-                .scaledFont(20, weight: .regular)
+            Image(systemName: count == 0 ? "heart" : "heart.fill")
+                .scaledFont(20)
                 .foregroundStyle(Theme.accent)
                 .frame(width: 44, height: 44)
                 .gatherGlass(in: Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Liked events, \(state.savedEvents.count) saved")
+        .accessibilityLabel("Liked events, \(count) saved")
         .accessibilityIdentifier("gather.likedEvents")
     }
 
-    private var hostEventButton: some View {
-        Button(action: hostEvent) {
+    private var hostButton: some View {
+        Button(action: startHosting) {
             Label("Host an event", systemImage: "plus")
                 .scaledFont(14, weight: .semibold, maxScale: 1.3)
                 .foregroundStyle(Theme.accent)
-                .padding(.horizontal, 15).frame(minHeight: 44)
+                .padding(.horizontal, 15)
+                .frame(minHeight: 44)
                 .background(Theme.lilac, in: Capsule())
                 .fixedSize(horizontal: true, vertical: false)
         }
@@ -134,61 +100,81 @@ struct GatherView: View {
         .accessibilityIdentifier("gather.hostEvent")
     }
 
-    private var discoveryControls: some View {
-        VStack(spacing: 16) {
-            HStack(spacing: 14) {
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass").scaledFont(20, maxScale: 1.35)
-                        .foregroundStyle(Theme.secondary)
-                    TextField("Search events or activities…", text: $filter.query)
-                        .scaledFont(16, maxScale: 1.35).submitLabel(.search)
-                        .accessibilityIdentifier("gather.search")
-                    if !filter.query.isEmpty {
-                        Button { filter.query = "" } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.secondary)
-                        }.accessibilityLabel("Clear search")
-                    }
-                }
-                .padding(.horizontal, 18).frame(minHeight: 50)
-                .background(Theme.field, in: Capsule())
-                Button { showFilters = true } label: {
-                    Image(systemName: "line.3.horizontal.decrease")
-                        .scaledFont(23, weight: .regular, maxScale: 1.35)
-                        .foregroundStyle(Theme.ink).frame(width: 44, height: 48)
-                        .overlay(alignment: .topTrailing) {
-                            if activeFilterCount > 0 {
-                                Text("\(activeFilterCount)").font(.caption2.bold()).foregroundStyle(.white)
-                                    .frame(width: 17, height: 17).background(Theme.accentFill, in: Circle())
-                            }
-                        }
-                }
-                .accessibilityLabel("Filters and your events")
-                .accessibilityIdentifier("gather.filters")
-            }
-            .padding(.horizontal, 20)
-
-        }
-        .buttonStyle(.plain)
+    private func startHosting() {
+        hosting.start(missing: state.missingProfileItems)
     }
 
-    /// Same look as the filter chips in Chats: rounded pills, lavender when selected.
-    private var categoryStrip: some View {
+    // MARK: - Search and filters
+
+    private var searchRow: some View {
+        HStack(spacing: 14) {
+            searchField
+            filterButton
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 20)
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .scaledFont(20, maxScale: 1.35)
+                .foregroundStyle(Theme.secondary)
+            TextField("Search events or activities…", text: $filter.query)
+                .scaledFont(16, maxScale: 1.35)
+                .submitLabel(.search)
+                .accessibilityIdentifier("gather.search")
+            if !filter.query.isEmpty {
+                Button { filter.query = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.secondary)
+                }
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .padding(.horizontal, 18)
+        .frame(minHeight: 50)
+        .background(Theme.field, in: Capsule())
+    }
+
+    private var filterButton: some View {
+        // The search text and the category aren't counted: the parent sees them on the page.
+        let activeFilters = [filter.freeOnly, filter.onlineOnly, place != .nearYou].filter { $0 }.count
+        return Button { showFilters = true } label: {
+            Image(systemName: "line.3.horizontal.decrease")
+                .scaledFont(23, maxScale: 1.35)
+                .foregroundStyle(Theme.ink)
+                .frame(width: 44, height: 48)
+                .overlay(alignment: .topTrailing) {
+                    if activeFilters > 0 {
+                        Text("\(activeFilters)")
+                            .font(.caption2.bold())
+                            .foregroundStyle(.white)
+                            .frame(width: 17, height: 17)
+                            .background(Theme.accentFill, in: Circle())
+                    }
+                }
+        }
+        .accessibilityLabel("Filters and your events")
+        .accessibilityIdentifier("gather.filters")
+    }
+
+    private var filtersSheet: some View {
+        GatherFiltersSheet(filter: $filter, place: $place) {
+            showFilters = false
+            showLocationPicker = true
+        } onHost: {
+            showFilters = false
+            startHosting()
+        }
+    }
+
+    private var categoryChips: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 ForEach(GatherFeedCategory.ordered(interests: state.child.interests)) { category in
-                    let selected = filter.category == category
-                    Button { filter.category = category } label: {
-                        Text(category.rawValue)
-                            .scaledFont(15, weight: selected ? .semibold : .regular, maxScale: 1.2)
-                            .lineLimit(1)
-                            .foregroundStyle(selected ? Theme.ink : Theme.secondary)
-                            .padding(.horizontal, 16)
-                            .frame(height: 36)
-                            .background(Capsule().fill(selected ? Color(hex: 0xD9D2FF) : Theme.field))
-                            .contentShape(Capsule())
+                    CategoryChip(title: category.rawValue, isSelected: filter.category == category) {
+                        filter.category = category
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
             .padding(.horizontal, 20)
@@ -197,111 +183,65 @@ struct GatherView: View {
         .padding(.vertical, 8)
     }
 
-    private var filtersSheet: some View {
-        NavigationStack {
-            List {
-                Section("Discover") {
-                    Button {
-                        showFilters = false
-                        showLocationPicker = true
-                    } label: {
-                        HStack { Label("Location", systemImage: "mappin.and.ellipse"); Spacer(); Text(place.name).foregroundStyle(Theme.secondary) }
-                    }
-                    Toggle("Free events only", isOn: $filter.freeOnly).tint(Theme.accent)
-                    Toggle("Online events only", isOn: $filter.onlineOnly).tint(Theme.accent)
-                }
+    // MARK: - The events
 
-                Section("Your gatherings") {
-                    NavigationLink {
-                        SavedEventsView()
-                    } label: {
-                        Label(
-                            "Liked events (\(state.savedEvents.count))",
-                            systemImage: "heart"
-                        )
-                    }
-
-                    NavigationLink {
-                        PastEventsView()
-                    } label: {
-                        Label("Past events", systemImage: "clock.arrow.circlepath")
-                    }
-
-                    Button {
-                        filter.category = .yours
-                        showFilters = false
-                    } label: {
-                        Label("Your events", systemImage: "calendar")
-                    }
-
-                    NavigationLink {
-                        GatherTicketsView()
-                    } label: {
-                        Label("Your tickets", systemImage: "ticket")
-                    }
-
-                    Button {
-                        showFilters = false
-                        hostEvent()
-                    } label: {
-                        Label("Host an event", systemImage: "plus.circle")
-                    }
-                }
-
-                if !state.hostedEventsWithQuestions.isEmpty {
-                    Section("Questions for you") {
-                        ForEach(state.hostedEventsWithQuestions) { event in
-                            NavigationLink {
-                                EventDetailView(event: event)
-                            } label: {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(event.title)
-                                    Text("\(event.unansweredCount) unanswered questions").font(.caption).foregroundStyle(Theme.secondary)
-                                }
-                            }
-                        }
-                    }
-                }
-                Section {
-                    Button("Reset filters") { filter = GatherFeedFilter(); place = .nearYou }
-                }
-            }
-            // Text buttons and "Done" are black, not purple. Toggles keep the app's purple.
-            .tint(Theme.ink)
-            .navigationTitle("Make it your kind of day")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showFilters = false } } }
+    /// Everything that fits the filters. What the child likes comes first.
+    private var matchingEvents: [Event] {
+        let events = state.events.filter {
+            filter.includes($0) && PlaceCatalog.matches($0, selection: place, home: state.homeLocation)
         }
-        .presentationDragIndicator(.visible)
+        return GatherFeedCategory.prioritize(events, interests: state.child.interests)
     }
 
-    private var emptyState: some View {
+    @ViewBuilder private var feed: some View {
+        let events = matchingEvents
+        if events.isEmpty {
+            noEvents.padding(.top, 44)
+        } else {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 18) {
+                ForEach(events.prefix(shownCount)) { GatherFeedCard(event: $0) }
+                if events.count > shownCount {
+                    GatherLoadingCard()
+                        .id("\(listID)-\(shownCount)")
+                        .task { await showMore() }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+        }
+    }
+
+    private var columns: [GridItem] {
+        let column = GridItem(.flexible(), spacing: 18, alignment: .top)
+        return sizeClass == .regular ? [column, column] : [column]
+    }
+
+    private var noEvents: some View {
         ContentUnavailableView {
             Label("A little quiet here", systemImage: "sparkles")
         } description: {
             Text("Try another location or category to find your next gathering.")
         } actions: {
-            Button("Explore all upcoming events") { filter = GatherFeedFilter(); place = .world }
-                .buttonStyle(.bordered).tint(Theme.accent)
+            Button("Explore all upcoming events") {
+                filter = GatherFeedFilter()
+                place = .world
+            }
+            .buttonStyle(.bordered)
+            .tint(Theme.accent)
         }
     }
 
-    private func hostEvent() {
-        if state.missingProfileItems.isEmpty { showHost = true } else { showProfilePrompt = true }
+    private func startNewList() {
+        listID = UUID()
+        shownCount = Self.pageSize
     }
 
-    private func resetPagination() {
-        feedGeneration = UUID()
-        pageLimit = pageSize
-    }
-
-    @MainActor private func revealNextPage(generation: UUID) async {
-        // The current catalog is local. Reveal it in finite pages, with the same loading treatment ready for a
-        // paginated event service. Never duplicate events at the end.
+    /// Shows the next few events after a moment. They are already on this device, so nothing is really loaded.
+    private func showMore() async {
+        // Waiting stops with an error when the loading card goes away, for example because of a new filter.
         do { try await Task.sleep(for: .milliseconds(750)) } catch { return }
-        guard !Task.isCancelled, generation == feedGeneration else { return }
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) {
-            pageLimit = min(pageLimit + pageSize, events.count)
+            shownCount = min(shownCount + Self.pageSize, matchingEvents.count)
         }
     }
 }

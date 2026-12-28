@@ -17,11 +17,6 @@ struct PhoneCountry: Identifiable, Hashable {
 
     static let india = PhoneCountry(iso: "IN", dial: "91")
 
-    /// Shown first in the list.
-    static let popular: [PhoneCountry] = ["IN", "US", "GB", "AE", "SG", "AU", "CA"].compactMap { iso in
-        all.first { $0.iso == iso }
-    }
-
     /// Every country and territory with its calling code.
     static let all: [PhoneCountry] = [
         ("AF","93"),("AL","355"),("DZ","213"),("AS","1684"),("AD","376"),("AO","244"),("AI","1264"),

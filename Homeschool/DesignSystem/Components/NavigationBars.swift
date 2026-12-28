@@ -6,15 +6,11 @@ import SwiftUI
 /// scrolls under it and shows through, blurred, with a hairline along the bottom. It reaches up
 /// under the status bar.
 struct TranslucentBarBackground: View {
-    var showsDivider = true
-
     var body: some View {
         Rectangle()
             .fill(.ultraThinMaterial.opacity(0.85))
             .overlay(alignment: .bottom) {
-                if showsDivider {
-                    Rectangle().fill(Color.primary.opacity(0.14)).frame(height: 0.5)
-                }
+                Rectangle().fill(Color.primary.opacity(0.14)).frame(height: 0.5)
             }
             .ignoresSafeArea(edges: .top)
     }
@@ -65,16 +61,15 @@ struct ScrollBlurHeader<Bar: View>: ViewModifier {
         content
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 let offsetY = geometry.contentOffset.y + geometry.contentInsets.top
-                // A larger divisor makes the blur fade in more slowly.
-                let progress = offsetY / 12.0
-                return min(max(progress, 0), 1) // Clamp between 0 and 1
+                // From 0 to 1 over the first 12 points. A larger number makes the blur fade in more slowly.
+                return min(max(offsetY / 12, 0), 1)
             } action: { _, progress in
                 scrollProgress = progress
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 bar.background {
                     TranslucentBarBackground()
-                        .opacity(scrollProgress) // Smooth continuous opacity
+                        .opacity(scrollProgress)
                 }
             }
     }
@@ -115,9 +110,17 @@ struct ScrollNavigationTitle: ViewModifier {
 // MARK: - View extensions
 
 extension View {
-    func scrollTitleBar(_ title: String) -> some View { modifier(ScrollTitleBar(title: title)) }
-    func scrollBlurHeader<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View { modifier(ScrollBlurHeader(bar: bar())) }
-    func scrollNavigationTitle(_ title: String) -> some View { modifier(ScrollNavigationTitle(title: title)) }
+    func scrollTitleBar(_ title: String) -> some View {
+        modifier(ScrollTitleBar(title: title))
+    }
+
+    func scrollBlurHeader<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        modifier(ScrollBlurHeader(bar: bar()))
+    }
+
+    func scrollNavigationTitle(_ title: String) -> some View {
+        modifier(ScrollNavigationTitle(title: title))
+    }
 }
 
 // MARK: - TabPageLayout
@@ -132,6 +135,7 @@ enum TabPageLayout {
 
 // MARK: - TabPageHeader
 
+/// The big title at the top of a tab, with its buttons on the right.
 struct TabPageHeader<Actions: View>: View {
     let title: String
     @ViewBuilder var actions: Actions

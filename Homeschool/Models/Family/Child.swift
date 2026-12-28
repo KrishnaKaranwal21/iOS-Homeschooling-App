@@ -21,8 +21,17 @@ struct Child: Equatable, Identifiable, Codable {
     /// The id of the exam window the family registered for (see `ExamCalendar`).
     var examRegisteredSession: String? = nil
     var examRemindersSaved: Bool? = nil
+    /// First day of the child's exams, entered by the family. Drives the switch from new learning to revision.
+    var examDate: Date? = nil
+    /// The day the family wants learning to start, asked when the child is set up; nothing is planned before it.
+    /// Nil for children set up before 18 Dec 2026 (they plan as before).
+    var startDate: Date? = nil
 
-    static let weekdays = ["M", "T", "W", "T", "F", "S", "S"]
+    /// True for a day before the child's chosen start.
+    func isBeforeStart(_ date: Date) -> Bool {
+        guard let startDate else { return false }
+        return Calendar.current.startOfDay(for: date) < Calendar.current.startOfDay(for: startDate)
+    }
 
     /// Blank profile used when onboarding starts: nothing is pre-filled.
     /// A new value every time, so each child gets their own id.
@@ -32,22 +41,17 @@ struct Child: Equatable, Identifiable, Codable {
               hoursPerDay: 4, supportHours: 2)
     }
 
-    /// Sample data for previews only.
-    static let sample = Child(name: "Maya", curriculum: "NIOS", level: "Level C",
-                              birthDate: Date(timeIntervalSince1970: 1_368_576_000),
-                              interests: ["Coding", "Art"], learningDays: ["Mon", "Tue", "Thu", "Fri"],
-                              hoursPerDay: 4, supportHours: 2,
-                              selectedSubjects: ["core|Mathematics", "core|Science", "core|Social Science",
-                                                 "lang|English", "skill|Computer Skills"])
-
     var isBasicsComplete: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !name.isBlank
             && !level.isEmpty
             && birthDate != nil
     }
 }
 
 extension Child {
+    /// The child's age today. Nil without a date of birth.
+    var age: Int? { birthDate.map { AgeRules.age(of: $0, on: .now) } }
+
     /// "NIOS OBE · Level C" for the OBE levels, otherwise "NIOS · Grade 10".
     var programmeText: String {
         let obeLevels = ["Level A", "Level B", "Level C"]
@@ -69,12 +73,14 @@ extension Child {
         set { examRemindersSaved = newValue }
     }
 
-    /// Whole days from today to the last date. Negative once it has passed.
+    /// Whole days from today to the last date to register. Nil for OBE, which has no common date.
     var daysUntilExamDeadline: Int? {
-        guard let window = examWindow else { return nil }
-        let calendar = Calendar.current
-        return calendar.dateComponents([.day], from: calendar.startOfDay(for: .now),
-                                       to: calendar.startOfDay(for: window.lastDate)).day
+        examWindow.map { Calendar.current.wholeDays(from: .now, to: $0.lastDate) }
+    }
+
+    /// Whole days from `day` to the first exam day. Negative once it has passed; nil without an exam date.
+    func daysUntilExam(from day: Date) -> Int? {
+        examDate.map { Calendar.current.wholeDays(from: day, to: $0) }
     }
 
     /// True when the child isn't registered and the last date is within a month.
@@ -85,13 +91,15 @@ extension Child {
 
     /// Names of the chosen subjects, taken from keys like "groupId|Subject name".
     var subjectNames: [String] {
+        let names = selectedSubjects.compactMap { key in
+            key.split(separator: "|", omittingEmptySubsequences: false).last.map(String.init)
+        }
         // A subject offered in two groups (for example Environmental Science) is one subject.
-        Array(Set(selectedSubjects.compactMap { $0.split(separator: "|", omittingEmptySubsequences: false).last.map(String.init) }))
-            .sorted()
+        return Set(names).sorted()
     }
 
     var displayName: String {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let trimmed = name.trimmed
         return trimmed.isEmpty ? "Your child" : trimmed
     }
 }

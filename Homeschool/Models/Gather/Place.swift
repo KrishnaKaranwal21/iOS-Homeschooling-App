@@ -16,23 +16,14 @@ struct Place: Identifiable, Hashable, Codable {
     static let potheri = Place(name: "Potheri", detail: "Chennai area, India", country: "India", kind: .area)
 }
 
+/// The places offered in the location picker, and the rules for what belongs to each of them.
 enum PlaceCatalog {
     /// Closest areas first. These are shown at the top of the list.
-    static let nearby: [Place] = [
-        .potheri,
-        Place(name: "Guduvanchery", detail: "Chennai area, India", country: "India", kind: .area),
-        Place(name: "Urapakkam", detail: "Chennai area, India", country: "India", kind: .area),
-        Place(name: "Chengalpattu", detail: "Chennai area, India", country: "India", kind: .area),
-        Place(name: "Maraimalai Nagar", detail: "Chennai area, India", country: "India", kind: .area),
-        Place(name: "Tambaram", detail: "Chennai area, India", country: "India", kind: .area),
-        Place(name: "Kattankulathur", detail: "Chennai area, India", country: "India", kind: .area)
-    ]
+    static let nearby = areas(["Potheri", "Guduvanchery", "Urapakkam", "Chengalpattu", "Maraimalai Nagar", "Tambaram",
+                               "Kattankulathur"], around: "Chennai")
 
     /// Areas in Mumbai that have families or events.
-    static let mumbaiAreas: [Place] = [
-        Place(name: "Kharghar", detail: "Mumbai area, India", country: "India", kind: .area),
-        Place(name: "Navi Mumbai", detail: "Mumbai area, India", country: "India", kind: .area)
-    ]
+    static let mumbaiAreas = areas(["Kharghar", "Navi Mumbai"], around: "Mumbai")
 
     static let india: [Place] = [
         Place(name: "India", detail: "Whole country", country: "India", kind: .country)
@@ -51,9 +42,13 @@ enum PlaceCatalog {
         ("Singapore", "Singapore"), ("Dubai", "United Arab Emirates"), ("Paris", "France"),
         ("Berlin", "Germany"), ("Tokyo", "Japan"), ("Kuala Lumpur", "Malaysia"),
         ("Colombo", "Sri Lanka"), ("Kathmandu", "Nepal"), ("Auckland", "New Zealand")
-    ].map { Place(name: $0.0, detail: $0.1, country: $0.1, kind: .city) }
+    ].map { city, country in Place(name: city, detail: country, country: country, kind: .city) }
 
     static var all: [Place] { nearby + mumbaiAreas + india + worldCountries + worldCities }
+
+    private static func areas(_ names: [String], around city: String) -> [Place] {
+        names.map { Place(name: $0, detail: "\(city) area, India", country: "India", kind: .area) }
+    }
 
     /// Areas that belong to a city, so choosing "Chennai" also shows events in Potheri and nearby.
     private static let areasByCity: [String: Set<String>] = [
@@ -61,44 +56,38 @@ enum PlaceCatalog {
         "Mumbai": Set(mumbaiAreas.map(\.name)),
         "Thane": Set(mumbaiAreas.map(\.name))
     ]
+}
 
+// MARK: - Matching
+
+extension PlaceCatalog {
     /// Whether an event is relevant to the place chosen in the filter.
-    /// Area names that count as "near" a home location.
-    static func nearbyNames(around home: Place) -> Set<String> {
-        if nearby.contains(where: { $0.name == home.name }) { return Set(nearby.map(\.name)) }
-        if mumbaiAreas.contains(where: { $0.name == home.name }) { return Set(mumbaiAreas.map(\.name)) }
-        if let areas = areasByCity[home.name] { return areas.union([home.name]) }
-        return [home.name]
-    }
-
-    /// Static profiles follow the chosen area/city rather than retaining the original demo location.
-    static func matchesCommunity(_ parent: Parent, home: Place) -> Bool {
-        guard parent.distanceKm <= CommunityOptions.nearKm else { return false }
-        // The whole country, or a city or area named in the profile, also counts.
-        if home.kind == .country || home.kind == .world {
-            return home.kind == .world || home.country.isEmpty
-                || parent.country.localizedCaseInsensitiveCompare(home.country) == .orderedSame
+    static func matches(_ event: Event, selection: Place, home: Place = .potheri) -> Bool {
+        if event.mode == .online { return true }
+        switch selection.kind {
+        case .world:   return true
+        case .nearby:  return isNearby(event.locality, home: home)
+        case .country: return isSame(event.country, selection.country)
+        case .area:    return isSame(event.locality, selection.name)
+        case .city:    return isSame(event.locality, selection.name) || isArea(event.locality, of: selection.name)
         }
-        if home.name.localizedCaseInsensitiveCompare(parent.city) == .orderedSame { return true }
-        return nearbyNames(around: home).contains { $0.localizedCaseInsensitiveCompare(parent.place) == .orderedSame }
     }
 
     /// Community filter for the place chosen in the picker. "Near you" keeps the 10 km rule;
     /// any other choice lists the parents who live in that area, city or country.
     static func matchesCommunity(_ parent: Parent, selection: Place, home: Place) -> Bool {
-        func same(_ a: String, _ b: String) -> Bool { a.localizedCaseInsensitiveCompare(b) == .orderedSame }
         switch selection.kind {
         case .nearby:
             return matchesCommunity(parent, home: home)
         case .world:
             return true
         case .country:
-            return same(parent.country, selection.country) || same(parent.country, selection.name)
+            return isSame(parent.country, selection.country) || isSame(parent.country, selection.name)
         case .area:
-            return same(parent.place, selection.name)
+            return isSame(parent.place, selection.name)
         case .city:
-            if same(parent.city, selection.name) || same(parent.place, selection.name) { return true }
-            if areasByCity[selection.name]?.contains(parent.place) ?? false { return true }
+            if isSame(parent.city, selection.name) || isSame(parent.place, selection.name) { return true }
+            if isArea(parent.place, of: selection.name) { return true }
             // Places found through map search can come back as "Panaji, Goa" style names.
             return !selection.name.isEmpty
                 && (parent.city.localizedCaseInsensitiveContains(selection.name)
@@ -107,16 +96,34 @@ enum PlaceCatalog {
         }
     }
 
-    static func matches(_ event: Event, selection: Place, home: Place = .potheri) -> Bool {
-        if event.mode == .online { return true }
-        switch selection.kind {
+    /// "Near you" for parents: within 10 km, and in or around the home place the family set.
+    static func matchesCommunity(_ parent: Parent, home: Place) -> Bool {
+        guard parent.distanceKm <= CommunityOptions.nearKm else { return false }
+        switch home.kind {
         case .world:   return true
-        case .nearby:  return nearbyNames(around: home).contains { $0.localizedCaseInsensitiveCompare(event.locality) == .orderedSame }
-        case .country: return event.country.localizedCaseInsensitiveCompare(selection.country) == .orderedSame
-        case .area:    return event.locality.localizedCaseInsensitiveCompare(selection.name) == .orderedSame
-        case .city:
-            if event.locality.localizedCaseInsensitiveCompare(selection.name) == .orderedSame { return true }
-            return areasByCity[selection.name]?.contains(event.locality) ?? false
+        case .country: return home.country.isEmpty || isSame(parent.country, home.country)
+        case .nearby, .area, .city:
+            return isSame(parent.city, home.name) || isNearby(parent.place, home: home)
         }
+    }
+
+    /// Area names that count as "near" a home location.
+    static func nearbyNames(around home: Place) -> Set<String> {
+        if nearby.contains(where: { $0.name == home.name }) { return Set(nearby.map(\.name)) }
+        if mumbaiAreas.contains(where: { $0.name == home.name }) { return Set(mumbaiAreas.map(\.name)) }
+        return (areasByCity[home.name] ?? []).union([home.name])
+    }
+
+    private static func isNearby(_ area: String, home: Place) -> Bool {
+        nearbyNames(around: home).contains { isSame($0, area) }
+    }
+
+    private static func isArea(_ area: String, of city: String) -> Bool {
+        areasByCity[city]?.contains(area) ?? false
+    }
+
+    /// The same name, whether or not it uses capital letters.
+    private static func isSame(_ first: String, _ second: String) -> Bool {
+        first.localizedCaseInsensitiveCompare(second) == .orderedSame
     }
 }

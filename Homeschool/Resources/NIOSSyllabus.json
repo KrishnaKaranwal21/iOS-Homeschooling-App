@@ -1,5 +1,5 @@
 {
-  "checkedOn": "2026-11-17",
+  "checkedOn": "2026-12-18",
   "subjects": [
     {
       "id": "nios:obe-a:102:exemplar-2020",
@@ -4209,6 +4209,43 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/201.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/201.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/201.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/201.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/201.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/201%20as%20hindi_a.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -4626,6 +4663,43 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/202.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/202.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/202.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/202.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/202.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/202%20as%20eng_a.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -5090,6 +5164,43 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/206.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/206.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/206.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/206.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/206.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/206%20OS%20urdu.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -5432,6 +5543,43 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/209.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/209.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/209.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/209.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/209.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/209%20sanskrit.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -6450,6 +6598,43 @@
           ],
           "module": "MODULE VI: STATISTICS",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/211.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/211.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/211.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/211.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/211.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/211%20as%20maths_a.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -7759,6 +7944,38 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/212.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/212.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/212.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/212.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/212.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -8722,6 +8939,43 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/213.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/213.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/213.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/213.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/213.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/213%20as%20soc%20sci_a.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -9095,6 +9349,43 @@
           "module": "Module 8: Contemporary Economic Issues",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/214.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/214.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/214.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/214.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/214.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/214%20as%20eco_a.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -9422,6 +9713,43 @@
           ],
           "module": "Module 7",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/215.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/215.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/215.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/215.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/215.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/215%20as%20busi%20stu_b.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -9765,6 +10093,43 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/216.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/216.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/216.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/216.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/216.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/216%20his%20home%20sci_a.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -10184,6 +10549,43 @@
           "module": "Module 7: Yoga: A Way of Life",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/222.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/222.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/222.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/222.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/222.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/222%20as%20psychology_a.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -10201,12 +10603,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-1",
           "title": "Culture: An Introduction",
           "number": "1",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.01.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.01.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-1:lesson",
               "title": "Culture: An Introduction",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.01.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.01.pdf"
             }
           ],
           "module": "Module - 1 Culture",
@@ -10216,12 +10618,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-2",
           "title": "Indian Culture",
           "number": "2",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.02.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.02.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-2:lesson",
               "title": "Indian Culture",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.02.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.02.pdf"
             }
           ],
           "module": "Module - 1 Culture",
@@ -10231,12 +10633,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-3",
           "title": "Ancient India",
           "number": "3",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.03.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.03.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-3:lesson",
               "title": "Ancient India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.03.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.03.pdf"
             }
           ],
           "module": "Module 2: History and Culture through the Ages",
@@ -10246,12 +10648,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-4",
           "title": "Medieval India",
           "number": "4",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.04.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.04.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-4:lesson",
               "title": "Medieval India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.04.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.04.pdf"
             }
           ],
           "module": "Module 2: History and Culture through the Ages",
@@ -10261,12 +10663,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-5",
           "title": "Modern India",
           "number": "5",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.05.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.05.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-5:lesson",
               "title": "Modern India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.05.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.05.pdf"
             }
           ],
           "module": "Module 2: History and Culture through the Ages",
@@ -10276,12 +10678,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-6",
           "title": "Indian Languages and Literature-I",
           "number": "6",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.06.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.06.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-6:lesson",
               "title": "Indian Languages and Literature-I",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.06.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.06.pdf"
             }
           ],
           "module": "Module 3: Languages and Literature",
@@ -10291,12 +10693,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-7",
           "title": "Indian Languages and Literature-II",
           "number": "7",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.07.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.07.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-7:lesson",
               "title": "Indian Languages and Literature-II",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.07.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.07.pdf"
             }
           ],
           "module": "Module 3: Languages and Literature",
@@ -10306,12 +10708,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-8",
           "title": "Religion and Philosophy in ancient India",
           "number": "8",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.08.pdf",
+          "sourceURL": "https://nios.ac.in/online-course-material/secondary-courses/indian-culture-and-heritage-(223)-syllabus.aspx",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-8:lesson",
               "title": "Religion and Philosophy in ancient India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.08.pdf"
+              "sourceURL": "https://nios.ac.in/online-course-material/secondary-courses/indian-culture-and-heritage-(223)-syllabus.aspx"
             }
           ],
           "module": "Module 4: Religion and Philosophy",
@@ -10321,12 +10723,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-9",
           "title": "Religion and Philosophy in Medieval India",
           "number": "9",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.09.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.09.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-9:lesson",
               "title": "Religion and Philosophy in Medieval India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.09.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.09.pdf"
             }
           ],
           "module": "Module 4: Religion and Philosophy",
@@ -10336,12 +10738,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-10",
           "title": "Religious Reform Movements in Modern India",
           "number": "10",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.10.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.10.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-10:lesson",
               "title": "Religious Reform Movements in Modern India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.10.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.10.pdf"
             }
           ],
           "module": "Module 4: Religion and Philosophy",
@@ -10351,12 +10753,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-11",
           "title": "Indian Painting",
           "number": "11",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.11.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.11.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-11:lesson",
               "title": "Indian Painting",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.11.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.11.pdf"
             }
           ],
           "module": "Module 5: Painting, Performing Arts and Architecture",
@@ -10366,12 +10768,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-12",
           "title": "Performing Arts: Music, Dance and Drama",
           "number": "12",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.12.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.12.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-12:lesson",
               "title": "Performing Arts: Music, Dance and Drama",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.12.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.12.pdf"
             }
           ],
           "module": "Module 5: Painting, Performing Arts and Architecture",
@@ -10381,12 +10783,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-13",
           "title": "Indian Architecture",
           "number": "13",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.13.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.13.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-13:lesson",
               "title": "Indian Architecture",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.13.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.13.pdf"
             }
           ],
           "module": "Module 5: Painting, Performing Arts and Architecture",
@@ -10396,12 +10798,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-14",
           "title": "Science and Technology in India",
           "number": "14",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.14.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.14.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-14:lesson",
               "title": "Science and Technology in India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.14.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.14.pdf"
             }
           ],
           "module": "Module 6: Science and Technology",
@@ -10411,12 +10813,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-15",
           "title": "Scientists of Ancient India",
           "number": "15",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.15.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.15.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-15:lesson",
               "title": "Scientists of Ancient India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.15.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.15.pdf"
             }
           ],
           "module": "Module 6: Science and Technology",
@@ -10426,12 +10828,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-16",
           "title": "Science and Scientists of Medieval India",
           "number": "16",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.16.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.16.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-16:lesson",
               "title": "Science and Scientists of Medieval India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.16.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.16.pdf"
             }
           ],
           "module": "Module 6: Science and Technology",
@@ -10441,12 +10843,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-17",
           "title": "Scientists of Modern India",
           "number": "17",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.17.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.17.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-17:lesson",
               "title": "Scientists of Modern India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.17.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.17.pdf"
             }
           ],
           "module": "Module 6: Science and Technology",
@@ -10456,12 +10858,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-18",
           "title": "Education in India",
           "number": "18",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.18.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.18.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-18:lesson",
               "title": "Education in India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.18.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.18.pdf"
             }
           ],
           "module": "Module 7: Education",
@@ -10471,12 +10873,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-19",
           "title": "Indian Social Structure",
           "number": "19",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.19.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.19.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-19:lesson",
               "title": "Indian Social Structure",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.19.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.19.pdf"
             }
           ],
           "module": "Module 8: Social Structure",
@@ -10486,12 +10888,12 @@
           "id": "nios:secondary:223:88dd9b57:chapter-20",
           "title": "Socio-Cultural Issues in Contemporary India",
           "number": "20",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.20.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.20.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-20:lesson",
               "title": "Socio-Cultural Issues in Contemporary India",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.20.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.20.pdf"
             }
           ],
           "module": "Module 8: Social Structure",
@@ -10501,16 +10903,48 @@
           "id": "nios:secondary:223:88dd9b57:chapter-21",
           "title": "Spread of Indian Culture Abroad",
           "number": "21",
-          "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.21.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/223en/CH.21.pdf",
           "topics": [
             {
               "id": "nios:secondary:223:88dd9b57:chapter-21:lesson",
               "title": "Spread of Indian Culture Abroad",
-              "sourceURL": "https://nios.ac.in/media/documents/SecICHCour/English/CH.21.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/223en/CH.21.pdf"
             }
           ],
           "module": "Module 8: Social Structure",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/223.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/223.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/223.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/223.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/223.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -10780,6 +11214,18 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/224.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -10927,6 +11373,38 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/225.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/225.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/225.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/225.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/225.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -11360,6 +11838,43 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/229.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/229.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/229.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/229.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/229.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/229%20data%20entry%20operations%20as.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -11823,6 +12338,43 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/235.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/235.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/235.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/235.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/235.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/235%20OS%20arabic.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -12377,6 +12929,43 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/236.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/236.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/236.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/236.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/236.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/236%20persian.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -12764,6 +13353,48 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/301_New.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/301.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/301.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/301.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/301.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Hindi.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/Hindi%20(ESS)%20Set_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -13182,6 +13813,48 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/302_NEW.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/302.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/302.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/302.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/302.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/English.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/302OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -13721,6 +14394,43 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/303.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/303.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/303.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/303.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/303.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Bengali.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -14229,6 +14939,33 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/306.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/306.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/306.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/306.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -14426,12 +15163,12 @@
           "id": "nios:senior:309:d52b362b:chapter-13",
           "title": "वर्षर्तुवर्णनम्",
           "number": "13",
-          "sourceURL": "https://nios.ac.in/media/documents/309sanskrit_new/309_Sanskrit/309_Sanskrit_Lesson13.pdf",
+          "sourceURL": "https://nios.ac.in/online-course-material/sr-secondary-courses/Sanskrit-(309).aspx",
           "topics": [
             {
               "id": "nios:senior:309:d52b362b:chapter-13:lesson",
               "title": "वर्षर्तुवर्णनम्",
-              "sourceURL": "https://nios.ac.in/media/documents/309sanskrit_new/309_Sanskrit/309_Sanskrit_Lesson13.pdf"
+              "sourceURL": "https://nios.ac.in/online-course-material/sr-secondary-courses/Sanskrit-(309).aspx"
             }
           ],
           "module": "",
@@ -14751,6 +15488,43 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/309.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/309.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/309.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/309.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/309.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Sanskrit.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -16320,6 +17094,48 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/311.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/311.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/311.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/311.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/311.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Maths.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/311OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -17432,6 +18248,43 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/312.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/312.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/312.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/312.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/312.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Physics.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -18946,6 +19799,48 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/313.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/313.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/313.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/313.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/313.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Chemistry.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/313OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -20179,6 +21074,48 @@
           "module": "Module 5",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/314.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/314.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/314.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/314.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/314.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Biology.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/314OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -20196,12 +21133,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-1",
           "title": "Understanding Indian History",
           "number": "1",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson1.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson1.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-1:lesson",
               "title": "Understanding Indian History",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson1.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson1.pdf"
             }
           ],
           "module": "",
@@ -20211,12 +21148,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-2",
           "title": "The Geographical Setting and pre-historic cultures of India",
           "number": "2",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson2.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson2.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-2:lesson",
               "title": "The Geographical Setting and pre-historic cultures of India",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson2.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson2.pdf"
             }
           ],
           "module": "",
@@ -20226,12 +21163,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-3",
           "title": "The Harappan Civilization",
           "number": "3",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson3.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson3.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-3:lesson",
               "title": "The Harappan Civilization",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson3.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson3.pdf"
             }
           ],
           "module": "",
@@ -20241,12 +21178,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-4",
           "title": "The Vedic Age (1500 BC-600BC)",
           "number": "4",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson4.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson4.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-4:lesson",
               "title": "The Vedic Age (1500 BC-600BC)",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson4.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson4.pdf"
             }
           ],
           "module": "",
@@ -20256,12 +21193,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-5",
           "title": "From Janapadas to Empire",
           "number": "5",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson5.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson5.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-5:lesson",
               "title": "From Janapadas to Empire",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson5.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson5.pdf"
             }
           ],
           "module": "",
@@ -20271,12 +21208,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-6",
           "title": "Post Mauryan Developments",
           "number": "6",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson6.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson6.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-6:lesson",
               "title": "Post Mauryan Developments",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson6.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson6.pdf"
             }
           ],
           "module": "",
@@ -20286,12 +21223,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-7",
           "title": "The Guptas And Their Successors (A.D.300-750)",
           "number": "7",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson7.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson7.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-7:lesson",
               "title": "The Guptas And Their Successors (A.D.300-750)",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson7.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson7.pdf"
             }
           ],
           "module": "",
@@ -20301,12 +21238,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-8",
           "title": "India Between AD 750-1200",
           "number": "8",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson8.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson8.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-8:lesson",
               "title": "India Between AD 750-1200",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson8.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson8.pdf"
             }
           ],
           "module": "",
@@ -20316,12 +21253,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-9",
           "title": "Establishment and Expansion of the Delhi Sultanate",
           "number": "9",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson9.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson9.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-9:lesson",
               "title": "Establishment and Expansion of the Delhi Sultanate",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson9.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson9.pdf"
             }
           ],
           "module": "",
@@ -20331,12 +21268,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-10",
           "title": "Establishment of the Mughal Rule",
           "number": "10",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson10.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson10.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-10:lesson",
               "title": "Establishment of the Mughal Rule",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson10.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson10.pdf"
             }
           ],
           "module": "",
@@ -20346,12 +21283,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-11",
           "title": "Emergence of regional",
           "number": "11",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson11.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson11.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-11:lesson",
               "title": "Emergence of regional",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson11.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson11.pdf"
             }
           ],
           "module": "",
@@ -20361,12 +21298,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-12",
           "title": "Administrative System and Institutions",
           "number": "12",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson12.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson12.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-12:lesson",
               "title": "Administrative System and Institutions",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson12.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson12.pdf"
             }
           ],
           "module": "",
@@ -20376,12 +21313,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-13",
           "title": "Economy",
           "number": "13",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson13.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson13.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-13:lesson",
               "title": "Economy",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson13.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson13.pdf"
             }
           ],
           "module": "",
@@ -20391,12 +21328,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-14",
           "title": "Cultural Developments in Medieval India",
           "number": "14",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson14.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson14.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-14:lesson",
               "title": "Cultural Developments in Medieval India",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson14.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson14.pdf"
             }
           ],
           "module": "",
@@ -20406,12 +21343,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-15",
           "title": "Understanding Eighteenth Century India",
           "number": "15",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson15.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson15.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-15:lesson",
               "title": "Understanding Eighteenth Century India",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson15.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson15.pdf"
             }
           ],
           "module": "",
@@ -20421,12 +21358,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-16",
           "title": "Establishment of British rule in India till 1857",
           "number": "16",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson16.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson16.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-16:lesson",
               "title": "Establishment of British rule in India till 1857",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson16.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson16.pdf"
             }
           ],
           "module": "",
@@ -20436,12 +21373,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-17",
           "title": "Economic changes",
           "number": "17",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson17.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson17.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-17:lesson",
               "title": "Economic changes",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson17.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson17.pdf"
             }
           ],
           "module": "",
@@ -20451,12 +21388,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-18",
           "title": "Social changes",
           "number": "18",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson18.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson18.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-18:lesson",
               "title": "Social changes",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson18.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson18.pdf"
             }
           ],
           "module": "",
@@ -20466,12 +21403,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-19",
           "title": "Popular resistance to company rule",
           "number": "19",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson19.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson19.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-19:lesson",
               "title": "Popular resistance to company rule",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson19.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson19.pdf"
             }
           ],
           "module": "",
@@ -20481,12 +21418,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-20",
           "title": "Nationalism",
           "number": "20",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson20.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson20.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-20:lesson",
               "title": "Nationalism",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson20.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson20.pdf"
             }
           ],
           "module": "",
@@ -20496,12 +21433,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-21",
           "title": "National Movement & Indian Democracy",
           "number": "21",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson21.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson21.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-21:lesson",
               "title": "National Movement & Indian Democracy",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson21.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson21.pdf"
             }
           ],
           "module": "",
@@ -20511,12 +21448,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-22",
           "title": "Legacy of 19th Century",
           "number": "22",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson22.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson22.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-22:lesson",
               "title": "Legacy of 19th Century",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson22.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson22.pdf"
             }
           ],
           "module": "",
@@ -20526,12 +21463,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-23",
           "title": "World War I and the Russian Revolution",
           "number": "23",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson23.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson23.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-23:lesson",
               "title": "World War I and the Russian Revolution",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson23.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson23.pdf"
             }
           ],
           "module": "",
@@ -20541,12 +21478,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-24",
           "title": "The Inter War Period and the Second World War",
           "number": "24",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson24.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson24.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-24:lesson",
               "title": "The Inter War Period and the Second World War",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson24.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson24.pdf"
             }
           ],
           "module": "",
@@ -20556,12 +21493,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-25",
           "title": "Cold war and its effects",
           "number": "25",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson25.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson25.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-25:lesson",
               "title": "Cold war and its effects",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson25.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson25.pdf"
             }
           ],
           "module": "",
@@ -20571,12 +21508,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-26",
           "title": "National Liberation Movements",
           "number": "26",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson26.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson26.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-26:lesson",
               "title": "National Liberation Movements",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson26.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson26.pdf"
             }
           ],
           "module": "",
@@ -20586,12 +21523,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-27",
           "title": "Social Transformation in the Twentieth Century",
           "number": "27",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson27.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson27.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-27:lesson",
               "title": "Social Transformation in the Twentieth Century",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson27.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson27.pdf"
             }
           ],
           "module": "",
@@ -20601,12 +21538,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-28",
           "title": "Changes in the Twentieth Century",
           "number": "28",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson28.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson28.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-28:lesson",
               "title": "Changes in the Twentieth Century",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson28.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson28.pdf"
             }
           ],
           "module": "",
@@ -20616,12 +21553,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-29A",
           "title": "Towards Formation of State",
           "number": "29A",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson29A.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson29A.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-29A:lesson",
               "title": "Towards Formation of State",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson29A.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson29A.pdf"
             }
           ],
           "module": "",
@@ -20631,12 +21568,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-29B",
           "title": "Contemporary Cultural Situation",
           "number": "29B",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson29B.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson29B.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-29B:lesson",
               "title": "Contemporary Cultural Situation",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson29B.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson29B.pdf"
             }
           ],
           "module": "",
@@ -20646,12 +21583,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-30A",
           "title": "Early States",
           "number": "30A",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson30A.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson30A.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-30A:lesson",
               "title": "Early States",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson30A.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson30A.pdf"
             }
           ],
           "module": "",
@@ -20661,12 +21598,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-30B",
           "title": "Cultural Production",
           "number": "30B",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson30B.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson30B.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-30B:lesson",
               "title": "Cultural Production",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson30B.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson30B.pdf"
             }
           ],
           "module": "",
@@ -20676,12 +21613,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-31A",
           "title": "Medievel States",
           "number": "31A",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson31A.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson31A.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-31A:lesson",
               "title": "Medievel States",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson31A.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson31A.pdf"
             }
           ],
           "module": "",
@@ -20691,12 +21628,12 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-31B",
           "title": "Cultural Communication",
           "number": "31B",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson31B.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson31B.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-31B:lesson",
               "title": "Cultural Communication",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson31B.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson31B.pdf"
             }
           ],
           "module": "",
@@ -20706,16 +21643,58 @@
           "id": "nios:senior:315:5f5dbfa7:chapter-32A",
           "title": "Colonial State",
           "number": "32A",
-          "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson32A.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson32A.pdf",
           "topics": [
             {
               "id": "nios:senior:315:5f5dbfa7:chapter-32A:lesson",
               "title": "Colonial State",
-              "sourceURL": "https://nios.ac.in/media/documents/SrSec315NEW/315_History_Eng/315_History_Eng_Lesson32A.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/315en/315_History_Eng_Lesson32A.pdf"
             }
           ],
           "module": "",
           "isOptional": true
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/315.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/315.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/315.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/315.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/315.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/History.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/315OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -21104,6 +22083,48 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/316_New.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/316.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/316.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/316.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/316.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Geography.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/316OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -21658,6 +22679,48 @@
           "module": "Optional MODULE 2 : Administrative System in India",
           "isOptional": true
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/317.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/317.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/317.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/317.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/317.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Pol%20science.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/317OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -22106,6 +23169,48 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/318.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/318.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/318.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/318.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/318.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Economics.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/318OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -22463,6 +23568,48 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/319_New.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/319.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/319.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/319.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/319.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Business%20studies.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/319OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -23047,6 +24194,48 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/320.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/320.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/320.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/320.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/320.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Accountancy.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/320OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -23585,6 +24774,48 @@
           "module": "Module VII: B. Creative Hand Embroidery",
           "isOptional": true
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/321.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/321.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/321.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/321.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/321.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Home%20Science.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/321OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -24033,6 +25264,38 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/330.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/330.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/330.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/330.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/330_a12.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -24050,12 +25313,12 @@
           "id": "nios:senior:331:7beb9619:chapter-1",
           "title": "An Introduction of Sociology",
           "number": "1",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-1%20ANINTRODUCTION%20TO%20SOCIOLOGY.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-1%20ANINTRODUCTION%20TO%20SOCIOLOGY.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-1:lesson",
               "title": "An Introduction of Sociology",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-1%20ANINTRODUCTION%20TO%20SOCIOLOGY.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-1%20ANINTRODUCTION%20TO%20SOCIOLOGY.pdf"
             }
           ],
           "module": "",
@@ -24065,12 +25328,12 @@
           "id": "nios:senior:331:7beb9619:chapter-2",
           "title": "Emergence and Development of sociology",
           "number": "2",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-2%20EMERGENCE%20AND%20DEVELOPMENT%20OF%20SOCIOLOGY.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-2%20EMERGENCE%20AND%20DEVELOPMENT%20OF%20SOCIOLOGY.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-2:lesson",
               "title": "Emergence and Development of sociology",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-2%20EMERGENCE%20AND%20DEVELOPMENT%20OF%20SOCIOLOGY.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-2%20EMERGENCE%20AND%20DEVELOPMENT%20OF%20SOCIOLOGY.pdf"
             }
           ],
           "module": "",
@@ -24080,12 +25343,12 @@
           "id": "nios:senior:331:7beb9619:chapter-3",
           "title": "Sociology: Its Relationships with other social Sciences",
           "number": "3",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-3%20SOCIOLOGY%20ITS%20RELATIONSHIP%20WITH%20OTHER%20SOCIAL%20SCIEN.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-3%20SOCIOLOGY%20ITS%20RELATIONSHIP%20WITH%20OTHER%20SOCIAL%20SCIEN.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-3:lesson",
               "title": "Sociology: Its Relationships with other social Sciences",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-3%20SOCIOLOGY%20ITS%20RELATIONSHIP%20WITH%20OTHER%20SOCIAL%20SCIEN.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-3%20SOCIOLOGY%20ITS%20RELATIONSHIP%20WITH%20OTHER%20SOCIAL%20SCIEN.pdf"
             }
           ],
           "module": "",
@@ -24095,12 +25358,12 @@
           "id": "nios:senior:331:7beb9619:chapter-4",
           "title": "Methods and Techniques of Research in Sociology",
           "number": "4",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-4%20METGODS%20AND%20TECHIQUES%20IN%20RESEARCH%20OF%20SOCIOKOGY.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-4%20METGODS%20AND%20TECHIQUES%20IN%20RESEARCH%20OF%20SOCIOKOGY.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-4:lesson",
               "title": "Methods and Techniques of Research in Sociology",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-4%20METGODS%20AND%20TECHIQUES%20IN%20RESEARCH%20OF%20SOCIOKOGY.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-4%20METGODS%20AND%20TECHIQUES%20IN%20RESEARCH%20OF%20SOCIOKOGY.pdf"
             }
           ],
           "module": "",
@@ -24110,12 +25373,12 @@
           "id": "nios:senior:331:7beb9619:chapter-5",
           "title": "Society, Community, Association and Institution",
           "number": "5",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-5%20SPCIETY%20COMMUNITY%20ASSOCIATION%20AND%20INSTITUTION.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-5%20SPCIETY%20COMMUNITY%20ASSOCIATION%20AND%20INSTITUTION.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-5:lesson",
               "title": "Society, Community, Association and Institution",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-5%20SPCIETY%20COMMUNITY%20ASSOCIATION%20AND%20INSTITUTION.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-5%20SPCIETY%20COMMUNITY%20ASSOCIATION%20AND%20INSTITUTION.pdf"
             }
           ],
           "module": "",
@@ -24125,12 +25388,12 @@
           "id": "nios:senior:331:7beb9619:chapter-6",
           "title": "Social Groups",
           "number": "6",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-6%20SOCIAL%20GROUP.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-6%20SOCIAL%20GROUP.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-6:lesson",
               "title": "Social Groups",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-6%20SOCIAL%20GROUP.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-6%20SOCIAL%20GROUP.pdf"
             }
           ],
           "module": "",
@@ -24140,12 +25403,12 @@
           "id": "nios:senior:331:7beb9619:chapter-7",
           "title": "Social Structure and Social System",
           "number": "7",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-7%20SOCIAL%20STRUCTURE%20AND%20SOCIAL%20SYSTEM.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-7%20SOCIAL%20STRUCTURE%20AND%20SOCIAL%20SYSTEM.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-7:lesson",
               "title": "Social Structure and Social System",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-7%20SOCIAL%20STRUCTURE%20AND%20SOCIAL%20SYSTEM.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-7%20SOCIAL%20STRUCTURE%20AND%20SOCIAL%20SYSTEM.pdf"
             }
           ],
           "module": "",
@@ -24155,12 +25418,12 @@
           "id": "nios:senior:331:7beb9619:chapter-8",
           "title": "Norms and Values",
           "number": "8",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-8%20NORMS%20AND%20VALUES.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-8%20NORMS%20AND%20VALUES.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-8:lesson",
               "title": "Norms and Values",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-8%20NORMS%20AND%20VALUES.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-8%20NORMS%20AND%20VALUES.pdf"
             }
           ],
           "module": "",
@@ -24170,12 +25433,12 @@
           "id": "nios:senior:331:7beb9619:chapter-9",
           "title": "Status and Role",
           "number": "9",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-9%20STATUS%20AND%20ROLE.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-9%20STATUS%20AND%20ROLE.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-9:lesson",
               "title": "Status and Role",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-9%20STATUS%20AND%20ROLE.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-9%20STATUS%20AND%20ROLE.pdf"
             }
           ],
           "module": "",
@@ -24185,12 +25448,12 @@
           "id": "nios:senior:331:7beb9619:chapter-10",
           "title": "Cooperation, Competition and Conflict",
           "number": "10",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-10%20CO-OPERATION%20COMPETITION%20AND%20CONFLICT.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-10%20CO-OPERATION%20COMPETITION%20AND%20CONFLICT.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-10:lesson",
               "title": "Cooperation, Competition and Conflict",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-10%20CO-OPERATION%20COMPETITION%20AND%20CONFLICT.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-10%20CO-OPERATION%20COMPETITION%20AND%20CONFLICT.pdf"
             }
           ],
           "module": "",
@@ -24200,12 +25463,12 @@
           "id": "nios:senior:331:7beb9619:chapter-11",
           "title": "Acculturation, Askimilation & Integration",
           "number": "11",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-11%20ACCULTURATION%20ASSIMILATION%20AND%20INTEGRATION.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-11%20ACCULTURATION%20ASSIMILATION%20AND%20INTEGRATION.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-11:lesson",
               "title": "Acculturation, Askimilation & Integration",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-11%20ACCULTURATION%20ASSIMILATION%20AND%20INTEGRATION.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-11%20ACCULTURATION%20ASSIMILATION%20AND%20INTEGRATION.pdf"
             }
           ],
           "module": "",
@@ -24215,12 +25478,12 @@
           "id": "nios:senior:331:7beb9619:chapter-12",
           "title": "Marriage",
           "number": "12",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-12%20MARRIAGE.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-12%20MARRIAGE.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-12:lesson",
               "title": "Marriage",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-12%20MARRIAGE.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-12%20MARRIAGE.pdf"
             }
           ],
           "module": "",
@@ -24230,12 +25493,12 @@
           "id": "nios:senior:331:7beb9619:chapter-13",
           "title": "Family",
           "number": "13",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-13%20FAMILY.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-13%20FAMILY.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-13:lesson",
               "title": "Family",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-13%20FAMILY.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-13%20FAMILY.pdf"
             }
           ],
           "module": "",
@@ -24245,12 +25508,12 @@
           "id": "nios:senior:331:7beb9619:chapter-14",
           "title": "Kinship",
           "number": "14",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-14%20KINSHIP.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-14%20KINSHIP.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-14:lesson",
               "title": "Kinship",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-14%20KINSHIP.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-14%20KINSHIP.pdf"
             }
           ],
           "module": "",
@@ -24260,12 +25523,12 @@
           "id": "nios:senior:331:7beb9619:chapter-15",
           "title": "Economy, Polity and Religion",
           "number": "15",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-15%20ECONOMY%20POLITY%20AND%20RELIGION.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-15%20ECONOMY%20POLITY%20AND%20RELIGION.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-15:lesson",
               "title": "Economy, Polity and Religion",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-15%20ECONOMY%20POLITY%20AND%20RELIGION.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-15%20ECONOMY%20POLITY%20AND%20RELIGION.pdf"
             }
           ],
           "module": "",
@@ -24275,12 +25538,12 @@
           "id": "nios:senior:331:7beb9619:chapter-16",
           "title": "Social Stratification: Hierarchy, Differentiation and Inequality",
           "number": "16",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-16%20SOCIAL%20STRATIFICATION.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-16%20SOCIAL%20STRATIFICATION.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-16:lesson",
               "title": "Social Stratification: Hierarchy, Differentiation and Inequality",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-16%20SOCIAL%20STRATIFICATION.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-16%20SOCIAL%20STRATIFICATION.pdf"
             }
           ],
           "module": "",
@@ -24290,12 +25553,12 @@
           "id": "nios:senior:331:7beb9619:chapter-17",
           "title": "Factors of Social change",
           "number": "17",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-17%20FACTOR%20OF%20SOCIAL%20CHANGE.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-17%20FACTOR%20OF%20SOCIAL%20CHANGE.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-17:lesson",
               "title": "Factors of Social change",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-17%20FACTOR%20OF%20SOCIAL%20CHANGE.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-17%20FACTOR%20OF%20SOCIAL%20CHANGE.pdf"
             }
           ],
           "module": "",
@@ -24305,12 +25568,12 @@
           "id": "nios:senior:331:7beb9619:chapter-18",
           "title": "Processes of Social Change",
           "number": "18",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-18%20PROCESSES%20OF%20SOCIAL%20CHANGE.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-18%20PROCESSES%20OF%20SOCIAL%20CHANGE.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-18:lesson",
               "title": "Processes of Social Change",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-18%20PROCESSES%20OF%20SOCIAL%20CHANGE.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-18%20PROCESSES%20OF%20SOCIAL%20CHANGE.pdf"
             }
           ],
           "module": "",
@@ -24320,12 +25583,12 @@
           "id": "nios:senior:331:7beb9619:chapter-19",
           "title": "Socialization",
           "number": "19",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-19%20SOCIALIZATION%20AS%20A%20PROCESS%20OF%20LEARNING.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-19%20SOCIALIZATION%20AS%20A%20PROCESS%20OF%20LEARNING.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-19:lesson",
               "title": "Socialization",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-19%20SOCIALIZATION%20AS%20A%20PROCESS%20OF%20LEARNING.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-19%20SOCIALIZATION%20AS%20A%20PROCESS%20OF%20LEARNING.pdf"
             }
           ],
           "module": "",
@@ -24335,12 +25598,12 @@
           "id": "nios:senior:331:7beb9619:chapter-20",
           "title": "Social Control",
           "number": "20",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-20%20SOCIAL%20CONTROL.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-20%20SOCIAL%20CONTROL.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-20:lesson",
               "title": "Social Control",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-20%20SOCIAL%20CONTROL.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-20%20SOCIAL%20CONTROL.pdf"
             }
           ],
           "module": "",
@@ -24350,12 +25613,12 @@
           "id": "nios:senior:331:7beb9619:chapter-21",
           "title": "Social Deviance",
           "number": "21",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-21%20SOCIAL%20DEVIANCE.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-21%20SOCIAL%20DEVIANCE.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-21:lesson",
               "title": "Social Deviance",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-21%20SOCIAL%20DEVIANCE.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-21%20SOCIAL%20DEVIANCE.pdf"
             }
           ],
           "module": "",
@@ -24365,12 +25628,12 @@
           "id": "nios:senior:331:7beb9619:chapter-22",
           "title": "Society and Our Environment",
           "number": "22",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-22%20SOCIETY%20AND%20ENVIRONMENT.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-22%20SOCIETY%20AND%20ENVIRONMENT.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-22:lesson",
               "title": "Society and Our Environment",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-22%20SOCIETY%20AND%20ENVIRONMENT.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-22%20SOCIETY%20AND%20ENVIRONMENT.pdf"
             }
           ],
           "module": "",
@@ -24380,12 +25643,12 @@
           "id": "nios:senior:331:7beb9619:chapter-23",
           "title": "Indian Social Thinkers",
           "number": "23",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-23%20INDIAN%20SOCIAL%20THINKERS.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-23%20INDIAN%20SOCIAL%20THINKERS.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-23:lesson",
               "title": "Indian Social Thinkers",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-23%20INDIAN%20SOCIAL%20THINKERS.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-23%20INDIAN%20SOCIAL%20THINKERS.pdf"
             }
           ],
           "module": "",
@@ -24395,12 +25658,12 @@
           "id": "nios:senior:331:7beb9619:chapter-24",
           "title": "Unity and Diversity",
           "number": "24",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-24%20UNITY%20AND%20DIVERSITY.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-24%20UNITY%20AND%20DIVERSITY.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-24:lesson",
               "title": "Unity and Diversity",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-24%20UNITY%20AND%20DIVERSITY.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-24%20UNITY%20AND%20DIVERSITY.pdf"
             }
           ],
           "module": "",
@@ -24410,12 +25673,12 @@
           "id": "nios:senior:331:7beb9619:chapter-25",
           "title": "National Integration: concept and Challenge",
           "number": "25",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-25%20NATIONAL%20INTEGRATION%20CONCEPT%20AND%20CHALLENGE.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-25%20NATIONAL%20INTEGRATION%20CONCEPT%20AND%20CHALLENGE.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-25:lesson",
               "title": "National Integration: concept and Challenge",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-25%20NATIONAL%20INTEGRATION%20CONCEPT%20AND%20CHALLENGE.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-25%20NATIONAL%20INTEGRATION%20CONCEPT%20AND%20CHALLENGE.pdf"
             }
           ],
           "module": "",
@@ -24425,12 +25688,12 @@
           "id": "nios:senior:331:7beb9619:chapter-26",
           "title": "India Society: Tribal, Rural and Urban",
           "number": "26",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-26%20INDIAN%20SOCIETY%20TRIBAL%20RURAL%20AND%20URBAN.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-26%20INDIAN%20SOCIETY%20TRIBAL%20RURAL%20AND%20URBAN.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-26:lesson",
               "title": "India Society: Tribal, Rural and Urban",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-26%20INDIAN%20SOCIETY%20TRIBAL%20RURAL%20AND%20URBAN.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-26%20INDIAN%20SOCIETY%20TRIBAL%20RURAL%20AND%20URBAN.pdf"
             }
           ],
           "module": "",
@@ -24440,12 +25703,12 @@
           "id": "nios:senior:331:7beb9619:chapter-27",
           "title": "Caste System in India",
           "number": "27",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-27%20CASTE%20SYSTEM%20IN%20INDIA.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-27%20CASTE%20SYSTEM%20IN%20INDIA.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-27:lesson",
               "title": "Caste System in India",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-27%20CASTE%20SYSTEM%20IN%20INDIA.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-27%20CASTE%20SYSTEM%20IN%20INDIA.pdf"
             }
           ],
           "module": "",
@@ -24455,12 +25718,12 @@
           "id": "nios:senior:331:7beb9619:chapter-28",
           "title": "Major Religious communities in India",
           "number": "28",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-28%20MAJOR%20RELIGIOUS%20COMMUNITIES%20IN%20INDIA.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-28%20MAJOR%20RELIGIOUS%20COMMUNITIES%20IN%20INDIA.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-28:lesson",
               "title": "Major Religious communities in India",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-28%20MAJOR%20RELIGIOUS%20COMMUNITIES%20IN%20INDIA.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-28%20MAJOR%20RELIGIOUS%20COMMUNITIES%20IN%20INDIA.pdf"
             }
           ],
           "module": "",
@@ -24470,12 +25733,12 @@
           "id": "nios:senior:331:7beb9619:chapter-29",
           "title": "Major Social Problems of India",
           "number": "29",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-29%20MAJOTR%20SOCIAL%20PROBLEMS%20OF%20INDIA.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-29%20MAJOTR%20SOCIAL%20PROBLEMS%20OF%20INDIA.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-29:lesson",
               "title": "Major Social Problems of India",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-29%20MAJOTR%20SOCIAL%20PROBLEMS%20OF%20INDIA.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-29%20MAJOTR%20SOCIAL%20PROBLEMS%20OF%20INDIA.pdf"
             }
           ],
           "module": "",
@@ -24485,12 +25748,12 @@
           "id": "nios:senior:331:7beb9619:chapter-30",
           "title": "Problems of Scheduled Castes and Scheduled Tribes",
           "number": "30",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-30%20PROBLEMS%20OF%20SCHEDULED%20CASTES%20AND%20SCHEDULESD%20TR.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-30%20PROBLEMS%20OF%20SCHEDULED%20CASTES%20AND%20SCHEDULESD%20TR.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-30:lesson",
               "title": "Problems of Scheduled Castes and Scheduled Tribes",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-30%20PROBLEMS%20OF%20SCHEDULED%20CASTES%20AND%20SCHEDULESD%20TR.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-30%20PROBLEMS%20OF%20SCHEDULED%20CASTES%20AND%20SCHEDULESD%20TR.pdf"
             }
           ],
           "module": "",
@@ -24500,12 +25763,12 @@
           "id": "nios:senior:331:7beb9619:chapter-31",
           "title": "Problems of other Deprived Sections",
           "number": "31",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-31%20PROBLEMS%20OF%20OTHER%20DEPRIVED%20SECTIOS.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/L-31%20PROBLEMS%20OF%20OTHER%20DEPRIVED%20SECTIOS.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-31:lesson",
               "title": "Problems of other Deprived Sections",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/L-31%20PROBLEMS%20OF%20OTHER%20DEPRIVED%20SECTIOS.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/L-31%20PROBLEMS%20OF%20OTHER%20DEPRIVED%20SECTIOS.pdf"
             }
           ],
           "module": "",
@@ -24515,12 +25778,12 @@
           "id": "nios:senior:331:7beb9619:chapter-32A",
           "title": "Historical and Cultural Perspective",
           "number": "32A",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-1%20L-32%20STATUS%20OF%20WOMEN%20IN%20INDIAN%20SOCIETY%20A%20SOCIO%20HISTOR.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-1%20L-32%20STATUS%20OF%20WOMEN%20IN%20INDIAN%20SOCIETY%20A%20SOCIO%20HISTOR.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-32A:lesson",
               "title": "Historical and Cultural Perspective",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-1%20L-32%20STATUS%20OF%20WOMEN%20IN%20INDIAN%20SOCIETY%20A%20SOCIO%20HISTOR.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-1%20L-32%20STATUS%20OF%20WOMEN%20IN%20INDIAN%20SOCIETY%20A%20SOCIO%20HISTOR.pdf"
             }
           ],
           "module": "Optional Module-1 Status of Women",
@@ -24530,12 +25793,12 @@
           "id": "nios:senior:331:7beb9619:chapter-32B",
           "title": "Culture: Concept and Characteristics",
           "number": "32B",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-2%20L-32%20CULTURE%20CONCEOT%20AND%20CHARACTERISTICS.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-2%20L-32%20CULTURE%20CONCEOT%20AND%20CHARACTERISTICS.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-32B:lesson",
               "title": "Culture: Concept and Characteristics",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-2%20L-32%20CULTURE%20CONCEOT%20AND%20CHARACTERISTICS.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-2%20L-32%20CULTURE%20CONCEOT%20AND%20CHARACTERISTICS.pdf"
             }
           ],
           "module": "Optional Module-2 Culture",
@@ -24545,12 +25808,12 @@
           "id": "nios:senior:331:7beb9619:chapter-33A",
           "title": "Gender Discrimination",
           "number": "33A",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-1%20L-33%20GENDER%20DISCRIMINATION%20AND%20GENDER%20EQUALITY.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-1%20L-33%20GENDER%20DISCRIMINATION%20AND%20GENDER%20EQUALITY.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-33A:lesson",
               "title": "Gender Discrimination",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-1%20L-33%20GENDER%20DISCRIMINATION%20AND%20GENDER%20EQUALITY.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-1%20L-33%20GENDER%20DISCRIMINATION%20AND%20GENDER%20EQUALITY.pdf"
             }
           ],
           "module": "Optional Module-1 Status of Women",
@@ -24560,12 +25823,12 @@
           "id": "nios:senior:331:7beb9619:chapter-33B",
           "title": "Indian Cultural Heritage",
           "number": "33B",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-2%20L-33%20INDIAN%20CULTURAL%20HERITAGE.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-2%20L-33%20INDIAN%20CULTURAL%20HERITAGE.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-33B:lesson",
               "title": "Indian Cultural Heritage",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-2%20L-33%20INDIAN%20CULTURAL%20HERITAGE.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-2%20L-33%20INDIAN%20CULTURAL%20HERITAGE.pdf"
             }
           ],
           "module": "Optional Module-2 Culture",
@@ -24575,12 +25838,12 @@
           "id": "nios:senior:331:7beb9619:chapter-34A",
           "title": "Problem of Women",
           "number": "34A",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-1%20L-34%20PROBLEMS%20OF%20WOMEN.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-1%20L-34%20PROBLEMS%20OF%20WOMEN.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-34A:lesson",
               "title": "Problem of Women",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-1%20L-34%20PROBLEMS%20OF%20WOMEN.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-1%20L-34%20PROBLEMS%20OF%20WOMEN.pdf"
             }
           ],
           "module": "Optional Module-1 Status of Women",
@@ -24590,12 +25853,12 @@
           "id": "nios:senior:331:7beb9619:chapter-34B",
           "title": "Cultural Pluralism",
           "number": "34B",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-2%20L-34%20CULTURAL%20PLURALISM.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-2%20L-34%20CULTURAL%20PLURALISM.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-34B:lesson",
               "title": "Cultural Pluralism",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-2%20L-34%20CULTURAL%20PLURALISM.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-2%20L-34%20CULTURAL%20PLURALISM.pdf"
             }
           ],
           "module": "Optional Module-2 Culture",
@@ -24605,12 +25868,12 @@
           "id": "nios:senior:331:7beb9619:chapter-35A",
           "title": "Quest for Equality and Women's Empowerment",
           "number": "35A",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-1%20L-35%20WOMENS%20EMPOWERMENT%20AND%20EMANCIPATION.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-1%20L-35%20WOMENS%20EMPOWERMENT%20AND%20EMANCIPATION.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-35A:lesson",
               "title": "Quest for Equality and Women's Empowerment",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-1%20L-35%20WOMENS%20EMPOWERMENT%20AND%20EMANCIPATION.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-1%20L-35%20WOMENS%20EMPOWERMENT%20AND%20EMANCIPATION.pdf"
             }
           ],
           "module": "Optional Module-1 Status of Women",
@@ -24620,16 +25883,58 @@
           "id": "nios:senior:331:7beb9619:chapter-35B",
           "title": "Media and Culture",
           "number": "35B",
-          "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-2%20L-35%20IMPACT%20OF%20MEDIA%20ON%20CULTURE.pdf",
+          "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-2%20L-35%20IMPACT%20OF%20MEDIA%20ON%20CULTURE.pdf",
           "topics": [
             {
               "id": "nios:senior:331:7beb9619:chapter-35B:lesson",
               "title": "Media and Culture",
-              "sourceURL": "https://nios.ac.in/media/documents/331courseE/OPTIONAL%20MODULE-2%20L-35%20IMPACT%20OF%20MEDIA%20ON%20CULTURE.pdf"
+              "sourceURL": "https://digital.nios.ac.in/content/331en/OPTIONAL%20MODULE-2%20L-35%20IMPACT%20OF%20MEDIA%20ON%20CULTURE.pdf"
             }
           ],
           "module": "Optional Module-2 Culture",
           "isOptional": true
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/331.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/331.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/331.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/331.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/331.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/Sociology.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2011",
+          "url": "https://nios.ac.in/media/documents/qpsra11/331OSS_A.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -24868,6 +26173,38 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/332_New.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/332.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/332.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/332.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/332.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -25346,6 +26683,28 @@
           ],
           "module": "Module 8A - Water Resource Management",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/333.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/333.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/333.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -25840,6 +27199,38 @@
           "module": "",
           "isOptional": true
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/335.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/335.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/335.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/335.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/335.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -26002,6 +27393,43 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/336.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/336.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpsra15/336.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpsro14/336.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpsra13/336.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2012",
+          "url": "https://nios.ac.in/media/documents/qpsra12/deo.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -26390,6 +27818,18 @@
           ],
           "module": "",
           "isOptional": true
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/337.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -26869,6 +28309,18 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/338.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -27151,6 +28603,18 @@
           ],
           "module": "Module 5 (A)",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/339.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -27495,6 +28959,18 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/373.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -27777,6 +29253,18 @@
           ],
           "module": "",
           "isOptional": false
+        }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/374.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
         }
       ]
     },
@@ -28121,6 +29609,18 @@
           "module": "",
           "isOptional": false
         }
+      ],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/375.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
       ]
     },
     {
@@ -28361,7 +29861,44 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/203.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/203.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/203.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/203.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/203.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/203%20bangali.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:204:source-only",
@@ -28373,7 +29910,44 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/204.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/204.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/204.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/204.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/204.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/204%20marathi.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:205:source-only",
@@ -28385,7 +29959,44 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/205.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/205.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/205.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/205.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/205.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/205%20telugu.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:207:source-only",
@@ -28397,7 +30008,39 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/207.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/207.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/207.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/207.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/207%20gujarati.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:210:source-only",
@@ -28409,7 +30052,44 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/210.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/210.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/210.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/210.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/210.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/210%20punjabi.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:228:source-only",
@@ -28421,7 +30101,44 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/228.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/228.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/228.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/228.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/228.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/228%20assamese.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:231:source-only",
@@ -28433,7 +30150,44 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/231.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/231.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/231.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/231.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/231.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/231%20nepali%20os.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:233:source-only",
@@ -28445,7 +30199,39 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/233.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/233.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/233.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/233.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/233%20oriya.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:232:source-only",
@@ -28457,7 +30243,44 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/232.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/232.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/232.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/232.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/232.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/232%20malayalam%20OS.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:208:source-only",
@@ -28469,7 +30292,44 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/208.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/208.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/208.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/208.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/208.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/208%20kannada.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:237:source-only",
@@ -28481,7 +30341,44 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/10th/237.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsecoct15/237.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2015",
+          "url": "https://nios.ac.in/media/documents/qpseca15/237.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2014",
+          "url": "https://nios.ac.in/media/documents/qpseco14/237.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2013",
+          "url": "https://nios.ac.in/media/documents/qpseca13/237.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, April 2012",
+          "url": "https://nios.ac.in/media/documents/qpseca12/237%20tamil.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:256:source-only",
@@ -28493,7 +30390,14 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:217:source-only",
@@ -28505,7 +30409,14 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:608:source-only",
@@ -28517,7 +30428,14 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:614:source-only",
@@ -28529,7 +30447,14 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:carpentry:source-only",
@@ -28541,7 +30466,14 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 10:solar energy technician:source-only",
@@ -28553,7 +30485,14 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 12:304:source-only",
@@ -28565,7 +30504,24 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/304.pdf"
+        },
+        {
+          "kind": "past",
+          "title": "Exam paper, October 2015",
+          "url": "https://nios.ac.in/media/documents/qpsro15/304.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     },
     {
       "id": "nios:Grade 12:310:source-only",
@@ -28577,7 +30533,19 @@
       "edition": "Outline not verified",
       "coverage": "sourceOnly",
       "note": "A NIOS chapter outline for this choice has not yet been verified. Confirm this subject and its learning material with your accredited agency.",
-      "chapters": []
+      "chapters": [],
+      "papers": [
+        {
+          "kind": "sample",
+          "title": "Sample paper with marking scheme",
+          "url": "https://nios.ac.in/media/documents/Course_Bifurcation_2023/SQP-MS/12th/310.pdf"
+        },
+        {
+          "kind": "archive",
+          "title": "Recent exam papers, 2016–2026 (NIOS page)",
+          "url": "https://nios.ac.in/student-information-section/question-paper-of-previous-year-examination-academic.aspx"
+        }
+      ]
     }
   ]
 }

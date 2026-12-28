@@ -1,38 +1,24 @@
 import Foundation
 
-// MARK: - HomeLearningTask
-
-/// Each dated activity keeps its own card identity, even when several activities share a curriculum subject.
+/// One task card on Home. Two tasks in the same subject get a card each.
 struct HomeLearningTask: Identifiable {
     let activity: WeekActivity
     let subjectName: String
+    /// The subject's place in the child's list, which picks the card's colour.
     let subjectIndex: Int
-    let showsActivityTitle: Bool
+
     var id: WeekActivity.ID { activity.id }
 }
 
-// MARK: - LearningProgress extensions
-
 extension LearningProgress {
+    /// The task cards for one day, in the day's own order (the planner puts harder work first).
     func homeTasks(on date: Date) -> [HomeLearningTask] {
-        let scheduled = plan.activities(on: plan.day(for: date)).filter {
-            Calendar.current.isDate($0.date, inSameDayAs: date)
-        }
-        return subjects.enumerated().flatMap { index, subject in
-            let activities = scheduled.filter { Self.subjectKey($0.subject) == subject.id }
-            return activities.map { activity in
-                HomeLearningTask(activity: activity, subjectName: subject.name,
-                                 subjectIndex: index, showsActivityTitle: activities.count > 1)
-            }
+        let dayTasks = plan.activities(on: plan.day(for: date))
+            .filter { Calendar.current.isDate($0.date, inSameDayAs: date) }
+        return dayTasks.compactMap { activity in
+            let key = Self.subjectKey(activity.subject)
+            guard let index = subjects.firstIndex(where: { $0.id == key }) else { return nil }
+            return HomeLearningTask(activity: activity, subjectName: subjects[index].name, subjectIndex: index)
         }
     }
-}
-
-// MARK: - TaskItem
-
-struct TaskItem: Identifiable, Equatable {
-    let id = UUID()
-    let subject: String
-    let title: String
-    var isDone = false
 }

@@ -1,8 +1,8 @@
 import SwiftUI
 
+/// Child-setup page for the name, date of birth and NIOS level.
 struct ChildBasicsStep: View {
     @Binding var child: Child
-    @State private var draftDate = Calendar.current.date(byAdding: .year, value: -10, to: Date()) ?? Date()
     @State private var showCalendar = false
 
     var body: some View {
@@ -10,7 +10,7 @@ struct ChildBasicsStep: View {
             SetupHeader(title: "Who are we planning for?", subtitle: "Start with one child. We'll keep this simple.")
             nameCard
             detailsCard
-            ageGuidance
+            if let birthDate = child.birthDate { ageNotes(for: birthDate) }
         }
         .animation(.snappy, value: child.level)
         .animation(.snappy, value: child.birthDate)
@@ -33,6 +33,8 @@ struct ChildBasicsStep: View {
         .background(Theme.lavender, in: .rect(cornerRadius: Theme.insetRadius))
     }
 
+    // MARK: - Curriculum, date of birth and level
+
     private var detailsCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
@@ -40,13 +42,13 @@ struct ChildBasicsStep: View {
                 Spacer()
                 Text("NIOS").foregroundStyle(Theme.systemGray)
             }
-            divider
+            line
             HStack {
                 Text("Date of birth")
                 Spacer()
-                dobPicker
+                birthDateButton
             }
-            divider
+            line
             HStack {
                 Text("Starting level")
                 Spacer()
@@ -57,100 +59,65 @@ struct ChildBasicsStep: View {
         .insetCard()
     }
 
-    private var divider: some View {
-        Rectangle().fill(Theme.cardBorder).frame(height: 1)
-    }
+    private var line: some View { Rectangle().fill(Theme.cardBorder).frame(height: 1) }
 
-    // MARK: Level
+    private var birthDateButton: some View {
+        Button { showCalendar = true } label: {
+            pickerLabel(child.birthDate?.formatted(date: .abbreviated, time: .omitted))
+                .frame(minWidth: 130, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .birthDateCalendar(isPresented: $showCalendar, date: child.birthDate) { date in
+            child.birthDate = date
+            if !child.levelChosenManually { child.level = AgeRules.suggestedLevel(for: date) }
+        }
+    }
 
     private var levelMenu: some View {
         Menu {
-            ForEach(Curriculum.levels, id: \.self) { level in
-                Button("\(Curriculum.displayName(for: level)) · \(AgeRules.rule(for: level)?.grade ?? "")") {
-                    child.level = level
-                    child.levelChosenManually = true
-                }
+            LevelMenuButtons { level in
+                child.level = level
+                child.levelChosenManually = true
             }
         } label: {
-            HStack(spacing: 4) {
-                Text(child.level.isEmpty ? "Select" : Curriculum.displayName(for: child.level))
-                Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true).font(.footnote)
+            pickerLabel(child.level.isEmpty ? nil : Curriculum.displayName(for: child.level))
+        }
+    }
+
+    /// The chosen value, or a grey "Select".
+    private func pickerLabel(_ value: String?) -> some View {
+        HStack(spacing: 4) {
+            Text(value ?? "Select")
+            Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true).font(.footnote)
+        }
+        .foregroundStyle(value == nil ? Theme.systemGray : Theme.obsidian)
+    }
+
+    // MARK: - Notes about the age
+
+    /// These only inform. The parent can continue with any level.
+    private func ageNotes(for birthDate: Date) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            note(AgeRules.typicalNote(for: birthDate), symbol: "graduationcap")
+                .font(.footnote)
+                .foregroundStyle(Theme.systemGray)
+            if !child.level.isEmpty,
+               let warning = AgeRules.minimumAgeWarning(level: child.level, birthDate: birthDate, name: child.name) {
+                note(warning, symbol: "exclamationmark.triangle.fill")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.red)
             }
-            .foregroundStyle(child.level.isEmpty ? Theme.systemGray : Theme.obsidian)
         }
+        .padding(.horizontal, 4)
+        .transition(.opacity)
     }
 
-    // MARK: Date of birth
-
-    private var dobText: String {
-        if let date = child.birthDate {
-            return date.formatted(date: .abbreviated, time: .omitted)
-        }
-        return "Select"
-    }
-
-    /// Picking a day saves it, suggests a level for that age, and closes the calendar.
-    private var dobBinding: Binding<Date> {
-        Binding(
-            get: { child.birthDate ?? draftDate },
-            set: { newValue in
-                draftDate = newValue
-                child.birthDate = newValue
-                if !child.levelChosenManually {
-                    child.level = AgeRules.suggestedLevel(for: newValue)
-                }
-                showCalendar = false
-            }
-        )
-    }
-
-    private var dobPicker: some View {
-        Button { showCalendar = true } label: {
-            HStack(spacing: 4) {
-                Text(dobText)
-                Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true).font(.footnote)
-            }
-            .foregroundStyle(child.birthDate == nil ? Theme.systemGray : Theme.obsidian)
-            .frame(minWidth: 130, alignment: .trailing)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .popover(isPresented: $showCalendar) {
-            DatePicker("Date of birth", selection: dobBinding, in: ...Date(), displayedComponents: .date)
-                .datePickerStyle(.graphical)
-                .labelsHidden()
-                .padding(12)
-                .frame(width: 330)
-                .presentationCompactAdaptation(.popover)
-        }
-    }
-
-    // MARK: Age guidance (informs only, never blocks)
-
-    @ViewBuilder
-    private var ageGuidance: some View {
-        if let birthDate = child.birthDate {
-            VStack(alignment: .leading, spacing: 10) {
-                guidanceRow(icon: "graduationcap", color: Theme.systemGray,
-                            text: AgeRules.typicalNote(for: birthDate))
-
-                if !child.level.isEmpty,
-                   let warning = AgeRules.minimumAgeWarning(level: child.level, birthDate: birthDate, name: child.name) {
-                    guidanceRow(icon: "exclamationmark.triangle.fill", color: .red, text: warning, bold: true)
-                }
-            }
-            .padding(.horizontal, 4)
-            .transition(.opacity)
-        }
-    }
-
-    private func guidanceRow(icon: String, color: Color, text: String, bold: Bool = false) -> some View {
+    private func note(_ text: String, symbol: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: icon)
+            Image(systemName: symbol)
             Text(text)
         }
-        .font(.footnote.weight(bold ? .semibold : .regular))
-        .foregroundStyle(color)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

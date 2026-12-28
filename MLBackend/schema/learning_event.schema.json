@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "learnook/learning_event.schema.json",
+  "title": "LearningEvent",
+  "description": "One entry in a child's on-device learning event log (Docs/AdaptivePlanner-HybridPlan.md, section 6). The Swift LearningEvent type must encode to this shape. Dates are ISO-8601 with a time zone offset.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "childID", "kind", "occurredAt", "taskID"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "format": "uuid" },
+    "childID": { "type": "string", "format": "uuid", "description": "On-device child id. Replaced by a random pilot id before any opt-in export." },
+    "kind": {
+      "enum": ["planned", "completed", "uncompleted", "removed", "withdrawn", "restored", "moved", "minutesEdited", "timeReported", "rated", "pyqAttempt"],
+      "description": "removed = the family took the task off its day; withdrawn = the planner dropped it (for example after the learning days changed); restored = a removal was undone; planned again for an existing task = the planner re-planned it. pyqAttempt is reserved for later."
+    },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "taskID": { "type": "string", "format": "uuid", "description": "WeekActivity.id" },
+    "subject": { "type": "string" },
+    "topicID": { "type": ["string", "null"], "description": "Verified NIOSSyllabus topic id, or null for generic and family-made tasks." },
+    "scheduledDate": { "type": "string", "format": "date" },
+    "plannedMinutes": { "type": "integer", "minimum": 0 },
+    "helpMinutes": { "type": "integer", "minimum": 0 },
+    "source": { "enum": ["rules", "adaptive", "family", "syllabusTick"], "description": "Who created the task (kind = planned)." },
+    "actualMinutes": { "type": "integer", "minimum": 0, "description": "kind = completed or timeReported, when timed (not recorded yet)." },
+    "actualEstimate": { "enum": ["less", "aboutRight", "more"], "description": "kind = timeReported: the family's quick answer compared with plannedMinutes." },
+    "fromDate": { "type": "string", "format": "date", "description": "kind = moved." },
+    "toDate": { "type": "string", "format": "date", "description": "kind = moved." },
+    "oldMinutes": { "type": "integer", "minimum": 0, "description": "kind = minutesEdited." },
+    "newMinutes": { "type": "integer", "minimum": 0, "description": "kind = minutesEdited." },
+    "rating": { "enum": ["easy", "okay", "hard"], "description": "kind = rated." },
+    "taskType": { "enum": ["new", "revision", "practice"], "description": "What kind of work the task is. Absent means new learning (tasks planned before the type existed)." },
+    "ratedBy": { "enum": ["parent", "child"], "description": "kind = rated. Always parent: the app is used by parents only (absent in logs from before 18 Dec 2026)." },
+    "questionID": { "type": "string", "description": "kind = pyqAttempt. Verified PYQ bank id." },
+    "chapterID": { "type": "string", "description": "kind = pyqAttempt." },
+    "correct": { "type": "boolean", "description": "kind = pyqAttempt." }
+  }
+}

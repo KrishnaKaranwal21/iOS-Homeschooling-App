@@ -1,263 +1,144 @@
 import SwiftUI
 
-/// The ways the Community list can be narrowed.
+// MARK: - CommunityFilter
+
+/// The ways to narrow down the parents in Community.
 enum CommunityFilter: String, CaseIterable {
     case nearby = "Nearby"
     case similarAges = "Similar ages"
     case sharedInterests = "Shared interests"
 }
 
-/// The Community tab: search and filter nearby families and send connection requests.
+// MARK: - CommunityView
+
+/// The Community tab: find families nearby and ask them to connect.
 struct CommunityView: View {
     @Environment(AppState.self) private var state
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var searchText = ""
+    @State private var filter = CommunityFilter.nearby
+    @State private var place = Place.nearYou
+    @State private var showLocationPicker = false
 
     private var isWide: Bool { sizeClass == .regular }
-    private var pageInset: CGFloat { TabPageLayout.horizontalInset }
 
-    @State private var query = ""
-    @State private var filter: CommunityFilter = .nearby
-    @State private var showLocationPicker = false
-    @State private var place: Place = .nearYou
+    private var childAges: [Int] { state.children.compactMap(\.age) }
 
-    private var myAges: [Int] {
-        state.children.compactMap { child in
-            child.birthDate.map { AgeRules.age(of: $0, on: .now) }
-        }
-    }
-
-    private var myInterests: Set<String> {
-        state.children.reduce(into: Set<String>()) {
-            $0.formUnion($1.interests)
-        }
-    }
-
-    private var parents: [Parent] {
-        let nearby = MockData.parents
-            .filter {
-                PlaceCatalog.matchesCommunity(
-                    $0,
-                    selection: place,
-                    home: state.homeLocation
-                ) && !state.connectedParents.contains($0.id)
-            }
-            .sorted { $0.distanceKm < $1.distanceKm }
-
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let searched = text.isEmpty
-            ? nearby
-            : nearby.filter {
-                $0.searchText.localizedCaseInsensitiveContains(text)
-            }
-
-        switch filter {
-        case .nearby:
-            return searched
-
-        case .similarAges:
-            return searched.filter { parent in
-                parent.children.contains { child in
-                    myAges.contains { abs($0 - child.age) <= 2 }
+    /// The parents in the chosen area who match the search and the filter, nearest first. Connected parents are left out.
+    private var visibleParents: [Parent] {
+        let text = searchText.trimmed
+        let ages = childAges
+        let interests = state.familyInterests
+        return state.communityParents
+            .filter { parent in
+                guard state.connection(with: parent) != .connected,
+                      PlaceCatalog.matchesCommunity(parent, selection: place, home: state.homeLocation),
+                      text.isEmpty || parent.searchText.localizedCaseInsensitiveContains(text) else { return false }
+                switch filter {
+                case .nearby: return true
+                case .similarAges: return parent.children.contains { child in ages.contains { abs($0 - child.age) <= 2 } }
+                case .sharedInterests: return !interests.isDisjoint(with: parent.interests)
                 }
             }
-
-        case .sharedInterests:
-            return searched.filter {
-                !myInterests.isDisjoint(with: $0.interests)
-            }
-        }
+            .sorted { $0.distanceKm < $1.distanceKm }
     }
 
-    private var bestMatchID: Parent.ID? {
-        let scored = parents.map {
-            ($0.id, $0.interests.filter { myInterests.contains($0) }.count)
-        }
-
-        guard let best = scored.max(by: { $0.1 < $1.1 }),
-              best.1 > 0 else {
-            return nil
-        }
-
-        return best.0
+    /// The parent who shares the most interests with the family, to mark on their card.
+    private func bestMatch(in parents: [Parent]) -> Parent.ID? {
+        let interests = state.familyInterests
+        let matches = parents.map { parent in (id: parent.id, count: parent.interests.count(where: interests.contains)) }
+        guard let best = matches.max(by: { $0.count < $1.count }), best.count > 0 else { return nil }
+        return best.id
     }
 
     var body: some View {
+        let parents = visibleParents
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                header
-
-                if isWide {
-                    HStack(alignment: .center, spacing: 14) {
-                        locationChip
+                Group {
+                    header
+                    if isWide {
+                        HStack(spacing: 14) {
+                            locationButton
+                            searchField
+                        }
+                    } else {
+                        locationButton
                         searchField
                     }
-                    .padding(.horizontal, pageInset)
-                } else {
-                    locationChip
-                    searchField
                 }
-
+                .padding(.horizontal, TabPageLayout.horizontalInset)
                 filterChips
-
-                if !state.preferences.showProfile {
-                    Label(
-                        "Your profile is hidden. You can still browse and message your connections.",
-                        systemImage: "eye.slash"
-                    )
-                    .caption()
-                    .foregroundStyle(Theme.secondary)
-                    .padding(.horizontal, pageInset)
-                    .accessibilityIdentifier("community.profileHidden")
+                Group {
+                    if !state.preferences.showProfile { hiddenProfileNote }
+                    Text(listTitle)
+                        .sectionTitle()
+                        .padding(.top, 4)
+                    if !parents.isEmpty { cards(for: parents) }
                 }
-
-                Text(
-                    place.kind == .nearby
-                    ? "Parents near you"
-                    : place.kind == .world
-                    ? "Parents everywhere"
-                    : "Parents in \(place.name)"
-                )
-                .sectionTitle()
-                .padding(.horizontal, pageInset)
-                .padding(.top, 4)
-
-                if parents.isEmpty {
-                    emptyState
-                } else if isWide {
-                    let rows = stride(
-                        from: 0,
-                        to: parents.count,
-                        by: 2
-                    ).map { start in
-                        Array(parents[start..<min(start + 2, parents.count)])
-                    }
-
-                    VStack(spacing: 18) {
-                        ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                            HStack(alignment: .top, spacing: 18) {
-                                ForEach(row) { parent in
-                                    ParentCard(
-                                        parent: parent,
-                                        highlight: parent.id == bestMatchID
-                                    )
-                                    .frame(
-                                        maxWidth: .infinity,
-                                        alignment: .top
-                                    )
-                                }
-
-                                if row.count == 1 {
-                                    Color.clear
-                                        .frame(maxWidth: .infinity)
-                                }
-                            }
-                        }
-                    }
-                    .padding(.horizontal, pageInset)
-                } else {
-                    VStack(spacing: 16) {
-                        ForEach(parents) { parent in
-                            ParentCard(
-                                parent: parent,
-                                highlight: parent.id == bestMatchID
-                            )
-                        }
-                    }
-                    .padding(.horizontal, pageInset)
-                }
+                .padding(.horizontal, TabPageLayout.horizontalInset)
+                if parents.isEmpty { nobodyFound }
             }
             .padding(.top, TabPageLayout.topInset)
             .padding(.bottom, 24)
         }
         .scrollTitleBar("Community")
         .scrollDismissesKeyboard(.interactively)
+        // Real parents and requests come from the server. Pulling down checks again.
+        .task { await state.syncCommunity() }
+        .refreshable { await state.syncCommunity() }
         .background(Theme.background)
         .navigationTitle("Community")
         .toolbarVisibility(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(for: Parent.self) {
-            ConnectView(parent: $0)
-        }
+        .navigationDestination(for: Parent.self) { ConnectView(parent: $0) }
         .sheet(isPresented: $showLocationPicker) {
-            LocationPickerSheet(
-                selection: place,
-                home: state.homeLocation
-            ) {
-                place = $0
-            }
+            LocationPickerSheet(selection: place, home: state.homeLocation) { place = $0 }
         }
     }
 
-    // MARK: Top of the page
+    // MARK: - Top of the page
 
     private var header: some View {
         TabPageHeader(title: "Community") {
             HStack(spacing: 10) {
-                NavigationLink {
-                    MyConnectionsView()
-                } label: {
-                    connectionsIcon
+                NavigationLink { MyConnectionsView() } label: {
+                    headerIcon("person.fill.checkmark").accessibilityLabel("My connections")
                 }
-                .buttonStyle(.plain)
-
-                NavigationLink {
-                    NotificationsView()
-                } label: {
-                    bellIcon
-                }
-                .buttonStyle(.plain)
+                NavigationLink { NotificationsView() } label: { bell }
             }
+            .buttonStyle(.plain)
         }
-        .padding(.horizontal, pageInset)
     }
 
-    private var connectionsIcon: some View {
-        Image(systemName: "person.fill.checkmark")
-            .scaledFont(18, weight: .semibold, maxScale: 1.3)
-            .foregroundStyle(Theme.ink)
-            .frame(width: 48, height: 48)
-            .background(Circle().fill(Theme.lavender))
-            .accessibilityLabel("My connections")
-    }
-
-    private var bellIcon: some View {
-        let unread = state.unreadNotificationCount
-
-        return Image(systemName: "bell")
-            .scaledFont(18, weight: .semibold, maxScale: 1.3)
-            .foregroundStyle(Theme.ink)
-            .frame(width: 48, height: 48)
-            .background(Circle().fill(Theme.lavender))
+    /// The bell, with the number of new notifications.
+    private var bell: some View {
+        let newCount = state.unreadNotificationCount
+        return headerIcon("bell")
             .overlay(alignment: .topTrailing) {
-                if unread > 0 {
-                    Text("\(unread)")
+                if newCount > 0 {
+                    Text("\(newCount)")
                         .scaledFont(11, weight: .bold, maxScale: 1.2)
-                        .foregroundStyle(Color.white)
+                        .foregroundStyle(.white)
                         .frame(minWidth: 18, minHeight: 18)
                         .background(Circle().fill(Theme.buttonFill))
                 }
             }
-            .accessibilityLabel(
-                unread > 0
-                ? "Notifications, \(unread) new"
-                : "Notifications"
-            )
+            .accessibilityLabel(newCount > 0 ? "Notifications, \(newCount) new" : "Notifications")
     }
 
-    // MARK: Location
+    private func headerIcon(_ symbol: String) -> some View {
+        RoundIcon(symbol: symbol).scaledFont(18, weight: .semibold, maxScale: 1.3)
+    }
 
-    private var locationChip: some View {
-        Button {
-            showLocationPicker = true
-        } label: {
+    private var locationButton: some View {
+        Button { showLocationPicker = true } label: {
             HStack(spacing: 8) {
                 Image(systemName: "mappin.and.ellipse")
                     .foregroundStyle(Theme.gatherAccent)
-
-                Text(place.kind == .nearby ? "Near you" : place.name)
+                Text(place.name)
                     .fontWeight(.semibold)
                     .lineLimit(1)
-
                 Image(systemName: "chevron.down").accessibilityHidden(true)
                     .font(.footnote.weight(.bold))
             }
@@ -268,30 +149,20 @@ struct CommunityView: View {
             .gatherGlass(in: Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(
-            place.kind == .nearby
-            ? "Near you, based on \(state.homeLocation.name). Change area"
-            : "\(place.name). Change area"
-        )
-        .padding(.horizontal, isWide ? 0 : pageInset)
+        .accessibilityLabel(place.kind == .nearby ? "Near you, based on \(state.homeLocation.name). Change area"
+                                                  : "\(place.name). Change area")
     }
-
-    // MARK: Search
 
     private var searchField: some View {
         HStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Theme.gatherText)
-
-            TextField("Search parents or interests", text: $query)
+            TextField("Search parents or interests", text: $searchText)
                 .scaledFont(16, maxScale: 1.3)
                 .submitLabel(.search)
                 .accessibilityLabel("Search parents or interests")
-
-            if !query.isEmpty {
-                Button {
-                    query = ""
-                } label: {
+            if !searchText.isEmpty {
+                Button { searchText = "" } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(Theme.secondary)
                         .frame(width: 28, height: 44)
@@ -304,58 +175,68 @@ struct CommunityView: View {
         .frame(minHeight: 50)
         .background(Theme.field, in: Capsule())
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, isWide ? 0 : pageInset)
     }
-
-    // MARK: Filters
 
     private var filterChips: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 10) {
-                ForEach(CommunityFilter.allCases, id: \.self) { item in
-                    let isSelected = item == filter
-
-                    Button {
-                        filter = item
-                    } label: {
-                        Text(item.rawValue)
-                            .scaledFont(
-                                15,
-                                weight: isSelected ? .semibold : .regular,
-                                maxScale: 1.3
-                            )
-                            .foregroundStyle(
-                                isSelected ? Theme.ink : Theme.gatherText
-                            )
-                            .padding(.horizontal, 18)
-                            .padding(.vertical, 9)
-                            .background(
-                                Capsule().fill(
-                                    isSelected ? Theme.lavender : Theme.field
-                                )
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(
-                        isSelected ? .isSelected : []
-                    )
-                }
+                ForEach(CommunityFilter.allCases, id: \.self) { chip(for: $0) }
             }
         }
         .scrollIndicators(.hidden)
-        .contentMargins(.horizontal, pageInset, for: .scrollContent)
+        .contentMargins(.horizontal, TabPageLayout.horizontalInset, for: .scrollContent)
         .animation(.snappy, value: filter)
     }
 
-    // MARK: Empty state
+    private func chip(for item: CommunityFilter) -> some View {
+        let isSelected = item == filter
+        return Button { filter = item } label: {
+            Text(item.rawValue)
+                .scaledFont(15, weight: isSelected ? .semibold : .regular, maxScale: 1.3)
+                .foregroundStyle(isSelected ? Theme.ink : Theme.gatherText)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 9)
+                .background(Capsule().fill(isSelected ? Theme.lavender : Theme.field))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
 
-    private var emptyState: some View {
+    // MARK: - The parents
+
+    private var hiddenProfileNote: some View {
+        Label("Your profile is hidden. You can still browse and message your connections.", systemImage: "eye.slash")
+            .caption()
+            .accessibilityIdentifier("community.profileHidden")
+    }
+
+    private var listTitle: String {
+        switch place.kind {
+        case .nearby: "Parents near you"
+        case .world: "Parents everywhere"
+        case .area, .city, .country: "Parents in \(place.name)"
+        }
+    }
+
+    /// One column on iPhone, two on iPad.
+    @ViewBuilder
+    private func cards(for parents: [Parent]) -> some View {
+        let bestMatchID = bestMatch(in: parents)
+        let cards = ForEach(parents) { ParentCard(parent: $0, isBestMatch: $0.id == bestMatchID) }
+        if isWide {
+            let column = GridItem(.flexible(), spacing: 18, alignment: .top)
+            LazyVGrid(columns: [column, column], spacing: 18) { cards }
+        } else {
+            VStack(spacing: 16) { cards }
+        }
+    }
+
+    private var nobodyFound: some View {
         VStack(spacing: 8) {
             Image(systemName: "person.3")
                 .font(.title2)
                 .foregroundStyle(Theme.gatherText)
-
-            Text(emptyMessage)
+            Text(nobodyFoundText)
                 .rowDetail()
                 .multilineTextAlignment(.center)
         }
@@ -363,20 +244,20 @@ struct CommunityView: View {
         .padding(24)
     }
 
-    private var emptyMessage: String {
+    private var nobodyFoundText: String {
         switch filter {
         case .nearby:
-            return place.kind == .nearby
-                ? "No parents found near you yet."
-                : "No parents found in \(place.kind == .world ? "this area" : place.name) yet."
-
+            switch place.kind {
+            case .nearby: "No parents found near you yet."
+            case .world: "No parents found in this area yet."
+            case .area, .city, .country: "No parents found in \(place.name) yet."
+            }
         case .similarAges:
-            return myAges.isEmpty
+            childAges.isEmpty
                 ? "Add your child’s date of birth in their profile to find families with similar ages."
                 : "No families with children of a similar age nearby yet."
-
         case .sharedInterests:
-            return myInterests.isEmpty
+            state.familyInterests.isEmpty
                 ? "Pick your child’s interests in their profile to find families who share them."
                 : "No families with shared interests nearby yet."
         }

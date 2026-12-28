@@ -1,6 +1,6 @@
 # NIOS syllabus catalogue
 
-Research checked: 17 November 2026. This is a bundled, offline course catalogue, not an AI-generated or live-synced syllabus. `Homeschool/Core/Resources/NIOSSyllabus.json` contains the source URLs, editions, stable identities and coverage notes. `MockData.syllabus(for:)` returns the current child's selected subjects, including locked core subjects, through `NIOSSyllabus`.
+Research checked: 17 November 2026. Every link re-checked: 18 December 2026 (see *Link check, 18 December 2026*). This is a bundled, offline course catalogue, not an AI-generated or live-synced syllabus. `Homeschool/Core/Resources/NIOSSyllabus.json` contains the source URLs, editions, stable identities and coverage notes. `MockData.syllabus(for:)` returns the current child's selected subjects, including locked core subjects, through `NIOSSyllabus`.
 
 ## Level mapping
 
@@ -58,3 +58,27 @@ Corrected Secondary subject codes: Kannada **208**, Sanskrit **209**, Punjabi **
 Only metadata, headings and short topic labels are bundled, not downloaded textbooks. Review the official sources before refreshing the catalogue. Preserve topic identities across editorial changes; migrate saved activity links before removing or replacing existing identities.
 
 Verification covers catalogue decoding and unique identities, official source hosts, every supported level, mandatory and selected-subject filtering, corrected language codes, revised English, week boundaries, historical completion, duplicate activity precedence, child isolation, old-save decoding, repeated activities, sequential new-week planning and preserving the existing saved week. Xcode builds and simulator navigation are checked separately.
+
+## Link check, 18 December 2026
+
+All 1,293 chapter and topic links were opened, and every lesson-index subject was compared with its live NIOS page.
+
+- 1,198 links worked. Every chapter in the app is still listed on its NIOS subject page.
+- 95 were broken on NIOS's own pages: Sociology (331), History (315) and Indian Culture & Heritage (223). NIOS hosts the same files on its second official host, `digital.nios.ac.in` (`content/331en`, `content/315en`, `content/223en`), found through each lesson's NIOS index page (`digital.nios.ac.in/topic.php?id=331en01` and so on). 93 now point there. Each copy was checked against its chapter title (text, or by eye for the scanned Sociology lessons).
+- Two chapters have no correct file on any NIOS host, so they open the subject's NIOS page instead:
+  - Indian Culture & Heritage (223), lesson 8 "Religion and Philosophy in Ancient India": the file is missing on both hosts.
+  - Sanskrit (309), lesson 13 "वर्षर्तुवर्णनम्": the NIOS contents list (`srsec309new/309Content.pdf`) confirms this title, but the lesson-13 PDF on both hosts is a different lesson (करुणापरा हि साधवः).
+- Grade 12 Hindi (301), English (302) and Sanskrit (309) lessons were opened and matched to their titles. Hindi and Sanskrit use a legacy font encoding, and English 302 is scanned, so these were checked by decoding or by eye.
+- After the changes, all 1,596 links in the file (chapters, topics and question papers) open, and all 1,524 PDF links serve a PDF.
+
+## Question papers (links only)
+
+Grade 10 and Grade 12 subjects carry a `papers` list of official NIOS links, newest first. Nothing is downloaded or bundled.
+
+- **Sample paper with marking scheme**: the current-syllabus paper from NIOS's *Syllabus & Sample Question Paper* pages (`Course_Bifurcation_2023/SQP-MS/…`); the revised `_NEW` version where NIOS has one.
+- **Exam paper, <session>**: one subject's own paper from a past exam. NIOS publishes these per subject only for 2011–2015 (`qpseca12`, `qpsra13`, …). The session is read from the exam code printed on each paper (44 = April 2012, 45 = October 2012, 46 = April 2013, 49 = October 2014, 50 = April 2015, 51 = October 2015), which corrected one NIOS label (Data Entry 336: "April 2012" → October 2012).
+- **Recent exam papers, 2016–2026 (NIOS page)**: NIOS's *Question Paper of Previous year Examination* page. From 2016 NIOS publishes one RAR/ZIP archive per session for all subjects, which an iPhone can't open, so the app links the page and says to open it on a computer.
+
+Every paper was downloaded and checked: 211 show their own subject code or name in their text, and the other 128 (scans and legacy-font papers) were checked by eye. None belonged to another subject. Broken NIOS links (8) were left out.
+
+OBE Levels A–C have no public exam papers (exams are set by each accredited agency), so they have none. The planner still doesn't plan past-paper tasks (`TaskType.practice`); papers are links for the family to use.

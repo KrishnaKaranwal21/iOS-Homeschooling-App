@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shared child picker used by Home, the weekly plan and Progress.
+/// The button that opens the list of children, on Home, Progress and Syllabus.
 struct ChildSwitcherMenu<Content: View>: View {
     @Environment(AppState.self) private var state
     @State private var isPresented = false
@@ -117,8 +117,7 @@ struct ChildSwitcherPopover: View {
         let colors = [Theme.lavender, Theme.pink, Theme.yellow]
         return Button { onSelect(child.id) } label: {
             HStack(spacing: 12) {
-                AvatarView(initials: String(child.displayName.prefix(1)).uppercased(),
-                    color: colors[index % colors.count], size: 36)
+                AvatarView(initials: child.displayName.firstLetter, color: colors[index % colors.count], size: 36)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(child.displayName).scaledFont(16, weight: .semibold, maxScale: 1.3)
                         .foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.85)
@@ -140,42 +139,5 @@ struct ChildSwitcherPopover: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(child.level.isEmpty ? child.displayName : "\(child.displayName), \(child.programmeText)")
         .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
-/// The same three setup pages, for a brand-new child.
-struct AddChildFlow: View {
-    @Environment(AppState.self) private var state
-    @Environment(\.dismiss) private var dismiss
-    @State private var draft = Child.empty
-
-    var body: some View {
-        ChildSetupSteps(child: $draft, mode: .addChild, onCancel: { dismiss() }) {
-            state.addChild(draft)
-            dismiss()
-        }
-    }
-}
-
-/// The same three setup pages, opened on the page that holds the detail being edited.
-struct EditChildFlow: View {
-    @Environment(AppState.self) private var state
-    @Environment(\.dismiss) private var dismiss
-    @State private var draft: Child
-    let startStep: Int
-    let singleStep: Bool
-
-    init(child: Child, startStep: Int, singleStep: Bool = false) {
-        _draft = State(initialValue: child)
-        self.startStep = startStep
-        self.singleStep = singleStep
-    }
-
-    var body: some View {
-        ChildSetupSteps(child: $draft, mode: .editChild, startStep: startStep, singleStep: singleStep,
-                        onCancel: { dismiss() }) {
-            state.updateChild(draft)
-            dismiss()
-        }
     }
 }

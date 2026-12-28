@@ -1,20 +1,15 @@
 import SwiftUI
 
-// MARK: - Interest
-
-/// An interest a child can have, with its SF Symbol.
-struct Interest: Identifiable {
-    let name: String
-    let symbol: String
-    var id: String { name }
-}
-
-// MARK: - InterestsCard
-
-/// The interests chooser: a few main interests plus a "more" list.
+/// The child's interests: four at first, and four more behind "More".
 struct InterestsCard: View {
     @Binding var interests: Set<String>
-    @Binding var showMore: Bool
+    @State private var showsMore = false
+
+    private struct Interest: Identifiable {
+        let name: String
+        let symbol: String
+        var id: String { name }
+    }
 
     private let main = [
         Interest(name: "Coding", symbol: "chevron.left.forwardslash.chevron.right"),
@@ -22,14 +17,12 @@ struct InterestsCard: View {
         Interest(name: "Art", symbol: "paintpalette"),
         Interest(name: "Music", symbol: "music.note")
     ]
-    private let extra = [
+    private let more = [
         Interest(name: "Space", symbol: "moon.stars"),
         Interest(name: "Nature", symbol: "leaf"),
         Interest(name: "Sports", symbol: "figure.run"),
         Interest(name: "Reading", symbol: "book")
     ]
-
-    private var visible: [Interest] { showMore ? main + extra : main }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -39,18 +32,16 @@ struct InterestsCard: View {
                 .foregroundStyle(Theme.systemGray)
                 .frame(maxWidth: .infinity)
             FlowLayout(spacing: 10) {
-                ForEach(visible) { item in
-                    Button { toggle(item.name) } label: {
-                        OutlinedChip(title: item.name, systemImage: item.symbol,
-                                     selected: interests.contains(item.name))
+                ForEach(showsMore ? main + more : main) { interest in
+                    let isSelected = interests.contains(interest.name)
+                    Button { toggle(interest.name) } label: {
+                        chip(interest.name, symbol: interest.symbol, isSelected: isSelected)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(interests.contains(item.name) ? .isSelected : [])
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
-                Button { withAnimation { showMore.toggle() } } label: {
-                    OutlinedChip(title: showMore ? "Less" : "More")
-                }
-                .buttonStyle(.plain)
+                Button { withAnimation { showsMore.toggle() } } label: { chip(showsMore ? "Less" : "More") }
+                    .buttonStyle(.plain)
             }
         }
         .padding(16)
@@ -59,28 +50,19 @@ struct InterestsCard: View {
     }
 
     private func toggle(_ name: String) {
-        if interests.contains(name) { interests.remove(name) } else { interests.insert(name) }
+        interests.toggle(name)
     }
-}
 
-// MARK: - OutlinedChip
-
-/// An outlined pill used for selectable interests.
-struct OutlinedChip: View {
-    let title: String
-    var systemImage: String? = nil
-    var selected = false
-
-    var body: some View {
+    private func chip(_ title: String, symbol: String? = nil, isSelected: Bool = false) -> some View {
         HStack(spacing: 8) {
-            if let systemImage { Image(systemName: systemImage) }
+            if let symbol { Image(systemName: symbol) }
             Text(title)
-            if selected { Image(systemName: "checkmark").font(.footnote.bold()) }
+            if isSelected { Image(systemName: "checkmark").font(.footnote.bold()) }
         }
         .foregroundStyle(Theme.obsidian)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(selected ? Theme.pink : Theme.surface, in: .rect(cornerRadius: 20))
-        .roundedStroke(selected ? Color(hex: 0xEFB4B4) : Theme.cardBorder, cornerRadius: 20, lineWidth: 1)
+        .background(isSelected ? Theme.pink : Theme.surface, in: .rect(cornerRadius: 20))
+        .roundedStroke(isSelected ? Theme.pinkBorder : Theme.cardBorder, cornerRadius: 20)
     }
 }
